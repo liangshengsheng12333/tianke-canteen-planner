@@ -9,23 +9,20 @@
 
 import { callApi, callApiTimed, loadCore, probeAbi } from '../utils/core-bridge';
 import type { AbiProbe, Command, Core, Instantiate, TimedCall } from '../utils/core-bridge';
+import { nowMs } from './wx-runtime';
 
 export const DEFAULT_WASM_PATH = '/assets/wasm/mp_core.wasm';
 
-/** A18 isolated time-aware WASM identity; env.mp_monotonic_ms import required. */
+/** v2.0 WASM identity; env.mp_monotonic_ms import required. */
 export const WASM_IDENTITY = {
-  bytes: 111554,
-  sha256: 'B0098453B7251C2FF39C65B3DF932E7E15975E4252A036196EBF63638A3DC5DD',
+  bytes: 119847,
+  sha256: '43AC581DB2EA308F8003E9C981872150F52FF03848C0ACA8A481D9B51FE5A026',
 };
 
 let core: Core | null = null;
+let loading: Promise<Core> | null = null;
 let instantiateImpl: Instantiate | null = null;
 let monotonicClockImpl: (() => number) | null = null;
-
-function platformMonotonicClockMs(): number {
-  const platform = typeof globalThis !== 'undefined' ? (globalThis as any).performance : null;
-  return platform && typeof platform.now === 'function' ? platform.now() : -1;
-}
 
 let wasmPath = DEFAULT_WASM_PATH;
 
@@ -59,14 +56,23 @@ export function isCoreLoaded(): boolean {
 /** 丢弃当前实例，供冷启动/重开恢复测试使用（真实小程序由进程退出完成）。 */
 export function resetCore(): void {
   core = null;
+  loading = null;
 }
 
 export async function ensureCore(): Promise<Core> {
-  if (core === null) {
-    core = await loadCore(instantiateImpl || defaultInstantiate, wasmPath,
-                          () => (monotonicClockImpl || platformMonotonicClockMs)());
-  }
-  return core;
+  if (core) return core;
+  if (loading) return loading;
+  const pending = loadCore(instantiateImpl || defaultInstantiate, wasmPath, () => (monotonicClockImpl || nowMs)())
+    .then((loaded) => {
+      if (loading !== pending) throw new Error('WASM 加载已被重置');
+      core = loaded;
+      return loaded;
+    })
+    .finally(() => {
+      if (loading === pending) loading = null;
+    });
+  loading = pending;
+  return pending;
 }
 
 /** 调用一个 WASM 入口；未加载时抛可定位错误（调用方负责先 ensureCore）。 */

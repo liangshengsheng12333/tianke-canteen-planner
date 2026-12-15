@@ -169,14 +169,17 @@ test('结果块格式错误：抛出具体原因，结果块与输入各释放�
   }
 });
 
-test('loadCore：空 import 对象实例化；缺导出时列出名称', async () => {
+test('loadCore：传递唯一的时钟 import；缺导出时列出名称', async () => {
   const { core } = makeMock();
   let seen;
   const loaded = await loadCore(async (p, imports) => {
     seen = [p, imports];
     return { instance: { exports: core.exports } };
-  }, '/x.wasm');
-  assert.deepEqual(seen, ['/x.wasm', {}]);
+  }, '/x.wasm', () => 123);
+  assert.equal(seen[0], '/x.wasm');
+  assert.deepEqual(Object.keys(seen[1]), ['env']);
+  assert.deepEqual(Object.keys(seen[1].env), ['mp_monotonic_ms']);
+  assert.equal(seen[1].env.mp_monotonic_ms(), 123);
   assert.equal(loaded.exports, core.exports);
 
   const partial = { ...core.exports };

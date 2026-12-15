@@ -106,6 +106,8 @@ void* CallApi(const char* command, const char* text, size_t length) {
     block = mp_nutrition_target(static_cast<const char*>(input), static_cast<uint32_t>(length));
   } else if (strcmp(command, "plan") == 0) {
     block = mp_plan(static_cast<const char*>(input), static_cast<uint32_t>(length));
+  } else if (strcmp(command, "offer-nutrition") == 0) {
+    block = mp_offer_nutrition(static_cast<const char*>(input), static_cast<uint32_t>(length));
   } else {
     block = mp_validate_menu(static_cast<const char*>(input), static_cast<uint32_t>(length));
   }
@@ -526,7 +528,7 @@ void RunContractErrorTests() {
 // 3) ValidateMenuCatalog：验证菜单快照结构、跨表引用、半份同价与 catalogHash
 // ---------------------------------------------------------------------------
 constexpr const wchar_t* kMenuPath =
-    L"Resources\\报告\\T02-DSH-最小核心链路-证据-v1\\inputs\\menu-simulated.json";
+    L"v1-archive\\Resources\\报告\\T02-DSH-最小核心链路-证据-v1\\inputs\\menu-simulated.json";
 
 void RunValidateMenuTest() {
   // 执行单元测试章节：[3] ValidateMenuCatalog（模拟菜单）\n
@@ -566,7 +568,7 @@ void RunValidateMenuTest() {
 // 4) PlanDay
 // ---------------------------------------------------------------------------
 constexpr const wchar_t* kPlanOkPath =
-    L"Resources\\报告\\T02-DSH-最小核心链路-证据-v1\\inputs\\plan-request-simulated.json";
+    L"v1-archive\\Resources\\报告\\T02-DSH-最小核心链路-证据-v1\\inputs\\plan-request-simulated.json";
 
 // 在 DOM 里按成员名浅层改一个布尔值/整数值（用于从基础请求派生边界样例）
 void SetBoolMember(mp::JsonValue* object, const char* key, bool value) {
@@ -1634,6 +1636,320 @@ void RunT04AlgorithmAndComboTests() {
   free(rawBase);
 }
 
+// ---------------------------------------------------------------------------
+// 8) v2.0 审计回归测试（#2/#5/#6/#7/#11/#20）
+// ---------------------------------------------------------------------------
+mp::JsonValue* CallExpectEnvelope(const char* command, mp::ExecContext* outCtx,
+                                  mp::Arena* reqArena, const mp::JsonValue* root) {
+  size_t s = 0;
+  char* raw = SerializeCanonical(reqArena, root, &s);
+  if (raw == nullptr) {
+    return nullptr;
+  }
+  void* block = CallApi(command, raw, s);
+  free(raw);
+  if (block == nullptr) {
+    return nullptr;
+  }
+  mp::JsonValue* env = ParseOrNull(&outCtx->Memory(), BlockPayload(block), BlockLength(block));
+  mp_free(block);
+  return env;
+}
+
+void RunV2AuditRegressionTests() {
+  printf("[8] v2.0 审计黑盒回归验证（#2/#5/#6/#7/#11/#20）\n");
+  size_t rawSize = 0;
+  char* rawBase = ReadFileWide(kPlanOkPath, &rawSize);
+  if (rawBase == nullptr) {
+    Check(false, "读取模拟 PlanDay 输入用于 v2.0 回归");
+    return;
+  }
+
+  // 8.1 #2 Layer-1 命中 maxMealCandidatesPerMeal=2 时立即停机（observed == 3）
+  {
+    mp::ExecContext reqCtx;
+    mp::ExecContext resCtx;
+    mp::JsonValue* root = ParseOrNull(&reqCtx.Memory(), rawBase, rawSize);
+    EnsureCanonicalLimits(&reqCtx.Memory(), root, 2, 4000, 50000);
+    mp::JsonValue* env = CallExpectEnvelope("plan", &resCtx, &reqCtx.Memory(), root);
+    const mp::JsonValue* res = env == nullptr ? nullptr : Member(env, "result");
+    const mp::JsonValue* search = res == nullptr ? nullptr : Member(res, "search");
+    const mp::JsonValue* caps = search == nullptr ? nullptr : Member(search, "capsHit");
+    bool exactCapStop = caps != nullptr && caps->kind == mp::JsonKind::Array && caps->count > 0;
+    if (exactCapStop) {
+      for (const mp::JsonValue* c = caps->child; c != nullptr; c = c->next) {
+        const mp::JsonValue* lim = Member(c, "limit");
+        const mp::JsonValue* obs = Member(c, "observed");
+        if (lim == nullptr || !lim->text.Equals("maxMealCandidatesPerMeal") || obs == nullptr ||
+            obs->number != 3) {
+          exactCapStop = false;
+        }
+      }
+    }
+    Check(exactCapStop, "#2 Layer-1 maxMealCandidatesPerMeal=2 立即停机（observed=3）");
+  }
+
+  // 8.2 #5 mp_plan 拒绝篡改 catalogHash
+  {
+    mp::ExecContext reqCtx;
+    mp::ExecContext resCtx;
+    mp::JsonValue* root = ParseOrNull(&reqCtx.Memory(), rawBase, rawSize);
+    mp::JsonValue* cat = const_cast<mp::JsonValue*>(Member(root, "catalog"));
+    SetStringMember(&reqCtx.Memory(), cat, "catalogHash",
+                    "sha256:0000000000000000000000000000000000000000000000000000000000000000");
+    mp::JsonValue* env = CallExpectEnvelope("plan", &resCtx, &reqCtx.Memory(), root);
+    const mp::JsonValue* ok = env == nullptr ? nullptr : Member(env, "ok");
+    const mp::JsonValue* err = env == nullptr ? nullptr : Member(env, "error");
+    const mp::JsonValue* code = err == nullptr ? nullptr : Member(err, "code");
+    Check(ok != nullptr && !ok->boolean && code != nullptr && code->text.Equals("INVALID_INPUT"),
+          "#5 mp_plan 拒绝篡改的 catalogHash");
+  }
+
+  // 8.3 #6 mp_offer_nutrition 对半份 nutritionOverride 不再二次折半
+  {
+    mp::ExecContext reqCtx;
+    mp::ExecContext resCtx;
+    mp::JsonValue* planReq = ParseOrNull(&reqCtx.Memory(), rawBase, rawSize);
+    mp::JsonValue* catalog = const_cast<mp::JsonValue*>(Member(planReq, "catalog"));
+    mp::JsonValue* offers = ArrayMemberOf(catalog, "offers");
+    for (mp::JsonValue* o = offers->child; o != nullptr; o = o->next) {
+      bool found = false;
+      const char* oid = StringValueOf(o, "offerId", &found);
+      if (found && strcmp(oid, "offer-rice-half") == 0) {
+        mp::JsonValue* ov = NewObjectNode(&reqCtx.Memory());
+        AppendMember(&reqCtx.Memory(), ov, "energyKcal", NewNumberNode(&reqCtx.Memory(), 200));
+        AppendMember(&reqCtx.Memory(), ov, "proteinDg", NewNumberNode(&reqCtx.Memory(), 40));
+        AppendMember(&reqCtx.Memory(), ov, "fatDg", NewNumberNode(&reqCtx.Memory(), 6));
+        AppendMember(&reqCtx.Memory(), ov, "carbDg", NewNumberNode(&reqCtx.Memory(), 400));
+        AppendMember(&reqCtx.Memory(), o, "nutritionOverride", ov);
+        break;
+      }
+    }
+    RefreshCatalogHash(&reqCtx.Memory(), planReq);
+    mp::JsonValue* req = NewObjectNode(&reqCtx.Memory());
+    AppendMember(&reqCtx.Memory(), req, "contractVersion", NewStringNode(&reqCtx.Memory(), "1.0"));
+    AppendMember(&reqCtx.Memory(), req, "catalog", catalog);
+    AppendMember(&reqCtx.Memory(), req, "meal", NewStringNode(&reqCtx.Memory(), "lunch"));
+    mp::JsonValue* ids = NewArrayNode(&reqCtx.Memory());
+    AppendElement(&reqCtx.Memory(), ids, NewStringNode(&reqCtx.Memory(), "offer-rice-half"));
+    AppendMember(&reqCtx.Memory(), req, "offerIds", ids);
+    mp::JsonValue* env = CallExpectEnvelope("offer-nutrition", &resCtx, &reqCtx.Memory(), req);
+    const mp::JsonValue* res = env == nullptr ? nullptr : Member(env, "result");
+    const mp::JsonValue* resOffers = res == nullptr ? nullptr : Member(res, "offers");
+    const mp::JsonValue* nut =
+        (resOffers != nullptr && resOffers->child != nullptr) ? Member(resOffers->child, "nutrition") : nullptr;
+    Check(nut != nullptr && NumberMemberEquals(nut, "energyKcal", 200),
+          "#6 mp_offer_nutrition 对半份 nutritionOverride 不再二次折半（保持 200 kcal）");
+  }
+
+  // 8.4 #7 未知价可负担方案返回 OkPartial（非 NoFeasibleWithinBudget）+ activeLogs 未知项去重
+  {
+    mp::ExecContext reqCtx;
+    mp::ExecContext resCtx;
+    mp::JsonValue* root = ParseOrNull(&reqCtx.Memory(), rawBase, rawSize);
+    EnsureCanonicalLimits(&reqCtx.Memory(), root, 2000, 4000, 50000);
+    // 把早餐/午晚餐全部设为未知价，验证仍可得 OkPartial 且不误判超预算
+    mp::JsonValue* catalog = const_cast<mp::JsonValue*>(Member(root, "catalog"));
+    mp::JsonValue* offers = ArrayMemberOf(catalog, "offers");
+    for (mp::JsonValue* o = offers->child; o != nullptr; o = o->next) {
+      for (mp::JsonMember* m = o->members; m != nullptr; m = m->next) {
+        if (m->key.Equals("priceCents")) {
+          m->value->kind = mp::JsonKind::Null;
+        } else if (m->key.Equals("priceBasis")) {
+          m->value->text = mp::Str("unknown");
+        }
+      }
+    }
+    RefreshCatalogHash(&reqCtx.Memory(), root);
+    mp::JsonValue* env = CallExpectEnvelope("plan", &resCtx, &reqCtx.Memory(), root);
+    const mp::JsonValue* res = env == nullptr ? nullptr : Member(env, "result");
+    const mp::JsonValue* status = res == nullptr ? nullptr : Member(res, "status");
+    Check(status != nullptr && status->text.Equals("OkPartial"),
+          "#7 全未知价且不超预算时返回 OkPartial 而非 NoFeasibleWithinBudget");
+  }
+  {
+    mp::ExecContext reqCtx;
+    mp::ExecContext resCtx;
+    mp::JsonValue* root = ParseOrNull(&reqCtx.Memory(), rawBase, rawSize);
+    EnsureCanonicalLimits(&reqCtx.Memory(), root, 2000, 4000, 50000);
+    // activeLogs 1 条项同时缺价格与营养，unknownItemCount 必须为 1
+    mp::JsonValue* pMeals = ArrayMemberOf(root, "planningMeals");
+    pMeals->child = NewStringNode(&reqCtx.Memory(), "lunch");
+    pMeals->child->next = NewStringNode(&reqCtx.Memory(), "dinner");
+    pMeals->count = 2;
+    mp::JsonValue* state = const_cast<mp::JsonValue*>(Member(root, "state"));
+    mp::JsonValue* logs = ArrayMemberOf(state, "activeLogs");
+    mp::JsonValue* logEntry = NewObjectNode(&reqCtx.Memory());
+    AppendMember(&reqCtx.Memory(), logEntry, "recordId", NewStringNode(&reqCtx.Memory(), "rec-1"));
+    AppendMember(&reqCtx.Memory(), logEntry, "businessDate",
+                 NewStringNode(&reqCtx.Memory(), "2026-10-20"));
+    AppendMember(&reqCtx.Memory(), logEntry, "status", NewStringNode(&reqCtx.Memory(), "active"));
+    AppendMember(&reqCtx.Memory(), logEntry, "meal", NewStringNode(&reqCtx.Memory(), "breakfast"));
+    mp::JsonValue* logItems = NewArrayNode(&reqCtx.Memory());
+    mp::JsonValue* logItem = NewObjectNode(&reqCtx.Memory());
+    AppendMember(&reqCtx.Memory(), logItem, "quantity", NewNumberNode(&reqCtx.Memory(), 1));
+    AppendMember(&reqCtx.Memory(), logItem, "priceKnown", NewBoolNode(&reqCtx.Memory(), false));
+    AppendMember(&reqCtx.Memory(), logItem, "nutrition", NewNullNode(&reqCtx.Memory()));
+    AppendElement(&reqCtx.Memory(), logItems, logItem);
+    AppendMember(&reqCtx.Memory(), logEntry, "items", logItems);
+    AppendElement(&reqCtx.Memory(), logs, logEntry);
+    mp::JsonValue* env = CallExpectEnvelope("plan", &resCtx, &reqCtx.Memory(), root);
+    const mp::JsonValue* res = env == nullptr ? nullptr : Member(env, "result");
+    const mp::JsonValue* intake = res == nullptr ? nullptr : Member(res, "intakeSummary");
+    Check(intake != nullptr && NumberMemberEquals(intake, "unknownItemCount", 1),
+          "#7 activeLogs 单项同缺价与营养时 unknownItemCount 仅记 1");
+  }
+
+  // 8.5 #7 重复 windowLocks 与空 soldOut 校验
+  {
+    mp::ExecContext reqCtx;
+    mp::ExecContext resCtx;
+    mp::JsonValue* root = ParseOrNull(&reqCtx.Memory(), rawBase, rawSize);
+    mp::JsonValue* state = const_cast<mp::JsonValue*>(Member(root, "state"));
+    mp::JsonValue* wLocks = ArrayMemberOf(state, "windowLocks");
+    for (int i = 0; i < 2; ++i) {
+      mp::JsonValue* wl = NewObjectNode(&reqCtx.Memory());
+      AppendMember(&reqCtx.Memory(), wl, "meal", NewStringNode(&reqCtx.Memory(), "lunch"));
+      AppendMember(&reqCtx.Memory(), wl, "windowId", NewStringNode(&reqCtx.Memory(), "w-main"));
+      AppendElement(&reqCtx.Memory(), wLocks, wl);
+    }
+    mp::JsonValue* env = CallExpectEnvelope("plan", &resCtx, &reqCtx.Memory(), root);
+    const mp::JsonValue* ok = env == nullptr ? nullptr : Member(env, "ok");
+    Check(ok != nullptr && !ok->boolean, "#7 同一餐次重复 windowLocks 返回 INVALID_INPUT");
+  }
+  {
+    mp::ExecContext reqCtx;
+    mp::ExecContext resCtx;
+    mp::JsonValue* root = ParseOrNull(&reqCtx.Memory(), rawBase, rawSize);
+    mp::JsonValue* state = const_cast<mp::JsonValue*>(Member(root, "state"));
+    mp::JsonValue* soldOut = ArrayMemberOf(state, "soldOut");
+    mp::JsonValue* so = NewObjectNode(&reqCtx.Memory());
+    AppendMember(&reqCtx.Memory(), so, "meal", NewStringNode(&reqCtx.Memory(), "lunch"));
+    AppendElement(&reqCtx.Memory(), soldOut, so);
+    mp::JsonValue* env = CallExpectEnvelope("plan", &resCtx, &reqCtx.Memory(), root);
+    const mp::JsonValue* ok = env == nullptr ? nullptr : Member(env, "ok");
+    Check(ok != nullptr && !ok->boolean, "#7 空 windowId/dishId 的 soldOut 返回 INVALID_INPUT");
+  }
+
+  // 8.6 #11 comboRules 组合展开超 4096 上限拦截
+  {
+    mp::ExecContext reqCtx;
+    mp::ExecContext resCtx;
+    mp::JsonValue* root = ParseOrNull(&reqCtx.Memory(), rawBase, rawSize);
+    mp::JsonValue* catalog = const_cast<mp::JsonValue*>(Member(root, "catalog"));
+    mp::JsonValue* dishes = ArrayMemberOf(catalog, "dishes");
+    mp::JsonValue* offers = ArrayMemberOf(catalog, "offers");
+    mp::JsonValue* candIds = NewArrayNode(&reqCtx.Memory());
+    for (int i = 0; i < 16; ++i) {
+      char dBuf[32];
+      char oBuf[32];
+      snprintf(dBuf, sizeof(dBuf), "dish-c%d", i);
+      snprintf(oBuf, sizeof(oBuf), "offer-c%d", i);
+      mp::JsonValue* d = NewObjectNode(&reqCtx.Memory());
+      AppendMember(&reqCtx.Memory(), d, "dishId", NewStringNode(&reqCtx.Memory(), dBuf));
+      AppendMember(&reqCtx.Memory(), d, "name", NewStringNode(&reqCtx.Memory(), "测试素菜"));
+      AppendMember(&reqCtx.Memory(), d, "kind", NewStringNode(&reqCtx.Memory(), "single"));
+      AppendMember(&reqCtx.Memory(), d, "category", NewStringNode(&reqCtx.Memory(), "vegetable"));
+      AppendMember(&reqCtx.Memory(), d, "riceDish", NewBoolNode(&reqCtx.Memory(), false));
+      AppendMember(&reqCtx.Memory(), d, "riceIncluded", NewBoolNode(&reqCtx.Memory(), false));
+      AppendMember(&reqCtx.Memory(), d, "nutrition", NewNullNode(&reqCtx.Memory()));
+      AppendMember(&reqCtx.Memory(), d, "nutritionBasis", NewNullNode(&reqCtx.Memory()));
+      AppendElement(&reqCtx.Memory(), dishes, d);
+
+      mp::JsonValue* o = NewObjectNode(&reqCtx.Memory());
+      AppendMember(&reqCtx.Memory(), o, "offerId", NewStringNode(&reqCtx.Memory(), oBuf));
+      AppendMember(&reqCtx.Memory(), o, "dishId", NewStringNode(&reqCtx.Memory(), dBuf));
+      AppendMember(&reqCtx.Memory(), o, "windowId", NewStringNode(&reqCtx.Memory(), "w-main"));
+      mp::JsonValue* mw = NewArrayNode(&reqCtx.Memory());
+      AppendElement(&reqCtx.Memory(), mw, NewStringNode(&reqCtx.Memory(), "lunch"));
+      AppendMember(&reqCtx.Memory(), o, "mealWindows", mw);
+      AppendMember(&reqCtx.Memory(), o, "portionCode", NewStringNode(&reqCtx.Memory(), "full"));
+      AppendMember(&reqCtx.Memory(), o, "portionRatioNum", NewNumberNode(&reqCtx.Memory(), 1));
+      AppendMember(&reqCtx.Memory(), o, "portionRatioDen", NewNumberNode(&reqCtx.Memory(), 1));
+      AppendMember(&reqCtx.Memory(), o, "priceCents", NewNumberNode(&reqCtx.Memory(), 200));
+      AppendMember(&reqCtx.Memory(), o, "priceBasis", NewStringNode(&reqCtx.Memory(), "unitPrice"));
+      AppendElement(&reqCtx.Memory(), offers, o);
+      AppendElement(&reqCtx.Memory(), candIds, NewStringNode(&reqCtx.Memory(), dBuf));
+    }
+    mp::JsonValue* rules = ArrayMemberOf(catalog, "comboRules");
+    mp::JsonValue* rule = NewObjectNode(&reqCtx.Memory());
+    AppendMember(&reqCtx.Memory(), rule, "ruleId", NewStringNode(&reqCtx.Memory(), "rule-huge"));
+    AppendMember(&reqCtx.Memory(), rule, "name", NewStringNode(&reqCtx.Memory(), "海量组合规则"));
+    AppendMember(&reqCtx.Memory(), rule, "windowId", NewStringNode(&reqCtx.Memory(), "w-main"));
+    mp::JsonValue* rm = NewArrayNode(&reqCtx.Memory());
+    AppendElement(&reqCtx.Memory(), rm, NewStringNode(&reqCtx.Memory(), "lunch"));
+    AppendMember(&reqCtx.Memory(), rule, "mealWindows", rm);
+    AppendMember(&reqCtx.Memory(), rule, "totalPriceCents", NewNumberNode(&reqCtx.Memory(), 900));
+    AppendMember(&reqCtx.Memory(), rule, "includesRice", NewBoolNode(&reqCtx.Memory(), false));
+    mp::JsonValue* rc = NewObjectNode(&reqCtx.Memory());
+    AppendMember(&reqCtx.Memory(), rc, "vegetable", NewNumberNode(&reqCtx.Memory(), 6));
+    AppendMember(&reqCtx.Memory(), rule, "requiredCounts", rc);
+    AppendMember(&reqCtx.Memory(), rule, "candidateDishIds", candIds);
+    AppendMember(&reqCtx.Memory(), rule, "nutritionPolicy", NewStringNode(&reqCtx.Memory(), "sumComponents"));
+    AppendElement(&reqCtx.Memory(), rules, rule);
+    RefreshCatalogHash(&reqCtx.Memory(), root);
+    mp::JsonValue* env = CallExpectEnvelope("validate-menu", &resCtx, &reqCtx.Memory(), root);
+    const mp::JsonValue* ok = env == nullptr ? nullptr : Member(env, "ok");
+    const mp::JsonValue* err = env == nullptr ? nullptr : Member(env, "error");
+    const mp::JsonValue* code = err == nullptr ? nullptr : Member(err, "code");
+    Check(ok != nullptr && !ok->boolean && code != nullptr && code->text.Equals("INVALID_INPUT"),
+          "#11 comboRules 超过 4096 上限返回 INVALID_INPUT（防止 OOM）");
+  }
+
+  // 8.7 #20.3 CheckContractVersion 拒绝 "1" / "1." / "1.abc"
+  {
+    const char* badVersions[] = {"1", "1.", "1.abc"};
+    bool allInvalidInput = true;
+    for (int i = 0; i < 3; ++i) {
+      mp::ExecContext reqCtx;
+      mp::ExecContext resCtx;
+      mp::JsonValue* root = ParseOrNull(&reqCtx.Memory(), rawBase, rawSize);
+      SetStringMember(&reqCtx.Memory(), root, "contractVersion", badVersions[i]);
+      mp::JsonValue* env = CallExpectEnvelope("plan", &resCtx, &reqCtx.Memory(), root);
+      const mp::JsonValue* err = env == nullptr ? nullptr : Member(env, "error");
+      const mp::JsonValue* code = err == nullptr ? nullptr : Member(err, "code");
+      if (code == nullptr || !code->text.Equals("INVALID_INPUT")) {
+        allInvalidInput = false;
+      }
+    }
+    Check(allInvalidInput, "#20.3 CheckContractVersion 拒绝非规范版本号（1 / 1. / 1.abc）");
+  }
+
+  // 8.8 #20.2 mealSharePermille 求和不等于 1000 返回 INVALID_INPUT
+  {
+    mp::ExecContext reqCtx;
+    mp::ExecContext resCtx;
+    mp::JsonValue* root = ParseOrNull(&reqCtx.Memory(), rawBase, rawSize);
+    mp::JsonValue* nc = const_cast<mp::JsonValue*>(Member(root, "nutritionConfig"));
+    mp::JsonValue* params = const_cast<mp::JsonValue*>(Member(nc, "parameters"));
+    mp::JsonValue* shares = const_cast<mp::JsonValue*>(Member(params, "mealSharePermille"));
+    SetNumberMember(shares, "dinner", 400);
+    mp::JsonValue* env = CallExpectEnvelope("nutrition-target", &resCtx, &reqCtx.Memory(), root);
+    const mp::JsonValue* err = env == nullptr ? nullptr : Member(env, "error");
+    const mp::JsonValue* code = err == nullptr ? nullptr : Member(err, "code");
+    Check(code != nullptr && code->text.Equals("INVALID_INPUT"),
+          "#20.2 mealSharePermille 求和 != 1000 返回 INVALID_INPUT");
+  }
+
+  // 8.9 #20.4 full 报价 ratioNum != ratioDen 被拒绝
+  {
+    mp::ExecContext reqCtx;
+    mp::ExecContext resCtx;
+    mp::JsonValue* root = ParseOrNull(&reqCtx.Memory(), rawBase, rawSize);
+    mp::JsonValue* cat = const_cast<mp::JsonValue*>(Member(root, "catalog"));
+    mp::JsonValue* offers = ArrayMemberOf(cat, "offers");
+    SetNumberMember(offers->child, "portionRatioDen", 2);
+    RefreshCatalogHash(&reqCtx.Memory(), root);
+    mp::JsonValue* env = CallExpectEnvelope("validate-menu", &resCtx, &reqCtx.Memory(), root);
+    const mp::JsonValue* err = env == nullptr ? nullptr : Member(env, "error");
+    const mp::JsonValue* code = err == nullptr ? nullptr : Member(err, "code");
+    Check(code != nullptr && code->text.Equals("INVALID_INPUT"),
+          "#20.4 full 报价 ratioNum != ratioDen 返回 INVALID_INPUT");
+  }
+
+  free(rawBase);
+}
+
 }  // namespace
 
 int main() {
@@ -1655,6 +1971,8 @@ int main() {
   RunPlanContractFieldTests();
   fflush(stdout);
   RunT04AlgorithmAndComboTests();
+  fflush(stdout);
+  RunV2AuditRegressionTests();
   fflush(stdout);
   printf("\n检查项 %d，失败 %d\n", g_checks, g_failures);
   if (g_failures == 0) {

@@ -207,7 +207,7 @@
       </block>
 
       <block wx:else>
-        <view class="empty">{{view.targetState === 'loading' ? '正在计算…' : '尚未计算目标'}}</view>
+        <view class="empty">{{computing ? '正在计算…' : '尚未计算目标'}}</view>
         <view class="note">点“计算营养目标”，用已保存的资料计算；未保存的修改不会参与。</view>
       </block>
     </view>

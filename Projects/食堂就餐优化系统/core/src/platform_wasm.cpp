@@ -56,7 +56,8 @@ void Initialize() {
 // 页扩容：按 64KiB 页逐页 grow 直至覆盖所需字节；grow 失败（返回 -1）即分配失败，
 // 不做部分提交假设。
 bool EnsureCapacity(usize required) {
-  while (MemoryBytes() < required) {
+  while (static_cast<u64>(__builtin_wasm_memory_size(0)) * kPageBytes <
+         static_cast<u64>(required)) {
     const usize previous = static_cast<usize>(__builtin_wasm_memory_grow(0, 1));
     if (previous == static_cast<usize>(-1)) {
       return false;
@@ -78,9 +79,16 @@ void* RawAlloc(usize bytes) {
   if (bytes == 0) {
     bytes = 1;
   }
+  const usize kMaxUsize = static_cast<usize>(-1);
+  if (bytes > kMaxUsize - 15u) {
+    return nullptr;
+  }
   const usize alignedSize = (bytes + 15u) & ~static_cast<usize>(15u);
+  if (alignedSize > kMaxUsize - kHeaderBytes) {
+    return nullptr;
+  }
   const usize total = kHeaderBytes + alignedSize;
-  if (!EnsureCapacity(g_break + total)) {
+  if (total > kMaxUsize - g_break || !EnsureCapacity(g_break + total)) {
     return nullptr;
   }
   BlockHeader* header = reinterpret_cast<BlockHeader*>(g_break);
@@ -95,7 +103,11 @@ void* RawAlloc(usize bytes) {
 // 释放：magic/live 双重校验后退役指针（清 magic 防旧指针再次释放）；
 // 全部块退役时把 break 复位到堆起点——地址不复用 + 整体回收是双端内存语义一致的关键。
 void RawFree(void* pointer) {
-  if (pointer == nullptr) {
+  if (pointer == nullptr || !g_initialized) {
+    return;
+  }
+  const usize addr = reinterpret_cast<usize>(pointer);
+  if (addr < g_heapStart + kHeaderBytes || addr >= g_break) {
     return;
   }
   BlockHeader* header = HeaderOf(pointer);

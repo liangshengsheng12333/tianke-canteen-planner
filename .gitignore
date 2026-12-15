@@ -78,3 +78,11 @@ Desktop.ini
 
 Projects/**/canteen-architecture.html
 
+# --- v2.0 Archive & Large Release Artifacts ---
+Projects/食堂就餐优化系统/v1-archive/
+Projects/食堂就餐优化系统/MEMORY/v1-old/
+Projects/食堂就餐优化系统/docs/presentation/release/
+Projects/食堂就餐优化系统/docs/presentation/*.mp4
+Projects/食堂就餐优化系统/docs/presentation/*.zip
+**/.inline-assets-cache.json
+

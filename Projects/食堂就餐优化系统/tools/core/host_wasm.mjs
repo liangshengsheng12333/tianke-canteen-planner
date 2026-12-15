@@ -26,6 +26,7 @@ export const API_NAMES = [
   'mp_plan',
   'mp_nutrition_target',
   'mp_validate_menu',
+  'mp_offer_nutrition',
 ];
 
 // 宿主辅助函数：loadCore，按契约内存协议执行 WASM/CLI 调用与校验
@@ -58,6 +59,7 @@ const ENTRY_BY_COMMAND = {
   'nutrition-target': 'mp_nutrition_target',
   plan: 'mp_plan',
   'validate-menu': 'mp_validate_menu',
+  'offer-nutrition': 'mp_offer_nutrition',
 };
 
 // Runs one request through the module and returns the copied output bytes.

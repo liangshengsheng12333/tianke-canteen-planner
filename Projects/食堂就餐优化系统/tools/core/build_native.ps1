@@ -25,11 +25,36 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 # workspace is the parent of the "Projects" folder; the toolchain lives there
 $workspace = Split-Path -Parent (Split-Path -Parent $root)
+function Find-VcVars64 {
+    if ($env:MP_VCVARS64 -and (Test-Path -LiteralPath $env:MP_VCVARS64)) {
+        return $env:MP_VCVARS64
+    }
+    $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+    if (Test-Path -LiteralPath $vswhere) {
+        $installs = @(& $vswhere -all -latest -products * -property installationPath 2>$null)
+        foreach ($inst in $installs) {
+            if ($inst) {
+                $cand = Join-Path $inst 'VC\Auxiliary\Build\vcvars64.bat'
+                if (Test-Path -LiteralPath $cand) { return $cand }
+            }
+        }
+    }
+    $known = @(
+        'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat',
+        'C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat',
+        'C:\Program Files\Microsoft Visual Studio\2022\Professional\VC\Auxiliary\Build\vcvars64.bat',
+        'C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat',
+        'D:\Microsoft Visual Studio\VC\Auxiliary\Build\vcvars64.bat'
+    )
+    foreach ($cand in $known) {
+        if (Test-Path -LiteralPath $cand) { return $cand }
+    }
+    throw 'vcvars64.bat not found; set MP_VCVARS64 env var'
+}
+
 $toolchain = Join-Path $workspace '.toolchain'
 $outRoot = if ($OutDir) { $OutDir } else { Join-Path $toolchain 'build\native' }
-$vcvars = 'D:\Microsoft Visual Studio\VC\Auxiliary\Build\vcvars64.bat'
-
-if (-not (Test-Path -LiteralPath $vcvars)) { throw "vcvars64.bat not found: $vcvars" }
+$vcvars = Find-VcVars64
 
 $includeDir = Join-Path $root 'core\include'
 $srcDir = Join-Path $root 'core\src'

@@ -32,6 +32,7 @@ export const MEAL_LABELS: Record<Meal, string> = {
  * 只挡误输与极端值，不设更低的“业务金额上限”——食堂日常金额远低于它。
  */
 export const MAX_MONEY_CENTS = 100 * 1000 * 1000;
+export const MAX_ITEMS_PER_MEAL = 8;
 
 export const ACTIVITY_LABELS: Record<ActivityLevel, string> = {
   sedentary: '久坐（几乎不运动）',

@@ -222,7 +222,7 @@ Page({
   buildDataRows(menu: MenuView) {
     const info = menu.info;
     const rows = [
-      { label: '当前菜单', value: info.menuVersion + ' · ' + (info.simulated ? '示例菜单（模拟数据）' : '已导入菜单') },
+      { label: '当前菜单', value: info.menuVersion + ' · ' + (info.source === 'builtin' ? '内置西一菜单' : info.simulated ? '示例菜单（模拟数据）' : '已导入菜单') },
       { label: '菜品/窗口', value: info.dishCount + ' 道 / ' + info.windowCount + ' 个窗口' },
       {
         label: '最近导出',

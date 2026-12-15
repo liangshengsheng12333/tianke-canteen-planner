@@ -144,7 +144,7 @@ const wasm = readWasmChecked();
 const environment = environmentInfo();
 
 // 01 WASM 身份
-await scenario('01', '包内 WASM 身份（A18 真实时限核心 111,554 字节 / SHA256 B0098453…）', () => {
+await scenario('01', '包内 WASM 身份（v2.0 核心 119,847 字节 / SHA256 43AC581D…）', () => {
   assert.equal(wasm.bytesLength, WASM_EXPECTED_BYTES, 'WASM 字节数应为冻结值');
   assert.equal(wasm.sha256, WASM_EXPECTED_SHA256, 'WASM SHA256 应为冻结值');
   const ctx = openStore();

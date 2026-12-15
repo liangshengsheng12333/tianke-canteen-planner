@@ -153,6 +153,12 @@ Page({
 
   // 每次显示都重读档案：从今日/菜单页返回时，档案可能已被保存更新。
   // 正在编辑时不回填表单，避免覆盖用户未保存的输入；取消编辑或保存成功后才回到摘要视图。
+  unloaded: false,
+
+  onUnload() {
+    this.unloaded = true;
+  },
+
   onShow() {
     this.setData(applyPageAppearance());
     this.reload();
@@ -171,7 +177,6 @@ Page({
       const view = store.getProfileView();
       // 编辑中保持用户输入；否则用 store 草稿回填（保存后单位可能被规范化取整）。
       this.applyView(view, !this.data.editing);
-      this.setData({ summaryRows: this.buildSummaryRows(view), summaryNote: this.buildSummaryNote(view) });
     } catch (error: any) {
       this.setData({ loadError: '读取档案失败：' + describeError(error) });
     }
@@ -205,6 +210,8 @@ Page({
           ? 'badge-err'
           : 'badge-info',
       editingNote: this.buildEditingNote(view),
+      summaryRows: this.buildSummaryRows(view),
+      summaryNote: this.buildSummaryNote(view),
       targetStateText: target
         ? target.statusLabel
         : view.targetState === 'loading'
@@ -477,7 +484,7 @@ Page({
     const built = this.buildDraft(view);
     // 页面能判断的只有输入形态；业务校验交给 store，避免页面规则与 domain 漂移。
     if (!built.draft) {
-      this.setData({ errors: built.errors });
+      this.setData({ errors: this.errorRows({ ok: false, message: '请检查输入', errors: built.errors }) });
       wx.showToast({
         title: built.errors.length > 0 ? built.errors[0].message : '请检查输入',
         icon: 'none',
@@ -509,15 +516,9 @@ Page({
       saving: false,
       errors: [],
       editing: false,
-      summaryRows: this.buildSummaryRows(savedView),
-      summaryNote: this.buildSummaryNote(savedView),
     });
     wx.showToast({ title: '档案已保存', icon: 'none' });
     await this.recomputeTarget();
-    this.setData({
-      summaryRows: this.buildSummaryRows(store.getProfileView()),
-      summaryNote: this.buildSummaryNote(store.getProfileView()),
-    });
   },
 
   /** 计算营养目标：真正数值来自 WASM；失败时保留可见错误，不显示假目标。 */
@@ -533,16 +534,19 @@ Page({
     // 每次计算先清 targetError，避免上一次失败信息与新请求结果混在一起。
     try {
       const outcome = await store.computeTarget();
+      if (this.unloaded) return;
       // store 用 profileRevision + profileSeq 判定过期响应：档案又改了，旧目标结果会被丢弃。
       this.applyView(store.getProfileView(), false); // 不回填表单，避免覆盖未保存的输入
-      this.setData({ computing: false });
       if (!outcome.ok) {
         this.setData({ targetError: outcome.message || '目标计算失败' });
         wx.showToast({ title: outcome.message || '目标计算失败', icon: 'none' });
       }
     } catch (error: any) {
-      this.setData({ computing: false, targetError: '目标计算异常：' + describeError(error) });
+      if (this.unloaded) return;
+      this.setData({ targetError: '目标计算异常：' + describeError(error) });
       wx.showToast({ title: '目标计算异常：' + describeError(error), icon: 'none' });
+    } finally {
+      if (!this.unloaded) this.setData({ computing: false });
     }
   },
 

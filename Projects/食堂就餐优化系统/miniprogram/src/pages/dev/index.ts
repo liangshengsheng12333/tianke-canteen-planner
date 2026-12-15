@@ -8,7 +8,7 @@
 import type { AppStore, PerformanceSample } from '../../domain/store';
 import type { DevView, SupportedAlgorithm } from '../../domain/types';
 import { ALGORITHM_LABELS, ALGORITHM_OPTIONS } from '../../domain/types';
-import { nowMs } from '../../utils/wx-runtime';
+import { describeError, nowMs } from '../../utils/wx-runtime';
 import { applyPageAppearance } from '../../utils/appearance';
 // 本页是诊断页：只调用 store 的诊断方法并原样展示结果，不做业务判断、不触发规划/记餐写操作（清库除外）。
 // WASM 身份（预期字节 + SHA256）与页面展示值对照，用于确认打包的是冻结二进制而不是重建产物。
@@ -161,6 +161,16 @@ Page({
 
   // 每次显示都重读：得到最新业务日期/日志计数/存储占用，同时刷新“最近一次 Plan”原文。
   // 先 ensureToday 再 getDevView，保证展示的是今天桶的统计。
+  diagnosticSeq: 0,
+
+  onUnload() {
+    this.diagnosticSeq += 1;
+  },
+
+  diagnosticBusy(): boolean {
+    return !!(this.data.probeBusy || this.data.fixtureBusyKey || this.data.perfBusy || this.data.resetBusy);
+  },
+
   onShow() {
     this.setData(applyPageAppearance());
     store().ensureToday();
@@ -240,18 +250,26 @@ Page({
 
   // 探针会真实加载 WASM 并执行生命周期/结果块检查；耗时不计入四口径，只作功能验证。
   async onProbe() {
+    if (this.diagnosticBusy()) return;
+    const seq = ++this.diagnosticSeq;
     this.setData({ probeBusy: true, probeMessage: '' });
-    const result = await store().probeAbi();
-    this.setData({
-      probeBusy: false,
-      probeOk: result.ok,
-      probeMessage: result.message,
-      probeRows: result.rows,
-      probeRaw: result.rawProbeText,
-      probeExpanded: false,
-    });
-    this.reload();
-    this.setStatus(result.message, result.ok ? 'ok' : 'error');
+    try {
+      const result = await store().probeAbi();
+      if (seq !== this.diagnosticSeq) return;
+      this.setData({
+        probeOk: result.ok,
+        probeMessage: result.message,
+        probeRows: result.rows,
+        probeRaw: result.rawProbeText,
+        probeExpanded: false,
+      });
+      this.reload();
+      this.setStatus(result.message, result.ok ? 'ok' : 'error');
+    } catch (error) {
+      if (seq === this.diagnosticSeq) this.setStatus('ABI 探针异常：' + describeError(error), 'error');
+    } finally {
+      if (seq === this.diagnosticSeq) this.setData({ probeBusy: false });
+    }
   },
 
   // 展开/收起只改 UI 状态，不重新请求；原始文本保留用于复制留证。
@@ -272,22 +290,27 @@ Page({
   async onRunFixture(e: any) {
     const key = String(e.currentTarget.dataset.key) as FixtureKey;
     const index = this.fixtureIndex(key);
-    if (index < 0 || this.data.fixtureBusyKey) {
-      return;
-    }
+    if (index < 0 || this.diagnosticBusy()) return;
+    const seq = ++this.diagnosticSeq;
     this.setData({ fixtureBusyKey: key });
-    const result = await store().runFixture(key);
-    this.setData({
-      fixtureBusyKey: '',
-      [`fixtures[${index}].hasRun`]: true,
-      [`fixtures[${index}].ok`]: result.ok,
-      [`fixtures[${index}].status`]: result.status,
-      [`fixtures[${index}].durationMs`]: result.durationMs,
-      [`fixtures[${index}].message`]: result.message,
-      [`fixtures[${index}].rawText`]: result.rawText,
-      [`fixtures[${index}].expanded`]: false,
-    });
-    this.setStatus(result.message, result.ok ? 'ok' : 'error');
+    try {
+      const result = await store().runFixture(key);
+      if (seq !== this.diagnosticSeq) return;
+      this.setData({
+        [`fixtures[${index}].hasRun`]: true,
+        [`fixtures[${index}].ok`]: result.ok,
+        [`fixtures[${index}].status`]: result.status,
+        [`fixtures[${index}].durationMs`]: result.durationMs,
+        [`fixtures[${index}].message`]: result.message,
+        [`fixtures[${index}].rawText`]: result.rawText,
+        [`fixtures[${index}].expanded`]: false,
+      });
+      this.setStatus(result.message, result.ok ? 'ok' : 'error');
+    } catch (error) {
+      if (seq === this.diagnosticSeq) this.setStatus('夹具运行异常：' + describeError(error), 'error');
+    } finally {
+      if (seq === this.diagnosticSeq) this.setData({ fixtureBusyKey: '' });
+    }
   },
 
   // 用 key 反查下标，WXML 只传 key；找不到时返回 -1，调用方放弃操作。
@@ -365,9 +388,8 @@ Page({
   // 所有口径都只是测量，不构成“达到性能门槛”的结论；真机/开发者工具证据需另存。
   async onMeasurePerf(e: any) {
     const kind = String(e.currentTarget.dataset.kind);
-    if (this.data.perfBusy) {
-      return;
-    }
+    if (this.diagnosticBusy()) return;
+    const seq = ++this.diagnosticSeq;
     this.setData({ perfBusy: kind });
     try {
       if (kind === 'page') {
@@ -376,10 +398,12 @@ Page({
           const start = nowMs();
           // 起点在 refreshPlan 之前：包含 store 组装请求与核心调用，代表用户点击“刷新方案”的体感。
           await store().refreshPlan();
+          if (seq !== this.diagnosticSeq) return;
           // refreshPlan 可能因 stale 被丢弃；页面端到端仍把这次耗时计入（用户等待真实发生）。
           const view = store().getHomeView();
           // setData 回调表示渲染层已接收本次数据；用它作为“页面端到端”的结束点。
           await new Promise<void>((resolve) => this.setData({ endToEndProbe: view }, () => resolve()));
+          if (seq !== this.diagnosticSeq) return;
           raw.push(nowMs() - start);
         }
         const summary = summarize(raw, '页面端到端（refreshPlan+setData 渲染回调）');
@@ -388,16 +412,17 @@ Page({
       } else {
         const isCore = kind === 'core';
         const sample: PerformanceSample = await store().measurePerformance(isCore ? 'core' : 'bridge', 5);
+        if (seq !== this.diagnosticSeq) return;
         // 每组固定 5 次；sample 同时返回原始数组，页面只展示统计行与原始值。
         const summary = summarize(sample.raw, isCore ? 'WASM 核心-only' : '桥接+复制/释放');
         this.setData({ perfRows: summary.rows });
         this.setStatus(summary.message, 'ok');
       }
       this.loadLastPlanRaw();
-    } catch (error: any) {
-      this.setStatus(`计时失败：${error && error.message ? error.message : String(error)}`, 'error');
+    } catch (error) {
+      if (seq === this.diagnosticSeq) this.setStatus('计时失败：' + describeError(error), 'error');
     } finally {
-      this.setData({ perfBusy: '' });
+      if (seq === this.diagnosticSeq) this.setData({ perfBusy: '' });
     }
   },
 
@@ -408,37 +433,51 @@ Page({
   // 清库不可恢复：先 showModal 二次确认，确认后才调用 store.resetLocalData。
   // 完成后重置本页所有诊断结果（探针/夹具/Plan 原文），避免展示清库前的旧数据。
   onResetLocalData() {
-    if (this.data.resetBusy) {
-      return;
+    if (this.diagnosticBusy()) return;
+    const seq = ++this.diagnosticSeq;
+    this.setData({ resetBusy: true });
+    try {
+      wx.showModal({
+        title: '清除本机数据',
+        content: '将删除本机保存的档案、菜单、日志、锁定与备份记录，且不可恢复。确定清除？',
+        confirmText: '清除',
+        confirmColor: '#a63a25',
+        success: (res: { confirm: boolean }) => {
+          if (!res.confirm || seq !== this.diagnosticSeq) return;
+          try {
+            const result = store().resetLocalData();
+            if (result.ok) {
+              this.setData({
+                probeOk: false,
+                probeMessage: '',
+                probeRows: [],
+                probeRaw: '',
+                fixtures: buildFixtures(),
+                planRequestText: '',
+                planResponseText: '',
+                planRequestExpanded: false,
+                planResponseExpanded: false,
+                perfRows: [],
+                endToEndProbe: null,
+              });
+              this.reload();
+            }
+            this.setStatus(result.message, result.ok ? 'ok' : 'error');
+          } catch (error) {
+            this.setStatus('清除本机数据异常：' + describeError(error), 'error');
+          }
+        },
+        fail: (error: unknown) => {
+          if (seq === this.diagnosticSeq) this.setStatus('打开确认时发生异常：' + describeError(error), 'error');
+        },
+        complete: () => {
+          if (seq === this.diagnosticSeq) this.setData({ resetBusy: false });
+        },
+      });
+    } catch (error) {
+      this.setData({ resetBusy: false });
+      this.setStatus('打开确认时发生异常：' + describeError(error), 'error');
     }
-    wx.showModal({
-      title: '清除本机数据',
-      content: '将删除本机保存的档案、菜单、日志、锁定与备份记录，且不可恢复。确定清除？',
-      confirmText: '清除',
-      confirmColor: '#a63a25',
-      success: (res: any) => {
-        if (!res.confirm) {
-          return;
-        }
-        this.setData({ resetBusy: true });
-        const result = store().resetLocalData();
-        this.setData({
-          resetBusy: false,
-          probeOk: false,
-          probeMessage: '',
-          probeRows: [],
-          probeRaw: '',
-          fixtures: buildFixtures(),
-          planRequestText: '',
-          planResponseText: '',
-          planRequestExpanded: false,
-          planResponseExpanded: false,
-        });
-        this.reload();
-        // reload 重新读空状态；冷启动文本来自 globalData，不因清库重置（只反映本次启动）。
-        this.setStatus(result.message, result.ok ? 'ok' : 'error');
-      },
-    });
   },
 
   // -------------------------------------------------------------------------

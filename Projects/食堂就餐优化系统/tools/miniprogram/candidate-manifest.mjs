@@ -4,7 +4,7 @@
 // 口径：
 //   1) miniprogram/src 下所有文件（含 wxml/wxss/json/ts/wasm/assets），逐文件 sha256；
 //   2) tools/miniprogram 下所有文件（测试/证据工具，含本脚本自身）；
-//   3) 包内 WASM 单独校验固定身份（111,554 字节 / 固定 SHA256）。
+//   3) 包内 WASM 单独校验固定身份（119,847 字节 / 固定 SHA256）。
 // 输出：JSON（机器可读）+ 排序后的 "sha256␣␣相对路径" 文本清单。
 //
 // 运行：node tools/miniprogram/candidate-manifest.mjs [--out <dir>]
@@ -20,8 +20,8 @@ const toolsRoot = path.join(projectRoot, 'tools', 'miniprogram');
 
 const FROZEN_WASM = {
   relPath: 'miniprogram/src/assets/wasm/mp_core.wasm',
-  bytes: 111554,
-  sha256: 'B0098453B7251C2FF39C65B3DF932E7E15975E4252A036196EBF63638A3DC5DD',
+  bytes: 119847,
+  sha256: '43AC581DB2EA308F8003E9C981872150F52FF03848C0ACA8A481D9B51FE5A026',
 };
 
 function walk(root) {

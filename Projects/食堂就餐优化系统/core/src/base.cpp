@@ -148,8 +148,13 @@ bool TextBuffer::Reserve(usize needed) {
   if (needed <= capacity) {
     return true;
   }
+  const usize kMaxUsize = static_cast<usize>(-1);
   usize next = capacity == 0 ? 64 : capacity;
   while (next < needed) {
+    if (next > kMaxUsize / 2) {
+      next = needed;
+      break;
+    }
     next *= 2;
   }
   char* fresh = static_cast<char*>(arena->Alloc(next, 8));
@@ -168,6 +173,10 @@ bool TextBuffer::Append(const char* bytes, usize length) {
   if (length == 0) {
     return true;
   }
+  const usize kMaxUsize = static_cast<usize>(-1);
+  if (length > kMaxUsize - size - 1) {
+    return false;
+  }
   if (!Reserve(size + length + 1)) {
     return false;
   }
@@ -180,7 +189,8 @@ bool TextBuffer::Append(const char* bytes, usize length) {
 bool TextBuffer::Append(const char* cstr) { return Append(cstr, StrLen(cstr)); }
 
 bool TextBuffer::AppendChar(char c) {
-  if (!Reserve(size + 2)) {
+  const usize kMaxUsize = static_cast<usize>(-1);
+  if (size > kMaxUsize - 2 || !Reserve(size + 2)) {
     return false;
   }
   data[size++] = c;
@@ -231,19 +241,31 @@ void* Arena::Alloc(usize bytes, usize alignment) {
   if (!IsPowerOfTwo(alignment)) {
     alignment = 8;
   }
+  const usize kMaxUsize = static_cast<usize>(-1);
   for (Block* block = head_; block != nullptr; block = block->next) {
-    const usize base = reinterpret_cast<usize>(block->payload) + block->used;
-    const usize aligned = (base + (alignment - 1)) & ~(alignment - 1);
-    const usize limit = reinterpret_cast<usize>(block->payload) + block->capacity;
-    if (aligned + bytes <= limit) {
-      block->used = aligned - reinterpret_cast<usize>(block->payload) + bytes;
-      used_ += bytes;
-      void* result = reinterpret_cast<void*>(aligned);
-      MemSet(result, 0, bytes);
-      return result;
+    const usize payloadAddr = reinterpret_cast<usize>(block->payload);
+    if (block->used <= block->capacity && payloadAddr <= kMaxUsize - block->capacity) {
+      const usize base = payloadAddr + block->used;
+      if (base <= kMaxUsize - (alignment - 1)) {
+        const usize aligned = (base + (alignment - 1)) & ~(alignment - 1);
+        const usize limit = payloadAddr + block->capacity;
+        if (aligned <= limit && bytes <= limit - aligned) {
+          block->used = aligned - payloadAddr + bytes;
+          used_ += bytes;
+          void* result = reinterpret_cast<void*>(aligned);
+          MemSet(result, 0, bytes);
+          return result;
+        }
+      }
     }
   }
+  if (alignment > kMaxUsize - sizeof(Block)) {
+    return nullptr;
+  }
   const usize overhead = sizeof(Block) + alignment;
+  if (bytes > kMaxUsize - overhead - sizeof(Block)) {
+    return nullptr;
+  }
   usize capacity = kArenaChunkBytes;
   if (bytes + overhead > capacity) {
     capacity = bytes + overhead;

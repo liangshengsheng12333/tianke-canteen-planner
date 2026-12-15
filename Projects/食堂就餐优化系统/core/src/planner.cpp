@@ -852,7 +852,7 @@ struct SubsetEnumContext {
 // 深度优先组合枚举：从 startIdx 起依次选取 remainingPick 个相容报价，组合按候选序升序天然去重；
 // observedBeforeCap 统计截断前完整生成的子集总数，供 capsHit.observed 透明报告真实枚举量。
 void RecurseMealOfferSubsets(SubsetEnumContext* env, usize startIdx, i64 remainingPick) {
-  if (env->tracker->Stop(*env->ctx)) return;
+  if (env->outSet->candidateCapHit || env->tracker->Stop(*env->ctx)) return;
   if (remainingPick == 0) {
     env->outSet->observedBeforeCap += 1;
     if (static_cast<i64>(env->outSet->candidates.Size()) >= env->maxCandidatesCap) {
@@ -886,22 +886,17 @@ void RecurseMealOfferSubsets(SubsetEnumContext* env, usize startIdx, i64 remaini
   }
 
   for (usize i = startIdx; i + need <= totalEligible; ++i) {
-    if (env->tracker->Stop(*env->ctx)) return;
+    if (env->outSet->candidateCapHit || env->tracker->Stop(*env->ctx)) return;
     const OfferRecord* offer = (*env->eligibleOffers)[i];
     if (!IsOfferCompatibleWithMealItems(env->workingItems, *offer)) {
       continue;
     }
     PlannedItem item = MakePlannedItem(*env->ctx, *env->catalog, *offer, *env->tastes, false);
-    env->workingItems.Push(item);
-    RecurseMealOfferSubsets(env, i + 1, remainingPick - 1);
-    // 弹出末尾刚加入的元素以回溯
-    Vec<PlannedItem> restored;
-    restored.Init(&env->ctx->Memory());
-    for (usize k = 0; k + 1 < env->workingItems.Size(); ++k) {
-      if (env->tracker->Stop(*env->ctx)) return;
-      restored.Push(env->workingItems[k]);
+    if (!env->workingItems.Push(item)) {
+      return;
     }
-    env->workingItems = restored;
+    RecurseMealOfferSubsets(env, i + 1, remainingPick - 1);
+    env->workingItems.Pop();
   }
 }
 
@@ -1011,7 +1006,10 @@ bool EnumerateMealCandidates(ExecContext& ctx, const Catalog& catalog, const Loc
 
   // 第三步：遍历每个可用窗口，收集自动候选报价并枚举 1..maxItemsPerMeal 组合
   for (usize w = 0; w < validWindows.Size(); ++w) {
-    if (tracker->Stop(ctx)) return !ctx.Failed();
+    if (outSet->candidateCapHit || tracker->Stop(ctx)) {
+      if (ctx.Failed()) return false;
+      break;
+    }
     const Str winId = validWindows[w];
     Vec<const OfferRecord*> eligibleOffers;
     i64 winOfferSeen = 0;
@@ -1052,7 +1050,10 @@ bool EnumerateMealCandidates(ExecContext& ctx, const Catalog& catalog, const Loc
     }
 
     for (i64 extraCount = minExtra; extraCount <= maxExtra; ++extraCount) {
-      if (tracker->Stop(ctx)) return !ctx.Failed();
+      if (outSet->candidateCapHit || tracker->Stop(ctx)) {
+        if (ctx.Failed()) return false;
+        break;
+      }
       RecurseMealOfferSubsets(&subEnv, 0, extraCount);
     }
   }
@@ -1300,10 +1301,9 @@ bool EvaluateFullDayPlan(ExecContext& ctx, const Catalog& catalog, const PlanTar
   plan->deviationBp = DeviationBp(target.daily, totalNut, config.weights);
   plan->tier = config.weights.tierWidthBp > 0 ? (plan->deviationBp / config.weights.tierWidthBp) : 0;
 
-  // 预算判定：以已知总支出（intake 已知支出 + 待选已知总价）与全天预算比较既定业务语义
+  // 预算判定：仅比较已知支出总和，未知价单独标记 priceIncomplete / OkPartial，不冒充超预算
   plan->overBudget = config.hasBudget &&
-                     (!plan->priceComplete || !intake.priceComplete ||
-                      (plan->knownPriceCents + intake.knownPriceCents > config.budgetCents));
+                     (plan->knownPriceCents + intake.knownPriceCents > config.budgetCents);
 
   bool allMealsFilled = !plan->meals.Empty();
   for (usize m = 0; m < plan->meals.Size(); ++m) {
@@ -1754,8 +1754,7 @@ bool RunGreedyAlgorithm(ExecContext& ctx, const Catalog& catalog, const PlanTarg
     tracker->AddCapHit(Str("maxSearchNodes"), config.limits.maxSearchNodes,
                        observedDemandNodes > nodesEvaluated ? observedDemandNodes
                                                             : nodesEvaluated + 1);
-    // null 保持既有节点截断结果；带时限路径保留已经完成的全天方案。
-    if (!tracker->clockEnabled) return true;
+    return true;
   }
 
   for (usize s = 0; s < config.strategies.Size() && s < 3; ++s) {
@@ -1813,6 +1812,7 @@ struct DpState {
   i64 unknownCatCount;
   i64 repeatedPairCount;
   i64 prefScore;
+  bool hasTerminalKey;
   Sha256Digest terminalPlanKey;
 };
 
@@ -1886,59 +1886,165 @@ bool ComputeTerminalDpPlanKeyDigest(const DpState& state,
   return true;
 }
 
+struct DpKeyScratch {
+  Vec<MealPlan> meals;
+  Vec<PlanKeyItem> pairs;
+  TextBuffer json;
+};
+
+// 仅在终端五项指标全等决胜时延迟计算 SHA-256 摘要，避免在海量淘汰状态上浪费计算。
+bool EnsureTerminalDpPlanKey(DpState* state, const Vec<MealCandidateSet>& mealSets,
+                             DpKeyScratch* scratch) {
+  if (state->hasTerminalKey) {
+    return true;
+  }
+  if (!ComputeTerminalDpPlanKeyDigest(*state, mealSets, &scratch->meals, &scratch->pairs,
+                                      &scratch->json, &state->terminalPlanKey)) {
+    return false;
+  }
+  state->hasTerminalKey = true;
+  return true;
+}
+
+u64 SplitMix64(u64 x) {
+  x += 0x9e3779b97f4a7c15ULL;
+  x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
+  x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
+  return x ^ (x >> 31);
+}
+
+u64 MixHash(u64 h, u64 v) { return SplitMix64(h ^ v); }
+
+u64 DpExactGroupHash(const DpState& st, bool isTerminalStage) {
+  u64 h = (st.nutComplete ? 1ULL : 0ULL) | (st.priceComplete ? 2ULL : 0ULL);
+  h = MixHash(h, static_cast<u64>(st.sums.energyKcal));
+  h = MixHash(h, static_cast<u64>(st.sums.proteinDg));
+  h = MixHash(h, static_cast<u64>(st.sums.fatDg));
+  h = MixHash(h, static_cast<u64>(st.sums.carbDg));
+  if (!isTerminalStage) {
+    h = MixHash(h, static_cast<u64>(st.catMask));
+  }
+  return h;
+}
+
+u64 DpQuantBucketHash(bool nutComplete, bool priceComplete, i64 bE, i64 bP, i64 bF, i64 bC) {
+  u64 h = (nutComplete ? 1ULL : 0ULL) | (priceComplete ? 2ULL : 0ULL);
+  h = MixHash(h, static_cast<u64>(bE));
+  h = MixHash(h, static_cast<u64>(bP));
+  h = MixHash(h, static_cast<u64>(bF));
+  h = MixHash(h, static_cast<u64>(bC));
+  return h;
+}
+
+usize NextPowerOfTwo(usize minVal) {
+  usize cap = 16;
+  const usize kMaxHalf = static_cast<usize>(-1) / 2;
+  while (cap < minVal && cap <= kMaxHalf) {
+    cap *= 2;
+  }
+  return cap;
+}
+
+void HeapSiftDown(usize* order, usize root, usize count, const i64* scores) {
+  for (;;) {
+    const usize left = root * 2 + 1;
+    if (left >= count) {
+      break;
+    }
+    usize largest = left;
+    const usize right = left + 1;
+    if (right < count) {
+      const i64 sr = scores[order[right]];
+      const i64 sl = scores[order[left]];
+      if (sr > sl || (sr == sl && order[right] > order[left])) {
+        largest = right;
+      }
+    }
+    const i64 sLargest = scores[order[largest]];
+    const i64 sRoot = scores[order[root]];
+    if (sRoot > sLargest || (sRoot == sLargest && order[root] > order[largest])) {
+      break;
+    }
+    const usize tmp = order[root];
+    order[root] = order[largest];
+    order[largest] = tmp;
+    root = largest;
+  }
+}
+
+void SortBucketIndices(usize* order, usize count, const i64* scores) {
+  if (count <= 1) {
+    return;
+  }
+  for (usize i = count / 2; i > 0; --i) {
+    HeapSiftDown(order, i - 1, count, scores);
+  }
+  for (usize end = count; end > 1; --end) {
+    const usize tmp = order[0];
+    order[0] = order[end - 1];
+    order[end - 1] = tmp;
+    HeapSiftDown(order, 0, end - 1, scores);
+  }
+}
+
 // 判断精确状态 a 是否在所有策略（primary/economy/taste）下无损支配状态 b
-bool DpExactDominates(const DpState& a, const DpState& b,
-                      const Vec<MealCandidateSet>& mealSets) {
-  if (a.nutComplete != b.nutComplete || a.priceComplete != b.priceComplete) {
+bool DpExactDominates(DpState* a, DpState* b, const Vec<MealCandidateSet>& mealSets,
+                      DpKeyScratch* scratch, bool* keyFailed) {
+  if (a->nutComplete != b->nutComplete || a->priceComplete != b->priceComplete) {
     return false;
   }
-  if (a.sums.energyKcal != b.sums.energyKcal || a.sums.proteinDg != b.sums.proteinDg ||
-      a.sums.fatDg != b.sums.fatDg || a.sums.carbDg != b.sums.carbDg) {
+  if (a->sums.energyKcal != b->sums.energyKcal || a->sums.proteinDg != b->sums.proteinDg ||
+      a->sums.fatDg != b->sums.fatDg || a->sums.carbDg != b->sums.carbDg) {
     return false;
   }
-  const bool isTerminalStage = (a.depth == mealSets.Size());
+  const bool isTerminalStage = (a->depth == mealSets.Size());
   if (!isTerminalStage) {
     // 非终端阶段：必须保证分类位掩码与底层单品频次向量全同，以保证对任意后续餐次增量恒等
-    if (a.catMask != b.catMask) {
+    if (a->catMask != b->catMask) {
       return false;
     }
-    if (!SamePrefixDishCounts(a, b, mealSets)) {
+    if (!SamePrefixDishCounts(*a, *b, mealSets)) {
       return false;
     }
-    const bool noWorse = a.knownPriceCents <= b.knownPriceCents &&
-                         a.repeatedPairCount <= b.repeatedPairCount &&
-                         a.unknownCatCount <= b.unknownCatCount &&
-                         a.prefScore >= b.prefScore;
-    const bool strictlyBetter = a.knownPriceCents < b.knownPriceCents ||
-                                a.repeatedPairCount < b.repeatedPairCount ||
-                                a.unknownCatCount < b.unknownCatCount ||
-                                a.prefScore > b.prefScore;
+    const bool noWorse = a->knownPriceCents <= b->knownPriceCents &&
+                         a->repeatedPairCount <= b->repeatedPairCount &&
+                         a->unknownCatCount <= b->unknownCatCount &&
+                         a->prefScore >= b->prefScore;
+    const bool strictlyBetter = a->knownPriceCents < b->knownPriceCents ||
+                                a->repeatedPairCount < b->repeatedPairCount ||
+                                a->unknownCatCount < b->unknownCatCount ||
+                                a->prefScore > b->prefScore;
     return noWorse && strictlyBetter;
   }
 
-  // 终端阶段（a.depth == mealSets.Size()）：不再有后续餐次转移，
+  // 终端阶段（a->depth == mealSets.Size()）：不再有后续餐次转移，
   // 此时仅终端评价指标（营养总和、已知价格、重复菜对数、分类覆盖数 PopCountU32(catMask)、未知分类数、口味分）
   // 以及平局时的规范元组 SHA-256 planKey 参与策略词典序比较。
-  const i64 covA = PopCountU32(a.catMask);
-  const i64 covB = PopCountU32(b.catMask);
-  const bool noWorse = a.knownPriceCents <= b.knownPriceCents &&
-                       a.repeatedPairCount <= b.repeatedPairCount &&
-                       a.unknownCatCount <= b.unknownCatCount &&
+  const i64 covA = PopCountU32(a->catMask);
+  const i64 covB = PopCountU32(b->catMask);
+  const bool noWorse = a->knownPriceCents <= b->knownPriceCents &&
+                       a->repeatedPairCount <= b->repeatedPairCount &&
+                       a->unknownCatCount <= b->unknownCatCount &&
                        covA >= covB &&
-                       a.prefScore >= b.prefScore;
+                       a->prefScore >= b->prefScore;
   if (!noWorse) {
     return false;
   }
-  const bool strictlyBetter = a.knownPriceCents < b.knownPriceCents ||
-                              a.repeatedPairCount < b.repeatedPairCount ||
-                              a.unknownCatCount < b.unknownCatCount ||
+  const bool strictlyBetter = a->knownPriceCents < b->knownPriceCents ||
+                              a->repeatedPairCount < b->repeatedPairCount ||
+                              a->unknownCatCount < b->unknownCatCount ||
                               covA > covB ||
-                              a.prefScore > b.prefScore;
+                              a->prefScore > b->prefScore;
   if (strictlyBetter) {
     return true;
   }
+  if (!EnsureTerminalDpPlanKey(a, mealSets, scratch) ||
+      !EnsureTerminalDpPlanKey(b, mealSets, scratch)) {
+    *keyFailed = true;
+    return false;
+  }
   // 终端五项指标完全相等时，按全天规范元组 SHA-256 planKey 字典序精确无损决胜
-  return MemCompare(a.terminalPlanKey.bytes, b.terminalPlanKey.bytes, kSha256Bytes) <= 0;
+  return MemCompare(a->terminalPlanKey.bytes, b->terminalPlanKey.bytes, kSha256Bytes) <= 0;
 }
 
 // 计算 DP 状态相对目标前缀的启发式优良度评分（仅在超出 maxDpStates 需桶化/截断保留代表元时使用）
@@ -1958,13 +2064,10 @@ bool RunDpAlgorithm(ExecContext& ctx, const Catalog& catalog, const PlanTargetSn
   tracker->hasNodesEvaluated = false;
   tracker->hasStatesEvaluated = true;
 
-  Vec<MealPlan> keyMeals;
-  keyMeals.Init(&ctx.Memory());
-  Vec<PlanKeyItem> keyPairs;
-  keyPairs.Init(&ctx.Memory());
-  TextBuffer keyJson;
-  keyJson.Init(&ctx.Memory());
-
+  DpKeyScratch keyScratch;
+  keyScratch.meals.Init(&ctx.Memory());
+  keyScratch.pairs.Init(&ctx.Memory());
+  keyScratch.json.Init(&ctx.Memory());
 
   // 初始化第 0 阶段基准状态（含当日已食用 activeLogs 的初始营养与价格）
   Vec<DpState> currentLayer;
@@ -1974,6 +2077,7 @@ bool RunDpAlgorithm(ExecContext& ctx, const Catalog& catalog, const PlanTargetSn
   initSt.mealChoiceIdx[1] = -1;
   initSt.mealChoiceIdx[2] = -1;
   initSt.depth = 0;
+  initSt.hasTerminalKey = false;
   InitNutritionSum(&initSt.sums);
   if (intake.itemCount > 0) {
     initSt.sums.hasEnergy = intake.hasEnergy;
@@ -2008,21 +2112,49 @@ bool RunDpAlgorithm(ExecContext& ctx, const Catalog& catalog, const PlanTargetSn
     runningPrefixTarget.fatDg += mealRef.fatDg;
     runningPrefixTarget.carbDg += mealRef.carbDg;
 
+    const bool isTerminalStage = (stage + 1 == mealSets.Size());
+    const usize estimatedExpand = currentLayer.Size() * mealSet.candidates.Size();
     Vec<DpState> nextLayer;
     nextLayer.Init(&ctx.Memory());
+    Vec<u8> alive;
+    alive.Init(&ctx.Memory());
+    Vec<i32> chainNext;
+    chainNext.Init(&ctx.Memory());
+    Vec<u64> stateHashes;
+    stateHashes.Init(&ctx.Memory());
+
+    const usize reserveHint = estimatedExpand < 256 ? 256 : (estimatedExpand > 65536 ? 65536 : estimatedExpand);
+    nextLayer.Reserve(reserveHint);
+    alive.Reserve(reserveHint);
+    chainNext.Reserve(reserveHint);
+    stateHashes.Reserve(reserveHint);
+
+    Vec<usize> freeSlots;
+    freeSlots.Init(&ctx.Memory());
+
+    usize tableCap = NextPowerOfTwo(currentLayer.Size() * 4 < 256 ? 256 : currentLayer.Size() * 4);
+    i32* heads = static_cast<i32*>(ctx.Memory().Alloc(sizeof(i32) * tableCap, alignof(i32)));
+    if (heads == nullptr) {
+      return ctx.FailInternal("$.plannerConfig.algorithm", "DP dominance table alloc failed");
+    }
+    for (usize hIdx = 0; hIdx < tableCap; ++hIdx) {
+      heads[hIdx] = -1;
+    }
+    usize liveCount = 0;
     i64 rawLayerCount = 0;
 
     for (usize sIdx = 0; sIdx < currentLayer.Size(); ++sIdx) {
-      if (tracker->Stop(ctx)) goto dp_layer_done;
+      if (tracker->Stop(ctx)) goto dp_layer_compact;
       const DpState& prev = currentLayer[sIdx];
       for (usize cIdx = 0; cIdx < mealSet.candidates.Size(); ++cIdx) {
-        if (tracker->Stop(ctx)) goto dp_layer_done;
+        if (tracker->Stop(ctx)) goto dp_layer_compact;
         const MealPlan& cand = mealSet.candidates[cIdx];
         totalStatesEvaluated += 1;
 
         DpState next = prev;
         next.mealChoiceIdx[stage] = static_cast<i32>(cIdx);
         next.depth = stage + 1;
+        next.hasTerminalKey = false;
         AddNutrition(&next.sums, cand.sums);
         next.nutComplete = prev.nutComplete && cand.nutritionComplete && next.sums.Complete();
         next.priceComplete = prev.priceComplete && cand.priceComplete;
@@ -2034,30 +2166,125 @@ bool RunDpAlgorithm(ExecContext& ctx, const Catalog& catalog, const PlanTargetSn
         next.repeatedPairCount = prev.repeatedPairCount + cand.repeatedDishCount +
                                  PrefixCrossMealPairs(prev, mealSets, cand);
 
-        if (next.depth == mealSets.Size() &&
-            !ComputeTerminalDpPlanKeyDigest(next, mealSets, &keyMeals, &keyPairs, &keyJson,
-                                            &next.terminalPlanKey)) {
+        const u64 hash = DpExactGroupHash(next, isTerminalStage);
+        const usize slot = static_cast<usize>(hash) & (tableCap - 1);
+
+        // 仅在同等价哈希桶链内检查精确支配：被支配则直接丢弃；否则摘除全部被 next 支配的旧状态
+        bool dominated = false;
+        bool keyFailed = false;
+        for (i32 cur = heads[slot]; cur >= 0; cur = chainNext[static_cast<usize>(cur)]) {
+          if (tracker->Stop(ctx)) goto dp_layer_compact;
+          if (!alive[static_cast<usize>(cur)]) {
+            continue;
+          }
+          if (DpExactDominates(&nextLayer[static_cast<usize>(cur)], &next, mealSets, &keyScratch,
+                               &keyFailed)) {
+            dominated = true;
+            break;
+          }
+          if (keyFailed) {
+            return ctx.FailInternal("$.plannerConfig.algorithm", "terminal planKey serialization failed");
+          }
+        }
+        if (dominated) {
+          continue;
+        }
+        if (keyFailed) {
           return ctx.FailInternal("$.plannerConfig.algorithm", "terminal planKey serialization failed");
         }
 
-        // 精确支配去重：若 nextLayer 中已有精确支配 next 的状态则丢弃 next；若 next 支配已有状态则原地替换
-        bool dominated = false;
-        for (usize k = 0; k < nextLayer.Size(); ++k) {
-          if (tracker->Stop(ctx)) goto dp_layer_done;
-          if (DpExactDominates(nextLayer[k], next, mealSets)) {
-            dominated = true;
-            break;
+        i32 prevNode = -1;
+        i32 cur = heads[slot];
+        i32 reuseIdx = -1;
+        while (cur >= 0) {
+          const usize uCur = static_cast<usize>(cur);
+          const i32 nxt = chainNext[uCur];
+          if (alive[uCur] && DpExactDominates(&next, &nextLayer[uCur], mealSets, &keyScratch,
+                                              &keyFailed)) {
+            if (reuseIdx < 0) {
+              reuseIdx = cur;
+              prevNode = cur;
+            } else {
+              alive[uCur] = 0;
+              --liveCount;
+              freeSlots.Push(uCur);
+              if (prevNode < 0) {
+                heads[slot] = nxt;
+              } else {
+                chainNext[static_cast<usize>(prevNode)] = nxt;
+              }
+            }
+          } else {
+            if (keyFailed) {
+              return ctx.FailInternal("$.plannerConfig.algorithm", "terminal planKey serialization failed");
+            }
+            prevNode = cur;
           }
-          if (DpExactDominates(next, nextLayer[k], mealSets)) {
-            nextLayer[k] = next;
-            dominated = true;
-            break;
-          }
+          cur = nxt;
         }
-        if (!dominated) {
-          nextLayer.Push(next);
+
+        if (reuseIdx >= 0) {
+          const usize uReuse = static_cast<usize>(reuseIdx);
+          nextLayer[uReuse] = next;
+          stateHashes[uReuse] = hash;
+        } else if (!freeSlots.Empty()) {
+          const usize uSlot = freeSlots[freeSlots.Size() - 1];
+          freeSlots.Pop();
+          nextLayer[uSlot] = next;
+          alive[uSlot] = 1;
+          chainNext[uSlot] = heads[slot];
+          stateHashes[uSlot] = hash;
+          heads[slot] = static_cast<i32>(uSlot);
+          ++liveCount;
+        } else {
+          const i32 newIdx = static_cast<i32>(nextLayer.Size());
+          if (!nextLayer.Push(next) || !alive.Push(1) || !chainNext.Push(heads[slot]) ||
+              !stateHashes.Push(hash)) {
+            return ctx.FailInternal("$.plannerConfig.algorithm", "DP state push alloc failed");
+          }
+          heads[slot] = newIdx;
+          ++liveCount;
+        }
+
+        if (liveCount > tableCap) {
+          const usize newCap = NextPowerOfTwo(tableCap * 2);
+          i32* newHeads = static_cast<i32*>(ctx.Memory().Alloc(sizeof(i32) * newCap, alignof(i32)));
+          if (newHeads != nullptr) {
+            for (usize hIdx = 0; hIdx < newCap; ++hIdx) {
+              newHeads[hIdx] = -1;
+            }
+            for (usize idx = 0; idx < nextLayer.Size(); ++idx) {
+              if (!alive[idx]) {
+                continue;
+              }
+              const usize nSlot = static_cast<usize>(stateHashes[idx]) & (newCap - 1);
+              chainNext[idx] = newHeads[nSlot];
+              newHeads[nSlot] = static_cast<i32>(idx);
+            }
+            heads = newHeads;
+            tableCap = newCap;
+          }
         }
       }
+    }
+
+  dp_layer_compact:
+    {
+      usize writeIdx = 0;
+      for (usize i = 0; i < nextLayer.Size(); ++i) {
+        if (alive[i]) {
+          if (writeIdx != i) {
+            nextLayer[writeIdx] = nextLayer[i];
+          }
+          ++writeIdx;
+        }
+      }
+      while (nextLayer.Size() > writeIdx) {
+        nextLayer.Pop();
+      }
+    }
+    if (tracker->anyWallClockCapHit || ctx.Failed()) {
+      goto dp_layer_done;
     }
 
     rawLayerCount = static_cast<i64>(nextLayer.Size());
@@ -2065,10 +2292,7 @@ bool RunDpAlgorithm(ExecContext& ctx, const Catalog& catalog, const PlanTargetSn
       maxObservedLayerStates = rawLayerCount;
     }
 
-    // 若当前阶段非支配状态数超过 maxDpStates，执行营养量化桶化并截断：桶键=营养素整除步长
-    // （20 kcal / 50 dg 向下取整），同桶保留启发式评分最优代表元，按评分升序保留前 maxDpStates 个。
-    // 这是启发式近似，不提供全局误差上界；触发后如实记录 capsHit 与 APPROXIMATE_DISCRETIZATION
-    // （近似语义的纠偏说明见本文件头部定理 4）。
+    // 若当前阶段非支配状态数超过 maxDpStates，使用开放寻址哈希分桶合并同桶最优代表元，并用堆排截取前 maxDpStates 个
     if (rawLayerCount > config.limits.maxDpStates) {
       dpCapTriggered = true;
       tracker->anyDpCapHit = true;
@@ -2081,6 +2305,21 @@ bool RunDpAlgorithm(ExecContext& ctx, const Catalog& catalog, const PlanTargetSn
 
       Vec<DpState> bucketed;
       bucketed.Init(&ctx.Memory());
+      Vec<i64> bucketScores;
+      bucketScores.Init(&ctx.Memory());
+      bucketed.Reserve(nextLayer.Size());
+      bucketScores.Reserve(nextLayer.Size());
+
+      const usize bucketCap = NextPowerOfTwo(nextLayer.Size() * 2 + 16);
+      i32* bucketTable =
+          static_cast<i32*>(ctx.Memory().Alloc(sizeof(i32) * bucketCap, alignof(i32)));
+      if (bucketTable == nullptr) {
+        return ctx.FailInternal("$.plannerConfig.algorithm", "DP bucket table alloc failed");
+      }
+      for (usize i = 0; i < bucketCap; ++i) {
+        bucketTable[i] = -1;
+      }
+
       for (usize i = 0; i < nextLayer.Size(); ++i) {
         if (tracker->Stop(ctx)) goto dp_layer_done;
         const DpState& candSt = nextLayer[i];
@@ -2088,51 +2327,57 @@ bool RunDpAlgorithm(ExecContext& ctx, const Catalog& catalog, const PlanTargetSn
         const i64 bP = candSt.sums.proteinDg / 50;
         const i64 bF = candSt.sums.fatDg / 50;
         const i64 bC = candSt.sums.carbDg / 50;
-        bool mergedInBucket = false;
-        for (usize b = 0; b < bucketed.Size(); ++b) {
-          if (tracker->Stop(ctx)) goto dp_layer_done;
-          const DpState& existSt = bucketed[b];
+        const i64 candScore = DpStateHeuristicRankScore(candSt, runningPrefixTarget, config.weights);
+        usize slot = static_cast<usize>(
+                         DpQuantBucketHash(candSt.nutComplete, candSt.priceComplete, bE, bP, bF, bC)) &
+                     (bucketCap - 1);
+        for (;;) {
+          const i32 bIdx = bucketTable[slot];
+          if (bIdx < 0) {
+            const i32 newB = static_cast<i32>(bucketed.Size());
+            if (!bucketed.Push(candSt) || !bucketScores.Push(candScore)) {
+              return ctx.FailInternal("$.plannerConfig.algorithm", "DP bucket push failed");
+            }
+            bucketTable[slot] = newB;
+            break;
+          }
+          const DpState& existSt = bucketed[static_cast<usize>(bIdx)];
           if (existSt.nutComplete == candSt.nutComplete &&
               existSt.priceComplete == candSt.priceComplete &&
               (existSt.sums.energyKcal / 20) == bE && (existSt.sums.proteinDg / 50) == bP &&
               (existSt.sums.fatDg / 50) == bF && (existSt.sums.carbDg / 50) == bC) {
-            if (DpStateHeuristicRankScore(candSt, runningPrefixTarget, config.weights) <
-                DpStateHeuristicRankScore(existSt, runningPrefixTarget, config.weights)) {
-              bucketed[b] = candSt;
+            if (candScore < bucketScores[static_cast<usize>(bIdx)]) {
+              bucketed[static_cast<usize>(bIdx)] = candSt;
+              bucketScores[static_cast<usize>(bIdx)] = candScore;
             }
-            mergedInBucket = true;
             break;
           }
-        }
-        if (!mergedInBucket) {
-          bucketed.Push(candSt);
+          slot = (slot + 1) & (bucketCap - 1);
         }
       }
 
-      // 按启发式评分升序排列桶代表元，并严格保留前 maxDpStates 个状态
-      for (usize i = 1; i < bucketed.Size(); ++i) {
-        if (tracker->Stop(ctx)) goto dp_layer_done;
-        const DpState val = bucketed[i];
-        const i64 valScore = DpStateHeuristicRankScore(val, runningPrefixTarget, config.weights);
-        usize j = i;
-        while (j > 0 &&
-               DpStateHeuristicRankScore(bucketed[j - 1], runningPrefixTarget, config.weights) >
-                   valScore) {
-          if (tracker->Stop(ctx)) goto dp_layer_done;
-          bucketed[j] = bucketed[j - 1];
-          --j;
-        }
-        bucketed[j] = val;
+      const usize totalBuckets = bucketed.Size();
+      Vec<usize> order;
+      order.Init(&ctx.Memory());
+      if (!order.Reserve(totalBuckets)) {
+        return ctx.FailInternal("$.plannerConfig.algorithm", "DP sort order alloc failed");
       }
+      for (usize i = 0; i < totalBuckets; ++i) {
+        if (!order.Push(i)) {
+          return ctx.FailInternal("$.plannerConfig.algorithm", "DP sort order push failed");
+        }
+      }
+      SortBucketIndices(order.Data(), totalBuckets, bucketScores.Data());
 
       currentLayer.Clear();
       const usize keepCount =
-          static_cast<i64>(bucketed.Size()) > config.limits.maxDpStates
+          static_cast<i64>(totalBuckets) > config.limits.maxDpStates
               ? static_cast<usize>(config.limits.maxDpStates)
-              : bucketed.Size();
+              : totalBuckets;
+      currentLayer.Reserve(keepCount);
       for (usize i = 0; i < keepCount; ++i) {
         if (tracker->Stop(ctx)) goto dp_layer_done;
-        currentLayer.Push(bucketed[i]);
+        currentLayer.Push(bucketed[order[i]]);
       }
     } else {
       currentLayer = nextLayer;
@@ -2427,12 +2672,11 @@ bool CanPruneForStrategy(const PlanCandidate& incumbent, bool hasIncumbent, Str 
     return false;
   }
 
+  (void)intakePriceComplete;
   const bool optNutComplete = prefix.nutComplete && rem.anyNutComplete;
   const bool optPriceComplete = prefix.priceComplete && rem.anyPriceComplete;
   const i64 lbKnownPrice = prefix.knownPriceCents + rem.minKnownPrice;
-  const bool optOverBudget = hasBudget &&
-                             (!optPriceComplete || !intakePriceComplete ||
-                              lbKnownPrice > remainingBudgetCents);
+  const bool optOverBudget = hasBudget && (lbKnownPrice > remainingBudgetCents);
 
   // 1) 预算可行性剪枝：若当前 incumbent 在预算内，而子树乐观总价已必超预算，则可安全剪枝
   if (hasBudget && !incumbent.overBudget && optOverBudget) {
@@ -2700,7 +2944,7 @@ bool RunBranchAndBoundAlgorithm(ExecContext& ctx, const Catalog& catalog,
   if (tracker->Stop(ctx)) return !ctx.Failed();
 
   env.remainingBudgetCents = config.budgetCents;
-  if (config.hasBudget && intake.priceComplete) {
+  if (config.hasBudget) {
     env.remainingBudgetCents = config.budgetCents - intake.knownPriceCents;
   }
   env.nodesRemaining = config.limits.maxSearchNodes;
@@ -3095,6 +3339,10 @@ bool ParseState(ExecContext& ctx, const JsonValue* request, Str requestBusinessD
       return false;
     }
     for (const JsonValue* item = windowLocks->child; item != nullptr; item = item->next) {
+      if (!RequireObjectType(ctx, item,
+                             SubPath(buffer, sizeof(buffer), statePath, "windowLocks[]"))) {
+        return false;
+      }
       const JsonValue* mealValue = RequireMember(
           ctx, item, "meal", SubPath(buffer, sizeof(buffer), statePath, "windowLocks[].meal"));
       const JsonValue* windowValue = RequireMember(
@@ -3118,8 +3366,14 @@ bool ParseState(ExecContext& ctx, const JsonValue* request, Str requestBusinessD
                         SubPath(buffer, sizeof(buffer), statePath, "windowLocks[].meal"),
                         "windowLocks 含未知餐次枚举值");
       }
-      locks->hasWindowLock[MealIndexFromMask(mask)] = true;
-      locks->windowLockId[MealIndexFromMask(mask)] = windowId;
+      const i64 mealIdx = MealIndexFromMask(mask);
+      if (locks->hasWindowLock[mealIdx]) {
+        return ctx.Fail("INVALID_INPUT",
+                        SubPath(buffer, sizeof(buffer), statePath, "windowLocks[].meal"),
+                        "同一餐次禁止重复设置 windowLocks");
+      }
+      locks->hasWindowLock[mealIdx] = true;
+      locks->windowLockId[mealIdx] = windowId;
     }
   }
 
@@ -3129,6 +3383,10 @@ bool ParseState(ExecContext& ctx, const JsonValue* request, Str requestBusinessD
       return false;
     }
     for (const JsonValue* item = soldOut->child; item != nullptr; item = item->next) {
+      if (!RequireObjectType(ctx, item,
+                             SubPath(buffer, sizeof(buffer), statePath, "soldOut[]"))) {
+        return false;
+      }
       SoldOutRule rule;
       rule.hasWindow = false;
       rule.hasDish = false;
@@ -3150,14 +3408,37 @@ bool ParseState(ExecContext& ctx, const JsonValue* request, Str requestBusinessD
         rule.mealMask = kMealBreakfast | kMealLunch | kMealDinner;
       }
       const JsonValue* windowValue = JsonFind(item, "windowId");
-      if (windowValue != nullptr && windowValue->kind == JsonKind::String) {
+      if (windowValue != nullptr && windowValue->kind != JsonKind::Null) {
+        if (!ReadString(ctx, windowValue,
+                        SubPath(buffer, sizeof(buffer), statePath, "soldOut[].windowId"),
+                        &rule.windowId)) {
+          return false;
+        }
+        if (rule.windowId.Empty()) {
+          return ctx.Fail("INVALID_INPUT",
+                          SubPath(buffer, sizeof(buffer), statePath, "soldOut[].windowId"),
+                          "soldOut.windowId 不能为空字符串");
+        }
         rule.hasWindow = true;
-        rule.windowId = windowValue->text;
       }
       const JsonValue* dishValue = JsonFind(item, "dishId");
-      if (dishValue != nullptr && dishValue->kind == JsonKind::String) {
+      if (dishValue != nullptr && dishValue->kind != JsonKind::Null) {
+        if (!ReadString(ctx, dishValue,
+                        SubPath(buffer, sizeof(buffer), statePath, "soldOut[].dishId"),
+                        &rule.dishId)) {
+          return false;
+        }
+        if (rule.dishId.Empty()) {
+          return ctx.Fail("INVALID_INPUT",
+                          SubPath(buffer, sizeof(buffer), statePath, "soldOut[].dishId"),
+                          "soldOut.dishId 不能为空字符串");
+        }
         rule.hasDish = true;
-        rule.dishId = dishValue->text;
+      }
+      if (!rule.hasWindow && !rule.hasDish) {
+        return ctx.Fail("INVALID_INPUT",
+                        SubPath(buffer, sizeof(buffer), statePath, "soldOut[]"),
+                        "soldOut 条目至少需指定 windowId 或 dishId");
       }
       locks->soldOut.Push(rule);
     }
@@ -3170,6 +3451,10 @@ bool ParseState(ExecContext& ctx, const JsonValue* request, Str requestBusinessD
       return false;
     }
     for (const JsonValue* item = itemLocks->child; item != nullptr; item = item->next) {
+      if (!RequireObjectType(ctx, item,
+                             SubPath(buffer, sizeof(buffer), statePath, "itemLocks[]"))) {
+        return false;
+      }
       ItemLock lock;
       lock.mealMask = 0;
       lock.quantity = 1;
@@ -3234,67 +3519,114 @@ bool ParseState(ExecContext& ctx, const JsonValue* request, Str requestBusinessD
         }
         seenRecordIds.Push(recIdVal->text);
       }
-      // 校验日志 businessDate 必须等于请求 businessDate（契约 §4 L3）
+      // 校验日志 businessDate 必须为字符串且等于请求 businessDate（契约 §4 L3）
       const JsonValue* logDateVal = JsonFind(log, "businessDate");
-      if (logDateVal != nullptr && logDateVal->kind == JsonKind::String &&
-          !logDateVal->text.Equals(requestBusinessDate)) {
-        return ctx.Fail("INVALID_INPUT",
-                        SubPath(buffer, sizeof(buffer), statePath, "activeLogs[].businessDate"),
-                        "activeLogs.businessDate 必须与请求 businessDate 一致");
+      if (logDateVal != nullptr && logDateVal->kind != JsonKind::Null) {
+        if (logDateVal->kind != JsonKind::String || !logDateVal->text.Equals(requestBusinessDate)) {
+          return ctx.Fail("INVALID_INPUT",
+                          SubPath(buffer, sizeof(buffer), statePath, "activeLogs[].businessDate"),
+                          "activeLogs.businessDate 必须为字符串且与请求 businessDate 一致");
+        }
       }
 
       const JsonValue* statusValue = JsonFind(log, "status");
-      if (statusValue != nullptr && statusValue->kind == JsonKind::String &&
-          !statusValue->text.Equals("active")) {
-        continue;
+      if (statusValue != nullptr && statusValue->kind != JsonKind::Null) {
+        if (statusValue->kind != JsonKind::String) {
+          return ctx.Fail("INVALID_INPUT",
+                          SubPath(buffer, sizeof(buffer), statePath, "activeLogs[].status"),
+                          "activeLogs.status 必须是字符串");
+        }
+        if (!statusValue->text.Equals("active")) {
+          continue;
+        }
       }
       const JsonValue* mealValue = JsonFind(log, "meal");
-      if (mealValue != nullptr && mealValue->kind == JsonKind::String) {
+      if (mealValue != nullptr && mealValue->kind != JsonKind::Null) {
+        if (mealValue->kind != JsonKind::String) {
+          return ctx.Fail("INVALID_INPUT",
+                          SubPath(buffer, sizeof(buffer), statePath, "activeLogs[].meal"),
+                          "activeLogs.meal 必须是字符串");
+        }
         const i64 mask = MealMaskFromName(mealValue->text);
-        if (mask != 0) {
-          intake->activeMealsMask |= mask;
-          bool seen = false;
-          for (usize i = 0; i < intake->consumedMeals.Size(); ++i) {
-            if (intake->consumedMeals[i].Equals(MealNameFromMask(mask))) {
-              seen = true;
-              break;
-            }
+        if (mask == 0) {
+          return ctx.Fail("INVALID_INPUT",
+                          SubPath(buffer, sizeof(buffer), statePath, "activeLogs[].meal"),
+                          "activeLogs 含未知餐次枚举值");
+        }
+        intake->activeMealsMask |= mask;
+        bool seen = false;
+        for (usize i = 0; i < intake->consumedMeals.Size(); ++i) {
+          if (intake->consumedMeals[i].Equals(MealNameFromMask(mask))) {
+            seen = true;
+            break;
           }
-          if (!seen) {
-            intake->consumedMeals.Push(MealNameFromMask(mask));
-          }
+        }
+        if (!seen) {
+          intake->consumedMeals.Push(MealNameFromMask(mask));
         }
       }
       const JsonValue* items = JsonFind(log, "items");
-      if (items == nullptr || items->kind != JsonKind::Array) {
+      if (items == nullptr || items->kind == JsonKind::Null) {
         continue;
       }
+      if (!RequireArrayType(ctx, items,
+                            SubPath(buffer, sizeof(buffer), statePath, "activeLogs[].items"))) {
+        return false;
+      }
       for (const JsonValue* entry = items->child; entry != nullptr; entry = entry->next) {
+        if (!RequireObjectType(ctx, entry,
+                               SubPath(buffer, sizeof(buffer), statePath, "activeLogs[].items[]"))) {
+          return false;
+        }
         i64 quantity = 1;
         const JsonValue* quantityValue = JsonFind(entry, "quantity");
-        if (quantityValue != nullptr && quantityValue->kind == JsonKind::Number) {
-          quantity = quantityValue->number;
+        if (quantityValue != nullptr && quantityValue->kind != JsonKind::Null) {
+          if (!ReadInt(ctx, quantityValue,
+                       SubPath(buffer, sizeof(buffer), statePath, "activeLogs[].items[].quantity"),
+                       1, 20, &quantity)) {
+            return false;
+          }
         }
         intake->itemCount += quantity;
+        bool entryUnknown = false;
         const JsonValue* priceKnown = JsonFind(entry, "priceKnown");
+        if (priceKnown != nullptr && priceKnown->kind != JsonKind::Null &&
+            priceKnown->kind != JsonKind::Bool) {
+          return ctx.Fail(
+              "INVALID_INPUT",
+              SubPath(buffer, sizeof(buffer), statePath, "activeLogs[].items[].priceKnown"),
+              "activeLogs.items.priceKnown 必须是布尔值");
+        }
         const JsonValue* unitPrice = JsonFind(entry, "unitPriceCents");
         if (priceKnown != nullptr && priceKnown->kind == JsonKind::Bool && priceKnown->boolean &&
-            unitPrice != nullptr && unitPrice->kind == JsonKind::Number) {
-          intake->knownPriceCents += unitPrice->number * quantity;
+            unitPrice != nullptr && unitPrice->kind != JsonKind::Null) {
+          i64 cents = 0;
+          if (!ReadInt(ctx, unitPrice,
+                       SubPath(buffer, sizeof(buffer), statePath,
+                               "activeLogs[].items[].unitPriceCents"),
+                       0, 1000000, &cents)) {
+            return false;
+          }
+          intake->knownPriceCents += cents * quantity;
         } else {
           // 未知价处理：该日志不计入已知支出、也不当作 0 元；整体价格记账标记不完整并计数。
           intake->priceComplete = false;
-          ++intake->unknownItemCount;
+          entryUnknown = true;
         }
         const JsonValue* nutrition = JsonFind(entry, "nutrition");
         // 整条日志营养缺失：四项全部标记未知（未知 ≠ 0），不再累加任何数值。
-        if (nutrition == nullptr || nutrition->kind != JsonKind::Object) {
+        if (nutrition == nullptr || nutrition->kind == JsonKind::Null) {
           intake->hasEnergy = false;
           intake->hasProtein = false;
           intake->hasFat = false;
           intake->hasCarb = false;
           ++intake->unknownItemCount;
           continue;
+        }
+        if (!RequireObjectType(
+                ctx, nutrition,
+                SubPath(buffer, sizeof(buffer), statePath, "activeLogs[].items[].nutrition"))) {
+          return false;
         }
         struct Field {
           const char* key;
@@ -3311,9 +3643,17 @@ bool ParseState(ExecContext& ctx, const JsonValue* request, Str requestBusinessD
             *fields[f].has = false;
             continue;
           }
-          if (value->kind == JsonKind::Number) {
-            *fields[f].target += value->number * quantity;
+          i64 val = 0;
+          if (!ReadInt(ctx, value,
+                       SubPath(buffer, sizeof(buffer), statePath,
+                               "activeLogs[].items[].nutrition"),
+                       0, 1000000, &val)) {
+            return false;
           }
+          *fields[f].target += val * quantity;
+        }
+        if (entryUnknown) {
+          ++intake->unknownItemCount;
         }
       }
     }
@@ -3824,6 +4164,9 @@ bool WritePlanResult(ExecContext& ctx, const JsonValue* request, TextBuffer* out
   if (!ValidateCatalogSemantics(ctx, &catalog, "$.catalog")) {
     return false;
   }
+  if (!VerifyCatalogHash(ctx, catalogValue, catalog, "$.catalog")) {
+    return false;
+  }
 
   PlannerConfigInput config;
   config.strategies.Init(&ctx.Memory());
@@ -3984,11 +4327,11 @@ bool WritePlanResult(ExecContext& ctx, const JsonValue* request, TextBuffer* out
             status = Str("NoFeasible");
           }
         } else {
-          bool anyOverBudget = false;
+          bool allOverBudget = true;
           bool anyPartialFlag = false;
           for (usize i = 0; i < strategyPlans.Size(); ++i) {
-            if (config.hasBudget && strategyPlans[i].overBudget) {
-              anyOverBudget = true;
+            if (!config.hasBudget || !strategyPlans[i].overBudget) {
+              allOverBudget = false;
             }
             if (!strategyPlans[i].nutritionComplete || !strategyPlans[i].priceComplete ||
                 strategyPlans[i].estimatedData || strategyPlans[i].limitReached ||
@@ -3997,9 +4340,10 @@ bool WritePlanResult(ExecContext& ctx, const JsonValue* request, TextBuffer* out
               anyPartialFlag = true;
             }
           }
-          // 状态分界：任何近似/不完整/限额触发 → OkPartial；全部候选均超预算且无时限触发 →
-          // NoFeasibleWithinBudget（预算内无解，区别于 NoFeasible 的全局无解）。
-          if (config.hasBudget && anyOverBudget && !tracker.anyWallClockCapHit) {
+          // 状态分界：所有策略候选均确实超预算且未触发搜索截断 → NoFeasibleWithinBudget；
+          // 否则任意不完整（含未知价）/近似/截断 → OkPartial。
+          if (config.hasBudget && allOverBudget && tracker.capsHit.Empty() &&
+              !tracker.anyWallClockCapHit) {
             status = Str("NoFeasibleWithinBudget");
           } else {
             status = anyPartialFlag ? Str("OkPartial") : Str("Ok");

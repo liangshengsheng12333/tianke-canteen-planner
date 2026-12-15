@@ -140,7 +140,7 @@ function patchWx(mock) {
 console.log('\n===== 0. 内置菜单身份与核心校验 =====');
 {
   const wasm = readWasmChecked();
-  check('包内 WASM 仍为冻结身份（111,554 B / B0098453…）', wasm.bytesLength === 111554 && wasm.sha256 === 'B0098453B7251C2FF39C65B3DF932E7E15975E4252A036196EBF63638A3DC5DD');
+  check('包内 WASM 身份（119,847 B / 43AC581D…）', wasm.bytesLength === 119847 && wasm.sha256 === '43AC581DB2EA308F8003E9C981872150F52FF03848C0ACA8A481D9B51FE5A026');
   check('内置菜单 menuVersion 已重赋为营养 35 版', WEST1_MENU_CATALOG.menuVersion === EXPECTED_MENU_VERSION, WEST1_MENU_CATALOG.menuVersion);
   check('内置菜单 catalogHash = 重算值', WEST1_MENU_CATALOG.catalogHash === EXPECTED_CATALOG_HASH, WEST1_MENU_CATALOG.catalogHash);
   check('catalogHash 可由 canonicalSha256 复算', canonicalSha256(WEST1_MENU_CATALOG, 'catalogHash') === WEST1_MENU_CATALOG.catalogHash);

@@ -1,7 +1,7 @@
 // verify_wasm.mjs - WASM ownership / lifetime checks and native-vs-WASM byte comparison.
 //
 // Contract points exercised here (contract section 11 / task prompt section 5):
-//   * module imports nothing; memory and the mp_* API are exported
+//   * module imports env.mp_monotonic_ms; memory and the mp_* API are exported
 //   * mp_api_version / mp_contract_version are readable; the version string is static (not freed)
 //   * input allocated with mp_alloc, freed exactly once; output copied then freed exactly once
 //   * mp_free is safe against a repeated free, and freed pointers are not handed out again
@@ -10,18 +10,19 @@
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 
 import { callApi, loadCore } from './host_wasm.mjs';
 
 const ROOT = path.resolve(process.cwd());
-const WORK = path.resolve(ROOT, '..', '..', '.toolchain', 'build', 'wasm');
-const WASM = path.join(WORK, 'mp_core.wasm');
+const WORK = fs.mkdtempSync(path.join(os.tmpdir(), 'mp-verify-wasm-'));
+const WASM = path.join(ROOT, 'miniprogram', 'src', 'assets', 'wasm', 'mp_core.wasm');
 const CLI = path.resolve(ROOT, '..', '..', '.toolchain', 'build', 'native', 'mp_cli.exe');
 const PAIRS = path.join(ROOT, 'Resources', '契约', 'T01-v1.2-candidate', 'request-result-pair.json');
-const MENU = path.join(ROOT, 'Resources', '报告', 'T02-DSH-最小核心链路-证据-v1', 'inputs', 'menu-simulated.json');
-const PLAN = path.join(ROOT, 'Resources', '报告', 'T02-DSH-最小核心链路-证据-v1', 'inputs', 'plan-request-simulated.json');
+const MENU = path.join(ROOT, 'v1-archive', 'Resources', '报告', 'T02-DSH-最小核心链路-证据-v1', 'inputs', 'menu-simulated.json');
+const PLAN = path.join(ROOT, 'v1-archive', 'Resources', '报告', 'T02-DSH-最小核心链路-证据-v1', 'inputs', 'plan-request-simulated.json');
 
 const CASES = path.join(WORK, 'cases');
 const NATIVE_OUT = path.join(WORK, 'native-out');
@@ -106,7 +107,11 @@ function main() {
   console.log('exports', JSON.stringify(core.exportList));
 
   // 执行回归断言检查并记录至验证报告
-  check('wasm imports are empty', core.imports.length === 0, `${core.imports.length} imports`);
+  check('packaged v2 WASM identity', core.bytes.length === 119847 &&
+    report.runtime.wasmSha256 === '43ac581db2ea308f8003e9c981872150f52ff03848c0aca8a481d9b51fe5a026');
+  check('wasm imports only env.mp_monotonic_ms', core.imports.length === 1 &&
+    core.imports[0].module === 'env' && core.imports[0].name === 'mp_monotonic_ms' &&
+    core.imports[0].kind === 'function', JSON.stringify(core.imports));
   // 执行回归断言检查并记录至验证报告
   check('memory is exported', core.exports.memory instanceof WebAssembly.Memory);
   // 执行回归断言检查并记录至验证报告

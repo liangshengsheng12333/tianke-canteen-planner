@@ -1,18 +1,19 @@
 // run_t04_regression.mjs - T04 三算法核心 Native vs WASM 字节级一致与契约回归套件
 //
 // 验证范围：
-//   1. WASM 零导入（imports === []）、导出表与 ABI 版本、所有权与重复释放安全性；
+//   1. WASM 单一时钟导入（env.mp_monotonic_ms）、导出表与 ABI 版本、所有权与重复释放安全性；
 //   2. T02 v2 四组命名适配回归样例（plan-ok / plan-target-unavailable / plan-invalid-input / plan-resource-limited）：
 //      - 不改动 T02 v2 原证据文件；
-//      - 读取 Resources/报告/T04-反重力-三算法核心-证据-v1/inputs/*.t04-canonical.request.json；
-//      - 在 Native CLI 与 WASM 上分别运行，落盘至证据目录 outputs/，并校验字节级完全一致（SHA-256 恒等）；
+//      - 从 v1-archive 读取四个兼容性夹具；
+//      - 运行当前 Native CLI 与小程序打包的 WASM，输出写临时目录并校验字节级完全一致；
 //   3. 冻结契约 plannerConfig.limits 四字段校验及旧别名（maxNodes / maxCandidates）直接拒绝（INVALID_INPUT）；
 //   4. 三套手写算法（greedy / dp / branchAndBound）、DP 离散化截断（maxDpStates=2）、
-//      规则套餐展开（comboRules[]）与固定套餐（kind="combo"）在 Native 与 WASM 下的字节级完全一致；
+//      规则套餐展开（comboRules[]）在 Native 与 WASM 下的字节级完全一致，并验证输出语义；
 //   5. ComputeNutritionTarget 9 组黄金配对样例与 ValidateMenuCatalog 在 Native 与 WASM 下的字节级完全一致。
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 
@@ -33,30 +34,30 @@ function readCString(core, ptr) {
 // 绑定关键上下文变量 ROOT，用于后续契约比对或子进程调用
 const ROOT = path.resolve(process.cwd());
 // 绑定关键上下文变量 BUILD_ROOT，用于后续契约比对或子进程调用
-const BUILD_ROOT = path.resolve(ROOT, '..', '..', '.toolchain', 'build', 't04-candidate-v1');
+const WORK = fs.mkdtempSync(path.join(os.tmpdir(), 'mp-t04-regression-'));
 // 绑定关键上下文变量 WASM_PATH，用于后续契约比对或子进程调用
-const WASM_PATH = path.join(BUILD_ROOT, 'wasm', 'mp_core.wasm');
+const WASM_PATH = path.join(ROOT, 'miniprogram', 'src', 'assets', 'wasm', 'mp_core.wasm');
 // 绑定关键上下文变量 CLI_PATH，用于后续契约比对或子进程调用
-const CLI_PATH = path.join(BUILD_ROOT, 'native', 'mp_cli.exe');
+const CLI_PATH = path.resolve(ROOT, '..', '..', '.toolchain', 'build', 'native', 'mp_cli.exe');
 
 // 绑定关键上下文变量 EVIDENCE_DIR，用于后续契约比对或子进程调用
-const EVIDENCE_DIR = path.join(ROOT, 'Resources', '报告', 'T04-反重力-三算法核心-证据-v1');
+const ARCHIVE_REPORTS = path.join(ROOT, 'v1-archive', 'Resources', '报告');
 // 绑定关键上下文变量 EV_INPUTS，用于后续契约比对或子进程调用
-const EV_INPUTS = path.join(EVIDENCE_DIR, 'inputs');
+const EV_INPUTS = path.join(ARCHIVE_REPORTS, 'T04-反重力-三算法核心-证据-v1', 'inputs');
 // 绑定关键上下文变量 EV_OUTPUTS，用于后续契约比对或子进程调用
-const EV_OUTPUTS = path.join(EVIDENCE_DIR, 'outputs');
+const EV_OUTPUTS = path.join(WORK, 'outputs');
 
 // 绑定关键上下文变量 PAIRS_PATH，用于后续契约比对或子进程调用
 const PAIRS_PATH = path.join(ROOT, 'Resources', '契约', 'T01-v1.2-candidate', 'request-result-pair.json');
 // 绑定关键上下文变量 MENU_SIM_PATH，用于后续契约比对或子进程调用
-const MENU_SIM_PATH = path.join(ROOT, 'Resources', '报告', 'T02-DSH-最小核心链路-证据-v1', 'inputs', 'menu-simulated.json');
+const MENU_SIM_PATH = path.join(ARCHIVE_REPORTS, 'T02-DSH-最小核心链路-证据-v1', 'inputs', 'menu-simulated.json');
 
 // 绑定关键上下文变量 WORK_CASES，用于后续契约比对或子进程调用
-const WORK_CASES = path.join(BUILD_ROOT, 'regression_cases');
+const WORK_CASES = path.join(WORK, 'regression_cases');
 // 绑定关键上下文变量 WORK_NATIVE_OUT，用于后续契约比对或子进程调用
-const WORK_NATIVE_OUT = path.join(BUILD_ROOT, 'regression_native_out');
+const WORK_NATIVE_OUT = path.join(WORK, 'regression_native_out');
 // 绑定关键上下文变量 WORK_WASM_OUT，用于后续契约比对或子进程调用
-const WORK_WASM_OUT = path.join(BUILD_ROOT, 'regression_wasm_out');
+const WORK_WASM_OUT = path.join(WORK, 'regression_wasm_out');
 
 // 绑定关键上下文变量 report，用于后续契约比对或子进程调用
 const report = {
@@ -150,7 +151,9 @@ function main() {
   };
 
   // 执行回归断言检查并记录至验证报告
-  check('wasm imports are empty', core.imports.length === 0, `${core.imports.length} imports`);
+  check('wasm imports only env.mp_monotonic_ms', core.imports.length === 1 &&
+    core.imports[0].module === 'env' && core.imports[0].name === 'mp_monotonic_ms' &&
+    core.imports[0].kind === 'function', JSON.stringify(core.imports));
   // 执行回归断言检查并记录至验证报告
   check('memory is exported', core.exports.memory instanceof WebAssembly.Memory);
   // 执行回归断言检查并记录至验证报告
@@ -279,7 +282,7 @@ function main() {
       `equal=${equal} semanticOk=${semanticOk} sha256=${sha256(nativeBytes)}`);
   }
 
-  // 2. 构建全量对比样例集（含 9 组营养配对、菜单校验、三算法、DP 桶化反例、comboRules、固定套餐、旧别名拒绝）
+  // 2. 构建对比样例集（9 组营养配对、菜单校验、三算法、DP 桶化、comboRules、旧别名拒绝）
   const basePlanReq = JSON.parse(
     fs.readFileSync(path.join(EV_INPUTS, 'plan-ok.t04-canonical.request.json'), 'utf8')
   );
@@ -316,6 +319,7 @@ function main() {
       command: 'plan',
       bytes: Buffer.from(JSON.stringify(r), 'utf8'),
       saveToEvidence: true,
+      assertFn: (env) => env.ok && env.result.search.algorithm === algo && env.result.plans.length > 0,
     });
   }
 
@@ -333,6 +337,9 @@ function main() {
       command: 'plan',
       bytes: Buffer.from(JSON.stringify(r), 'utf8'),
       saveToEvidence: true,
+      assertFn: (env) => env.ok && env.result.search.capsHit.some(
+        (cap) => cap.limit === 'maxDpStates' && cap.limitValue === 2,
+      ),
     });
   }
 
@@ -344,19 +351,19 @@ function main() {
     r.catalog.comboRules = [
       {
         ruleId: 'rule-lunch-set',
-        name: '午间双蛋白特惠套餐',
+        name: '鸡肉青菜套餐',
         windowId: 'w-main',
         mealWindows: ['lunch', 'dinner'],
         totalPriceCents: 1050,
         includesRice: true,
-        requiredCounts: { protein: 2 },
-        candidateDishIds: ['dish-chicken', 'dish-pork'],
+        requiredCounts: { protein: 1, vegetable: 1 },
+        candidateDishIds: ['dish-chicken', 'dish-greens'],
         nutritionPolicy: 'sumComponents',
       },
     ];
     r.catalog.catalogHash = catalogHash(r.catalog);
     r.state.itemLocks = [
-      { meal: 'lunch', offerId: 'rule-lunch-set#dish-chicken+dish-pork', quantity: 1 },
+      { meal: 'lunch', offerId: 'rule-lunch-set#dish-chicken+dish-greens', quantity: 1 },
     ];
     // 注册 Native 与 WASM 字节级一致性比对测试样例
     cases.push({
@@ -364,6 +371,10 @@ function main() {
       command: 'plan',
       bytes: Buffer.from(JSON.stringify(r), 'utf8'),
       saveToEvidence: true,
+      assertFn: (env) => env.ok && env.result.plans.length > 0 && env.result.plans.every(
+        (plan) => plan.meals.some((meal) => meal.meal === 'lunch' &&
+          meal.items.some((item) => item.offerId === r.state.itemLocks[0].offerId)),
+      ),
     });
   }
 
@@ -378,6 +389,8 @@ function main() {
       command: 'plan',
       bytes: Buffer.from(JSON.stringify(r), 'utf8'),
       saveToEvidence: true,
+      assertFn: (env) => !env.ok && env.error.code === 'INVALID_INPUT' &&
+        env.error.fieldPath === '$.plannerConfig.limits.maxNodes',
     });
   }
 
@@ -414,15 +427,17 @@ function main() {
     // 执行回归断言检查并记录至验证报告
     check(`byte-identical native/wasm: ${item.name}`, equal,
       equal ? `${nativeBytes.length} bytes` : `native=${sha256(nativeBytes)} wasm=${sha256(wasmBytes)}`);
+    if (item.assertFn) {
+      const envelope = JSON.parse(wasmBytes.toString('utf8'));
+      check(`semantic result: ${item.name}`, item.assertFn(envelope),
+        envelope.ok ? envelope.result.status : JSON.stringify(envelope.error));
+    }
   }
 
   report.runtime.memoryPagesFinal = core.exports.memory.buffer.byteLength / 65536;
-  // 绑定关键上下文变量 outBuild，用于后续契约比对或子进程调用
-  const outBuild = path.join(BUILD_ROOT, 'verify_report.json');
-  // 绑定关键上下文变量 outEvidence，用于后续契约比对或子进程调用
-  const outEvidence = path.join(EVIDENCE_DIR, 'verify_report.json');
-  fs.writeFileSync(outBuild, JSON.stringify(report, null, 2));
-  fs.writeFileSync(outEvidence, JSON.stringify(report, null, 2));
+  const reportPath = path.join(WORK, 'verify_report.json');
+  fs.writeFileSync(reportPath, JSON.stringify(report, null, 2));
+  console.log(`Report: ${reportPath}`);
 
   console.log(`\nRegression complete. failures=${report.failures}`);
   if (report.failures > 0) {

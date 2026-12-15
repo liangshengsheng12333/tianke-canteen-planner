@@ -100,32 +100,32 @@ page {
 .hero {
   padding: 40rpx;
   border-radius: 56rpx;
-  background: linear-gradient(135deg, var(--tk-hero-from) 0%, var(--tk-hero-to) 100%);
+  background: linear-gradient(165deg, var(--tk-hero-to) 0%, var(--tk-hero-from) 62%);
   color: var(--tk-hero-text);
-  box-shadow: 0 8rpx 24rpx rgba(38, 115, 84, 0.18);
+  box-shadow: inset 0 0 0 1rpx var(--tk-glass-line), var(--tk-shadow);
 }
 .hero-title {
   font-size: 56rpx;
   font-weight: 700;
+  line-height: 1.25;
   letter-spacing: 2rpx;
 }
 .hero-sub {
   margin-top: 12rpx;
   font-size: 28rpx;
-  opacity: 0.92;
 }
 
-/* 卡片与标题：内边距 32rpx（16px）与圆角 40rpx（20px）贴合定稿的圆润容器层级。 */
+/* 卡片与标题：保留容器尺寸，用内描边区分卡片与页面底色。 */
 .card {
   margin-top: 40rpx;
   padding: 40rpx;
   background: var(--tk-card);
   border-radius: 56rpx;
-  box-shadow: var(--tk-shadow);
+  box-shadow: inset 0 0 0 1rpx var(--tk-line), var(--tk-shadow);
 }
 .card-title {
   font-size: 32rpx;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--tk-text);
   display: flex;
   align-items: center;
@@ -187,14 +187,17 @@ page {
   background: var(--tk-accent-soft);
   color: var(--tk-accent);
   line-height: 1.6;
+  box-shadow: inset 0 0 0 1rpx var(--tk-line);
 }
 .tag-warn {
   background: var(--tk-warn-bg);
   color: var(--tk-warn-text);
+  box-shadow: inset 0 0 0 1rpx var(--tk-warn-line);
 }
 .tag-danger {
   background: var(--tk-danger-bg);
   color: var(--tk-danger);
+  box-shadow: inset 0 0 0 1rpx var(--tk-danger-line);
 }
 .tag-plain {
   background: var(--tk-secondary);

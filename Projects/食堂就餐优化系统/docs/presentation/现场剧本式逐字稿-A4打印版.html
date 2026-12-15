@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>天科食客 v2.0｜现场剧本式逐字稿（A4 打印版）</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 9mm 11mm;
+    }
+
+    :root {
+      --ink: #111827;
+      --ink-muted: #4b5563;
+      --border: #1f2937;
+      --border-soft: #cbd5e1;
+      --accent: #2563eb;
+      --accent-bg: #eff6ff;
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --cut: #dc2626;
+      --cut-bg: #fef2f2;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --spoken-size: 9.8pt;
+      --spoken-lh: 1.62;
+    }
+
+    body.font-large {
+      --spoken-size: 10.8pt;
+      --spoken-lh: 1.7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #e5e7eb;
+      color: var(--ink);
+      font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: ui-monospace, "Cascadia Mono", "Consolas", "Courier New", monospace;
+    }
+
+    /* Top Interactive Toolbar (Hidden when printing) */
+    .print-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 2px solid var(--accent);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .duration-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+    }
+
+    .duration-pill strong {
+      color: #93c5fd;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .font-switch {
+      display: inline-flex;
+      align-items: center;
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .font-switch-label {
+      font-size: 12px;
+      color: #cbd5e1;
+      padding: 0 8px 0 6px;
+    }
+
+    .tb-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .tb-btn:hover {
+      background: #334155;
+    }
+
+    .tb-btn.is-active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .tb-btn-print {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: #60a5fa;
+      padding: 6px 14px;
+      font-size: 13px;
+    }
+
+    .tb-btn-print:hover {
+      background: #1d4ed8;
+    }
+
+    /* A4 Sheet Container */
+    .a4-sheet {
+      width: 210mm;
+      max-width: 100%;
+      margin: 14px auto 24px;
+      background: var(--surface);
+      padding: 9mm 11mm;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Document Header */
+    .doc-header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 6px;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .doc-title {
+      margin: 0;
+      font-size: 14.5pt;
+      font-weight: 800;
+      line-height: 1.24;
+      color: var(--ink);
+    }
+
+    .doc-subtitle {
+      margin: 2px 0 0;
+      font-size: 8.5pt;
+      color: var(--ink-muted);
+    }
+
+    .cue-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 8pt;
+      color: var(--ink-muted);
+      flex-wrap: wrap;
+    }
+
+    .doc-meta-box {
+      text-align: right;
+      flex-shrink: 0;
+      border: 1.5px solid var(--border);
+      padding: 4px 9px;
+      background: var(--surface-alt);
+    }
+
+    .doc-meta-time {
+      font-size: 10.4pt;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .doc-meta-note {
+      font-size: 7.6pt;
+      color: var(--ink-muted);
+    }
+
+    /* Top Pre-flight Checklist + Hotkeys Grid */
+    .prep-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 1fr;
+      gap: 7px;
+      margin-bottom: 7px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .prep-box {
+      border: 1.2px solid var(--border);
+      padding: 5.5px 8.5px;
+      background: var(--surface-alt);
+    }
+
+    .prep-box h2 {
+      margin: 0 0 3.5px;
+      font-size: 8.8pt;
+      font-weight: 800;
+      border-bottom: 1px dashed var(--border-soft);
+      padding-bottom: 2px;
+      color: var(--ink);
+    }
+
+    .check-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 7.9pt;
+      line-height: 1.42;
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+      margin-bottom: 1.5px;
+    }
+
+    .chk-sq {
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .hotkey-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 7.8pt;
+      line-height: 1.32;
+    }
+
+    .hotkey-table th,
+    .hotkey-table td {
+      padding: 1.6px 3.5px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .hotkey-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .key-cap {
+      display: inline-block;
+      border: 1.2px solid var(--border);
+      background: #ffffff;
+      padding: 0 3.5px;
+      border-radius: 2px;
+      font-weight: 700;
+      font-size: 7.5pt;
+      white-space: nowrap;
+    }
+
+    /* Structure Divider Strip (总-分-总) */
+    .phase-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 5px 0 2.5px;
+      padding: 2.5px 8px;
+      border-left: 4px solid var(--ink);
+      background: #f1f5f9;
+      font-size: 8.4pt;
+      font-weight: 800;
+      color: var(--ink);
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .phase-strip--sub {
+      border-left-color: var(--accent);
+      background: var(--accent-bg);
+    }
+
+    .phase-strip--ok {
+      border-left-color: var(--ok);
+      background: var(--ok-bg);
+    }
+
+    .phase-strip--end {
+      border-left-color: var(--cut);
+      background: var(--cut-bg);
+    }
+
+    .phase-meta {
+      font-size: 7.8pt;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    /* Slide Cards */
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 5.5px;
+    }
+
+    .slide-card {
+      border: 1.3px solid var(--border);
+      background: var(--surface);
+      break-inside: avoid;
+      page-break-inside: avoid;
+      overflow: hidden;
+    }
+
+    .slide-card--live {
+      border-left: 4px solid var(--accent);
+    }
+
+    .slide-card--climax {
+      border-left: 4px solid var(--cut);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 3.5px 8.5px;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .slide-num {
+      display: inline-block;
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 7.8pt;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 9.3pt;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .card-time {
+      font-size: 8pt;
+      font-weight: 700;
+      color: var(--ink);
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      padding: 1px 5px;
+      border-radius: 2px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Unified Single-Stream Script Body */
+    .script-body {
+      padding: 5px 9px 5.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3.5px;
+    }
+
+    .script-flow {
+      margin: 0;
+      font-size: var(--spoken-size);
+      line-height: var(--spoken-lh);
+      color: var(--ink);
+      text-align: justify;
+    }
+
+    .closing-line {
+      display: block;
+      margin-top: 3px;
+      padding: 3px 7px;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-bg);
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    /* Inline Action Cues inside Spoken Text (High-contrast for B&W print) */
+    .cue {
+      display: inline-block;
+      font-size: 8pt;
+      line-height: 1.28;
+      font-weight: 800;
+      padding: 0.5px 4.5px;
+      margin: 0 2px;
+      border-radius: 3px;
+      vertical-align: 0.5px;
+    }
+
+    .cue-key {
+      background: #111827;
+      color: #ffffff;
+      border: 1.2px solid #111827;
+    }
+
+    .cue-click {
+      background: var(--accent-bg);
+      color: #1e3a8a;
+      border: 1.25px solid var(--accent);
+    }
+
+    .cue-act {
+      background: #f8fafc;
+      color: #1f2937;
+      border: 1.15px dashed #475569;
+      font-weight: 700;
+    }
+
+    .key-num {
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 2.2px;
+      text-decoration-thickness: 1.35px;
+      color: #000000;
+    }
+
+    .op-chip {
+      display: inline-block;
+      border: 1.05px solid var(--border);
+      background: #ffffff;
+      padding: 0 3.5px;
+      margin: 0 1px;
+      font-weight: 700;
+      font-size: 7.8pt;
+      border-radius: 2px;
+    }
+
+    .fallback-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 2px 6px;
+      border-left: 2.5px dashed #64748b;
+      background: #f8fafc;
+      font-size: 8pt;
+      line-height: 1.4;
+      color: #374151;
+    }
+
+    .row-tag {
+      display: inline-block;
+      font-size: 7.2pt;
+      font-weight: 800;
+      padding: 0.5px 4px;
+      border-radius: 2px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      border: 1px solid #64748b;
+      background: #ffffff;
+      color: #334155;
+    }
+
+    /* Slide 14 Dual Branch */
+    .branch-box {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .script-branch {
+      border-left: 2.5px solid var(--border);
+      padding-left: 7px;
+      font-size: var(--spoken-size);
+      line-height: var(--spoken-lh);
+    }
+
+    .script-branch--alt {
+      border-left: 2.5px dashed var(--warn);
+      background: var(--warn-bg);
+      padding: 2.5px 7px;
+    }
+
+    .branch-label {
+      display: inline-block;
+      font-size: 7.9pt;
+      font-weight: 800;
+      margin-right: 4px;
+      color: var(--ink);
+    }
+
+    .stage-note {
+      color: var(--ink-muted);
+      font-style: italic;
+      font-size: 8.5pt;
+    }
+
+    /* Q&A Quick Reference Section */
+    .qa-section {
+      margin-top: 7px;
+      border: 1.4px solid var(--border);
+      padding: 6px 9px;
+      background: var(--surface-alt);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .qa-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.3px solid var(--border);
+      padding-bottom: 2.5px;
+      margin-bottom: 4.5px;
+    }
+
+    .qa-section-head h2 {
+      margin: 0;
+      font-size: 9.5pt;
+      font-weight: 800;
+    }
+
+    .qa-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+
+    .qa-item {
+      border-left: 3px solid var(--border);
+      padding-left: 7px;
+    }
+
+    .qa-q {
+      margin: 0 0 1px;
+      font-size: 8.6pt;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .qa-a {
+      margin: 0;
+      font-size: 8.3pt;
+      line-height: 1.44;
+      color: var(--ink);
+    }
+
+    .doc-footer {
+      margin-top: 6px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      font-size: 7.6pt;
+      color: var(--ink-muted);
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .print-toolbar {
+        display: none !important;
+      }
+
+      .a4-sheet {
+        width: auto;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+
+      .slide-card--live,
+      .slide-card--climax {
+        border-left-color: #111827;
+      }
+
+      .cue-key {
+        background: #111827 !important;
+        color: #ffffff !important;
+      }
+
+      .cue-click {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border-color: #111827 !important;
+      }
+
+      .cue-act {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border-color: #374151 !important;
+      }
+
+      .closing-line,
+      .script-branch--alt {
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Screen Toolbar (Hidden on Print / PDF) -->
+  <header class="print-toolbar" aria-label="打印控制条">
+    <div class="toolbar-left">
+      <span class="toolbar-title">天科食客 v2.0 · 单流剧本式逐字稿（A4 打印版）</span>
+      <span class="duration-pill"><strong>09:30 / 570s</strong>（预留 30 秒缓冲 · 单流直读）</span>
+    </div>
+    <div class="toolbar-actions">
+      <div class="font-switch" role="group" aria-label="正文字号切换">
+        <span class="font-switch-label">字号</span>
+        <button type="button" class="tb-btn is-active" id="btnFontStd">标准 (9.8pt)</button>
+        <button type="button" class="tb-btn" id="btnFontLarge">大号 (10.8pt)</button>
+      </div>
+      <button type="button" class="tb-btn tb-btn-print" id="btnPrint">打印 / 另存为 PDF</button>
+    </div>
+  </header>
+
+  <main class="a4-sheet">
+    <!-- Document Header -->
+    <div class="doc-header">
+      <div>
+        <h1 class="doc-title">天科食客 v2.0｜现场剧本式逐字稿（单流打印版）</h1>
+        <p class="doc-subtitle">动作与按键嵌入台词顺序流 · 15 页标题与按钮逐项对齐新版演示 · 离线单文件零外链</p>
+        <div class="cue-legend">
+          <span>图例：</span>
+          <span class="cue cue-key">按 PageDown / Space / H</span><span>翻页/快捷键</span>
+          <span class="cue cue-click">点「按钮名」</span><span>鼠标点击界面</span>
+          <span class="cue cue-act">手势 / 视线提示</span><span>肢体节奏</span>
+        </div>
+      </div>
+      <div class="doc-meta-box">
+        <div class="doc-meta-time mono">09:30 (570s)</div>
+        <div class="doc-meta-note">10:00 限时 · 留 30s 缓冲</div>
+      </div>
+    </div>
+
+    <!-- Pre-flight Checklist + 6 Hotkeys -->
+    <section class="prep-grid" aria-label="上台前检查与快捷键">
+      <div class="prep-box">
+        <h2>上台前 30 秒检查单</h2>
+        <ul class="check-list">
+          <li><span class="chk-sq">□</span><span>离线打开 <span class="mono">天科食客v2.0-答辩演示.html</span>，确认顶栏处于 <strong>浅色</strong> 模式、无报错</span></li>
+          <li><span class="chk-sq">□</span><span>确认同目录有 38 秒成片 <span class="mono">showcase.mp4</span> 并试好音量（S14 按 <span class="mono">Space</span> 进入暗夜影院，1.5 秒自动隐藏控台；点「章节 ▾」在右侧边栏展开；暂停时按 <span class="mono">H</span> 隐藏控台）</span></li>
+          <li><span class="chk-sq">□</span><span>提前点测 S09 <span class="op-chip">开始双核实测</span>、S11 <span class="op-chip">运行全部验证</span> 与 S13 <span class="op-chip">模拟烤冷面售罄</span></span></li>
+          <li><span class="chk-sq">□</span><span>站上讲台后点击顶栏 <span class="op-chip">全屏 (F)</span>，回到第 01 页封面</span></li>
+        </ul>
+      </div>
+      <div class="prep-box">
+        <h2>6 个常用快捷键（全局防误触）</h2>
+        <table class="hotkey-table">
+          <thead>
+            <tr>
+              <th>按键</th>
+              <th>作用</th>
+              <th>备注</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="key-cap mono">PageDown</span> / <span class="key-cap mono">→</span></td>
+              <td>翻到下一页</td>
+              <td><span class="mono">PageUp/Down</span> 全局不拦截</td>
+            </tr>
+            <tr>
+              <td><span class="key-cap mono">Space</span> / <span class="key-cap mono">K</span></td>
+              <td>S14 进影院并播/停</td>
+              <td>播后 1.5 秒自动隐藏控台；<span class="mono">M</span> 静音</td>
+            </tr>
+            <tr>
+              <td><span class="key-cap mono">H</span></td>
+              <td>S14 隐藏/显示控台</td>
+              <td>暂停讲解看单帧时按 <span class="mono">H</span> 隐藏控台</td>
+            </tr>
+            <tr>
+              <td><span class="key-cap mono">F</span></td>
+              <td>全屏 / S14 影院</td>
+              <td>S14 全屏用 <span class="mono">Shift+F</span>；点 <span class="op-chip">章节 ▾</span> 右侧展开</td>
+            </tr>
+            <tr>
+              <td><span class="key-cap mono">D</span></td>
+              <td>技术证据面板</td>
+              <td>源码锚点 / 复杂度表 / S13 精度选项</td>
+            </tr>
+            <tr>
+              <td><span class="key-cap mono">Q</span> / <span class="key-cap mono">Esc</span></td>
+              <td>15 题问答 / 退出</td>
+              <td>面板打开时自动暂停步进热键</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Single-Stream Slide Scripts -->
+    <section class="cards-stack" aria-label="15 页单流逐字稿">
+
+      <div class="phase-strip">
+        <span>总 · 开场破题与改动总览（第 01–02 页）</span>
+        <span class="phase-meta mono">00:00–00:50 · 50s</span>
+      </div>
+
+      <!-- 01 -->
+      <article class="slide-card slide-card--climax" data-sec="25">
+        <header class="card-head">
+          <div class="card-title-group">
+            <span class="slide-num mono">第 01 页</span>
+            <h3 class="card-title">西一食堂午餐搭配问题</h3>
+          </div>
+          <span class="card-time mono">00:00–00:25 · 25s</span>
+        </header>
+        <div class="script-body">
+          <p class="script-flow">
+            <span class="cue cue-act">停在浅色封面，直视评委</span> 各位老师好，今天汇报我的 C++ 课程设计「天科食客」v2.0，申请优秀答辩。
+            <span class="cue cue-act">抬手示意左侧提问区，悬停或点击右侧悬浮价签</span> 先看一个西一食堂的午餐搭配问题：走进西一食堂，预算 <strong class="key-num">18 元</strong>，想吃一顿接近 <strong class="key-num">1,053 大卡</strong>的午饭。菜单上有 8 元的热干面、11 元的虎皮鸡腿套餐、8 元的大份南方小馄饨，还有烧麦和鸡蛋汤。西一 6 个窗口共有 <strong class="key-num">62 份真实报价</strong>，菜价取自西一真实菜单，营养按典型份量估算。如果先选一碗热干面，预算还剩 10 元，热量还差一半以上，接下来怎么搭配，才能在不超预算的前提下尽量均衡？这道题先留在这里，后面我们用离线运行的 C++ 核心现场求解。
+          </p>
+          <div class="fallback-line">
+            <span class="row-tag">赶时间</span>
+            <span>保留「西一食堂 18 元预算、1,053 大卡午餐目标，6 窗口 62 份真实报价（菜价取自西一真实菜单，营养按典型份量估算），怎么搭配更均衡，先留悬念」直接翻页。</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 02 -->
+      <article class="slide-card" data-sec="25">
+        <header class="card-head">
+          <div class="card-title-group">
+            <span class="slide-num mono">第 02 页</span>
+            <h3 class="card-title">v2.0 核心改动总览</h3>
+          </div>
+          <span class="card-time mono">00:25–00:50 · 25s</span>
+        </header>
+        <div class="script-body">
+          <p class="script-flow">
+            <span class="cue cue-key">按 PageDown</span> <span class="cue cue-act">手势依次指向「看三大算法」「看底层提速与内存」「看小程序落地」及三项核心指标</span> 这一版围绕算法效果、计算速度与端侧落地做了整体重写，先列出三条现场可以逐项验证的结果：第一，同一份真实菜单下，常规档位提速 <strong class="key-num">36.6 倍</strong>，压力档位提速 <strong class="key-num">110.4 倍</strong>；第二，120 轮连续压测中，内存峰值下降 <strong class="key-num">25.3%</strong>，并且<strong>指定测试尾段内存增长均为 <strong class="key-num">0 B</strong></strong>；第三，同一套核心已接入微信小程序，在 <span class="mono">s256</span> 同档配置下现场重算耗时控制在 <strong class="key-num">70 毫秒以内</strong>。
+          </p>
+          <div class="fallback-line">
+            <span class="row-tag">赶时间</span>
+            <span>直接念「常规提速 36.6 倍、压力档 110.4 倍，峰值内存下降 25.3% 且指定测试尾段内存增长均为 0 B，小程序同档重算在 70 毫秒以内」。</span>
+          </div>
+        </div>
+      </article>
+
+      <div class="phase-strip phase-strip--sub">
+        <span>分一 · 算法设计与性能实测 · 60 分（第 03–09 页）</span>
+        <span class="phase-meta mono">00:50–05:40 · 290s</span>
+      </div>
+
+      <!-- 03 -->
+      <article class="slide-card" data-sec="30">
+        <header class="card-head">
+          <div class="card-title-group">
+            <span class="slide-num mono">第 03 页</span>
+            <h3 class="card-title">两层饮食规划建模</h3>
+          </div>
+          <span class="card-time mono">00:50–01:20 · 30s</span>
+        </header>
+        <div class="script-body">
+          <p class="script-flow">
+            <span class="cue cue-key">按 PageDown</span> <span class="cue cue-act">指向两层规划管线，点击一枚窗口胶囊</span> 食堂一天有几十道菜，直接把全天所有菜品混在一起组合，搜索空间会非常大。我们按实际点餐过程把问题拆成两层。<strong>第一层在单窗口内生成合法单餐</strong>：从西一 <strong class="key-num">6 个窗口、91 道菜、62 条真实菜单</strong>里，先过滤售罄菜品和未开放窗口，保留用户指定的偏好菜品，每顿饭最多保留 <strong class="key-num">256 个</strong>合法单餐候选；<strong>第二层再组合早、午、晚全天三餐</strong>：把已经吃过的餐次设为起点，只规划剩余餐次，在预算约束下综合权衡营养偏差、花费和三餐窗口不重复。具体字段和约束规则收在 <span class="key-cap mono">D</span> 技术证据面板里。
+          </p>
+          <div class="fallback-line">
+            <span class="row-tag">赶时间</span>
+            <span>缩成「62 条真实菜单拆成两层：先在单窗口内筛出不超过 256 个合法单餐，再组合早、午、晚全天三餐」。</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 04 -->
+      <article class="slide-card slide-card--live" data-sec="35">
+        <header class="card-head">
+          <div class="card-title-group">
+            <span class="slide-num mono">第 04 页</span>
+            <h3 class="card-title">算法一 · 贪心选择</h3>
+          </div>
+          <span class="card-time mono">01:20–01:55 · 35s</span>
+        </header>
+        <div class="script-body">
+          <p class="script-flow">
+            <span class="cue cue-key">按 PageDown</span> 回到开场西一 <strong class="key-num">18 元、1,053 大卡</strong>的午餐问题，下面三页采用真实菜单子集做同构推演，最终解都经过核心核对。先看最直接的<strong>贪心选择</strong>。页面上的 <span class="mono">bp</span> 表示营养偏差，数值越低，说明组合越贴近大学生四维营养目标。
+            <span class="cue cue-click">点「下一关键帧」(#1)</span> 第一步，贪心先选出当前改善幅度最大的 8 元<strong>热干面</strong>，获得 506 大卡。
+            <span class="cue cue-click">点「下一关键帧」(#2)</span> 热量仍不够，第二步补上 8 元的<strong>大份南方小馄饨</strong>，累计 16 元、922 大卡。
+            <span class="cue cue-click">点「下一关键帧」(#3)</span> 此时再加入任何第三道菜，要么超出 18 元预算，要么营养偏差反而变大，搜索在这里结束。
+            <span class="cue cue-click">点「下一关键帧」(#11)</span> 贪心最终停在 <strong class="key-num">16 元、922 大卡</strong>。它的计算开销很小，但每步只看眼前的局部收益，容易错过单看普通、合在一起更互补的组合。
+          </p>
+          <div class="fallback-line">
+            <span class="row-tag">赶时间</span>
+            <span>连点 <span class="op-chip">下一关键帧</span> 到 <span class="mono">#11</span>，讲清「<span class="mono">bp</span> 是营养偏差，越低越贴近四维营养目标；贪心每步只选当前最优单品，最终停在热干面加大份小馄饨，16 元、922 大卡，容易错过互补组合」。</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 05 -->
+      <article class="slide-card slide-card--live" data-sec="55">
+        <header class="card-head">
+          <div class="card-title-group">
+            <span class="slide-num mono">第 05 页</span>
+            <h3 class="card-title">算法二 · 动态规划与哈希查重</h3>
+          </div>
+          <span class="card-time mono">01:55–02:50 · 55s</span>
+        </header>
+        <div class="script-body">
+          <p class="script-flow">
+            <span class="cue cue-key">按 PageDown</span> 为了避免错过互补组合，<strong>动态规划</strong>会在推进过程中同时保留多组中间状态。
+            <span class="cue cue-click">点「下一关键帧」(#13)</span> 到 <span class="mono">#13</span> 这一步，<strong>烧麦加热干面</strong>当时的营养偏差并不占优，但动态规划依然保留了这个中间状态；
+            <span class="cue cue-click">点「下一关键帧」(#19)</span> 继续往后组合，到 <span class="mono">#19</span> 就首次凑出了 <strong class="key-num">17 元、1,049 大卡</strong>的更优解。
+            <span class="cue cue-act">指向 256 槽哈希桶链视图</span> <span class="cue cue-click">点「下一关键帧」(#23)</span> 新版提速几十到上百倍的关键改动在状态查重：营养特征相同的状态，只需要保留价格更低的一条。旧版每次查重都要从头线性扫描已有状态表；新版改用 <strong>256 槽哈希桶链</strong>直接定位桶位。前 22 个候选都落在了空桶里，桶内比较次数一直是 <strong class="key-num">0</strong>；直到 <span class="mono">#23</span> 这一步，93 号桶头插形成链条 <strong class="mono">heads[93] → c22 → c4 → -1</strong>，桶内比较次数才从 <strong class="key-num">0 变为 1</strong>。
+            <span class="cue cue-click">点「下一关键帧」(#29)</span> 28 个候选全部完成精确查重，走访次数从旧版的 <strong class="key-num">378 次降到 1 次</strong>。
+            <span class="cue cue-click">连点「下一关键帧」(#30 → #31 → #33)</span> 状态数超过上限后进入近似合并与截断，最终锁定<strong>鸡蛋汤、烧麦与热干面</strong>，<strong class="key-num">17 元、1,049 大卡</strong>。源码行号和桶链细节收在 <span class="key-cap mono">D</span> 技术证据面板里。
+          </p>
+          <div class="fallback-line">
+            <span class="row-tag">赶时间</span>
+            <span>快点 <span class="op-chip">下一关键帧</span> 到 <span class="mono">#13 → #23 → #29 → #33</span>，重点讲清「查重从线性扫描改为 256 槽哈希桶链，仅 <span class="mono">heads[93] → c22 → c4 → -1</span> 产生 1 次桶内比较，28 个候选查重走访从 378 次降到 1 次，锁定 17 元、1,049 大卡」。</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 06 -->
+      <article class="slide-card slide-card--live" data-sec="50">
+        <header class="card-head">
+          <div class="card-title-group">
+            <span class="slide-num mono">第 06 页</span>
+            <h3 class="card-title">算法三 · 分支定界剪枝</h3>
+          </div>
+          <span class="card-time mono">02:50–03:40 · 50s</span>
+        </header>
+        <div class="script-body">
+          <p class="script-flow">
+            <span class="cue cue-key">按 PageDown</span> 第三种算法是<strong>分支定界剪枝</strong>：先找到一个可行解作为当前上界，再在展开其他分支前估算这条分支的乐观下界，提前跳过不可能更优的子树。
+            <span class="cue cue-click">点「下一关键帧」(#7)</span> <span class="mono">#7</span> 先得到一个可行解，营养偏差为 <strong class="key-num">5,932 bp</strong>。
+            <span class="cue cue-click">点「下一关键帧」(#10)</span> 搜索进入下一条分支时，算法先计算该分支的乐观下界——即使后续全部补齐最理想的菜品，偏差也至少有 <strong class="key-num">6,400 bp</strong>。看右侧不等式 <strong class="mono">6,400 &gt; 5,932</strong>：乐观下界已经大于已知最优解，系统直接跳过整条子树，省去后面两套候选的计算；只有当乐观下界不大于已知最优解时才会继续展开，不会漏掉最优方案。
+            <span class="cue cue-click">点「下一关键帧」(#32 → #34)</span> 随后再跳过两路，到 <span class="mono">#34</span> 算出下界为 <strong class="key-num">7,068 bp</strong>，直接跳过整条<strong>川湘小厨</strong>子树。
+            <span class="cue cue-click">点「下一关键帧」(#35)</span> 最终同样收敛到 5,932 bp 这组最优解。在完整核心里，这套剪枝作用于全天三餐的前置餐次。
+          </p>
+          <div class="fallback-line">
+            <span class="row-tag">赶时间</span>
+            <span>重点停在 <span class="mono">#7</span>（得到 5,932 bp 可行解）、<span class="mono">#10</span>（乐观下界 <span class="mono">6,400 &gt; 5,932</span>，跳过整条子树）与 <span class="mono">#34</span>（跳过川湘小厨子树），再跳 <span class="mono">#35</span>。</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 07 -->
+      <article class="slide-card" data-sec="40">
+        <header class="card-head">
+          <div class="card-title-group">
+            <span class="slide-num mono">第 07 页</span>
+            <h3 class="card-title">三算法效果对比</h3>
+          </div>
+          <span class="card-time mono">03:40–04:20 · 40s</span>
+        </header>
+        <div class="script-body">
+          <p class="script-flow">
+            <span class="cue cue-key">按 PageDown</span> <span class="cue cue-act">指向左侧 28 组合散点图与差值弧线</span> 把西一午餐全部 <strong class="key-num">28 个合法午餐候选</strong>按价格和营养偏差画在同一张图里：贪心停在 16 元、偏差 <strong class="key-num">6,272 bp</strong>；动态规划和分支定界找到了 17 元这组，偏差 <strong class="key-num">5,932 bp</strong>——<strong class="key-num">多花 1 元，营养偏差减少 340 bp</strong>。
+            <span class="cue cue-act">手势移向右侧选型建议</span> 三种算法各有适用区间，工程上按预算和精度需求选用：<strong>预算留有余量时，用动态规划把预算空间换成更高的营养贴合度</strong>。比如 45 元全天预算下，动态规划把偏差降到 <strong class="key-num">172 bp</strong>，明显低于贪心的 <strong class="key-num">371 bp</strong>；50 元压力档可进一步降到 <strong class="key-num">86 bp</strong>。需要说明的是，<span class="mono">s32 档</span> 主要用作测速基准，<span class="mono">s128 档</span> 和 <span class="mono">s256 档</span> 才是全天三餐的质量档；一旦预算收紧到 <strong class="key-num">30 元以下</strong>，动态规划截断后保留的中间状态容易全部超支，这时改用<strong>贪心选择</strong>反而更稳妥。复杂度对照表收在 <span class="key-cap mono">D</span> 技术证据面板里。
+          </p>
+          <div class="fallback-line">
+            <span class="row-tag">赶时间</span>
+            <span>留两句核心：「28 个合法候选同图对比，多花 1 元营养偏差减少 340 bp；预算宽裕时用动态规划换精度，30 元以下紧预算用贪心更稳妥」。</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 08 -->
+      <article class="slide-card" data-sec="35">
+        <header class="card-head">
+          <div class="card-title-group">
+            <span class="slide-num mono">第 08 页</span>
+            <h3 class="card-title">双版本性能实测对比</h3>
+          </div>
+          <span class="card-time mono">04:20–04:55 · 35s</span>
+        </header>
+        <div class="script-body">
+          <p class="script-flow">
+            <span class="cue cue-key">按 PageDown</span> <span class="cue cue-act">指向左侧常规对比与右侧四档阶梯</span> 换上完整西一菜单实测，这里把三组不同口径分开展示。先看左侧 35 元预算的 <span class="op-chip">s32 档</span>，新版提速 <strong class="key-num">36.6 倍</strong>，中位耗时从 <strong class="key-num">323.9 毫秒</strong>降到 <strong class="key-num">8.8 毫秒</strong>。
+            <span class="cue cue-click">点切「s512 档」</span> 再看右侧 50 元预算的四档阶梯（<span class="op-chip">s32 档</span> / <span class="op-chip">s128 档</span> / <span class="op-chip">s256 档</span> / <span class="op-chip">s512 档</span>），切到 <span class="op-chip">s512 档</span> 时提速达到 <strong class="key-num">110.4 倍</strong>，耗时从 <strong class="key-num">15.8 秒</strong>降到 <strong class="key-num">143.5 毫秒</strong>。这套优化属于<strong>以空间换时间</strong>——并且只有 <span class="mono">s512 档</span> 多占了 <strong class="key-num">108 页</strong>内存（从 822 页增至 930 页），前面的 <span class="mono">s32</span>、<span class="mono">s128</span>、<span class="mono">s256</span> 三档反而比旧版更省内存。底部还提供了 <span class="op-chip">运行 s4000 极限测试</span>，旧版超过 30 秒超时，新版约 <strong class="key-num">1.73 秒</strong>算完，这项单独展示，不混算倍率。
+          </p>
+          <div class="fallback-line">
+            <span class="row-tag">赶时间</span>
+            <span>切一次 <span class="op-chip">s512 档</span>，讲清「<span class="mono">s32 档</span> 快 36.6 倍，<span class="mono">s512 档</span> 以空间换时间仅多占 108 页内存就快 110.4 倍，独立 <span class="op-chip">运行 s4000 极限测试</span> 约 1.73 秒」。</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 09 -->
+      <article class="slide-card slide-card--live" data-sec="45">
+        <header class="card-head">
+          <div class="card-title-group">
+            <span class="slide-num mono">第 09 页</span>
+            <h3 class="card-title">浏览器内双核实测</h3>
+          </div>
+          <span class="card-time mono">04:55–05:40 · 45s</span>
+        </header>
+        <div class="script-body">
+          <p class="script-flow">
+            <span class="cue cue-key">按 PageDown</span> <span class="cue cue-click">立刻点「开始双核实测」</span> 为了让性能数据能在现场复现，我们把冻结的旧版和新版 C++ 核心编译成 WASM 模块，直接嵌在这份离线网页里。顶部可以随时切换 <span class="op-chip">常规档（¥35 · s32）</span> 和 <span class="op-chip">压力档（¥50 · s512）</span>。刚刚点下 <span class="op-chip">开始双核实测</span> 后，浏览器正通过离线 Worker 按顺序先跑旧核、再跑新核，避免双核同时抢占 CPU，页面交互也保持流畅，上方计时器实时更新。
+            <span class="cue cue-act">待实测结束自动播放慢放对比，指向定格比例条与下方五项核对状态</span> 实跑已经完成。中间按这台电脑刚刚测出的真实耗时比例回放并定格成对比条；下方<strong>状态、状态数、总价、偏差、菜品清单</strong>五项结果全部核对一致。这说明新版没有通过少算状态换速度，提速全部来自底层查重优化。想再看一遍过程可以点 <span class="op-chip">重播对比</span>。
+          </p>
+          <div class="fallback-line">
+            <span class="row-tag">兜底</span>
+            <span>若旧版浏览器自动退回主线程运行，正常等待完成即可；极端环境报错时口述冻结实测「323.917 ms 对 8.843 ms，提速 36.6 倍，五项结果全部一致」。</span>
+          </div>
+        </div>
+      </article>
+
+      <div class="phase-strip phase-strip--ok">
+        <span>分二 · 内存稳定性与质量验证 · 20 分（第 10–11 页）</span>
+        <span class="phase-meta mono">05:40–06:50 · 70s</span>
+      </div>
+
+      <!-- 10 -->
+      <article class="slide-card" data-sec="35">
+        <header class="card-head">
+          <div class="card-title-group">
+            <span class="slide-num mono">第 10 页</span>
+            <h3 class="card-title">线性内存水位与稳定性</h3>
+          </div>
+          <span class="card-time mono">05:40–06:15 · 35s</span>
+        </header>
+        <div class="script-body">
+          <p class="script-flow">
+            <span class="cue cue-key">按 PageDown</span> <span class="cue cue-act">指向左侧「−25.3%」指标与 120 轮内存曲线</span> 核心要跑在手机小程序里，内存占用必须可控。看右侧 120 轮连续压测曲线，内存峰值从 <strong class="key-num">158 页</strong>降到 <strong class="key-num">118 页</strong>，下降 <strong class="key-num">25.3%</strong>，对应线性内存从 <strong class="key-num">10.35 MB 降到 7.73 MB</strong>，净减少 40 页。同时如实说明尾段走势：连跑 20 轮进入稳态之后，新旧两版在<strong>指定测试尾段内存增长均为 <strong class="key-num">0 B</strong></strong>——两者尾段都能持平，而新版把整条水位线压低了四分之一。
+            <span class="cue cue-click">点「释放机制对比」（可切回「内存曲线」）</span> 改动主要在两处：第一，回溯退步时直接在原数组末尾原地弹出复用，不再整条复制新数组；第二，释放内存前先校验地址边界，一旦活跃块计数归零，立刻把堆顶指针复位。
+          </p>
+          <div class="fallback-line">
+            <span class="row-tag">赶时间</span>
+            <span>不切视图直接口述「峰值从 158 页降到 118 页、下降 25.3%，指定测试尾段内存增长均为 0 B，靠原地弹出复用与活跃块归零复位堆顶」。</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 11 -->
+      <article class="slide-card slide-card--live" data-sec="35">
+        <header class="card-head">
+          <div class="card-title-group">
+            <span class="slide-num mono">第 11 页</span>
+            <h3 class="card-title">三项内核缺陷验证</h3>
+          </div>
+          <span class="card-time mono">06:15–06:50 · 35s</span>
+        </header>
+        <div class="script-body">
+          <p class="script-flow">
+            <span class="cue cue-key">按 PageDown</span> <span class="cue cue-act">扫过顶部零警告与单测统计</span> <span class="cue cue-click">点「运行全部验证」</span> 桌面端和小程序共用同一套 C++17 核心，双端编译<strong>零警告</strong>，<strong class="key-num">263 项 C++ 单测</strong>加 <strong class="key-num">20 套小程序测试</strong>全部通过。右侧把修复的三类内核缺陷做成了三项现场验证，点击 <span class="op-chip">运行全部验证</span> 后三张卡片依次通过：第一项是<strong>候选上限截断（225 → 21）</strong>，候选菜品超量时旧版会冲到 225 条，新版严格截断在上限 21 条；第二项是<strong>菜单哈希校验（拦截篡改）</strong>，菜单内容被修改导致校验和不匹配时，旧版仍继续计算，新版直接拦截报错；第三项是<strong>半份营养计算（100 → 200 kcal）</strong>，修复了半份菜营养被重复折半的问题，按单次折半准确算出 200 kcal。单测明细收在 <span class="key-cap mono">D</span> 技术证据面板里。
+          </p>
+          <div class="fallback-line">
+            <span class="row-tag">赶时间</span>
+            <span>点完 <span class="op-chip">运行全部验证</span> 扫一眼三张卡片，直接总结「263 项 C++ 单测与 20 套小程序测试全部通过，候选上限截断、菜单哈希校验、半份营养计算三项验证现场通过」。</span>
+          </div>
+        </div>
+      </article>
+
+      <div class="phase-strip phase-strip--sub">
+        <span>分三 · 小程序落地与现场沙盒 · 20 分（第 12–13 页）</span>
+        <span class="phase-meta mono">06:50–08:20 · 90s</span>
+      </div>
+
+      <!-- 12 -->
+      <article class="slide-card" data-sec="25">
+        <header class="card-head">
+          <div class="card-title-group">
+            <span class="slide-num mono">第 12 页</span>
+            <h3 class="card-title">微信小程序端侧落地</h3>
+          </div>
+          <span class="card-time mono">06:50–07:15 · 25s</span>
+        </header>
+        <div class="script-body">
+          <p class="script-flow">
+            <span class="cue cue-key">按 PageDown</span> <span class="cue cue-click">停在「首页推荐」，依次点「深色」→「食堂菜单」→「预算控制」→「浅色」</span> 这套 C++ 核心编译成小程序模块后体积只有 <strong class="key-num">119 KB</strong>，手机离线即可在本地完成规划。画面上是微信开发者工具实拍，覆盖<strong>首页推荐、食堂菜单、预算控制</strong>三个页面，支持浅色与深色主题切换。端侧还补齐了两条状态保护：当已锁定的菜品售罄时，系统自动解除锁定防止卡死；跨过凌晨零点时，前一天延迟返回的旧计算结果会在落盘前被拦截。
+          </p>
+          <div class="fallback-line">
+            <span class="row-tag">赶时间</span>
+            <span><span class="op-chip">首页推荐</span> 点一次 <span class="op-chip">深色</span> 再点 <span class="op-chip">预算控制</span> 即可，说完立刻 <span class="cue cue-key">按 PageDown 翻页</span>。</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 13 -->
+      <article class="slide-card slide-card--live" data-sec="65">
+        <header class="card-head">
+          <div class="card-title-group">
+            <span class="slide-num mono">第 13 页</span>
+            <h3 class="card-title">现场三餐规划沙盒</h3>
+          </div>
+          <span class="card-time mono">07:15–08:20 · 65s</span>
+        </header>
+        <div class="script-body">
+          <p class="script-flow">
+            <span class="cue cue-key">按 PageDown 翻页</span> <span class="cue cue-act">指向顶部 45 元全天默认档标签与三餐卡片</span> 这一页是直接运行本地 WASM 核心的三餐规划沙盒，参数对齐小程序的 <strong>45 元全天默认档</strong>。翻进来后，本地核心即时算出一套全天方案：<strong class="key-num">¥44.00、热量达标 98.4%、营养偏差 172 bp</strong>——早餐煎饼、午餐肠粉、晚餐川湘糖醋里脊，三餐分布在三个不同窗口。
+            <span class="cue cue-click">点「模拟烤冷面售罄」</span> 下面模拟食堂常见的临时售罄情况：点击 <span class="op-chip">模拟烤冷面售罄</span>，本地核心立刻重新规划：早餐改用肠粉，<strong>午餐切到海南鸡饭的奶油小馒头配柠檬鸡饭</strong>，晚餐改为煎饼配手抓饼。总价仍控制在 <strong class="key-num">¥44.00</strong>、热量达标 <strong class="key-num">97.3%</strong>；营养偏差从 <strong class="key-num">172 bp 升到 217 bp</strong>——原本最贴合的菜品售罄后，系统给出剩余约束下偏差最小的替代方案。
+            <span class="cue cue-click">可选点「锁定武汉热干面」</span> 如果中午指定选择武汉热干面，点 <span class="op-chip">锁定武汉热干面</span>，午餐会调整为<strong>热干面、烧麦加鸡蛋汤</strong>，全天总价 <strong class="key-num">¥44.50</strong>。各位老师也可以现场拖动预算、点 <span class="op-chip">恢复 45 元默认</span>，或者按 <span class="key-cap mono">D</span> 切换精度档位验证结果。
+          </p>
+          <div class="fallback-line">
+            <span class="row-tag">赶时间</span>
+            <span>若只剩 35 秒，演完 <span class="op-chip">模拟烤冷面售罄</span>（午餐换海南鸡饭，偏差 172 bp → 217 bp）后直接翻页；若评委追问 <span class="mono">≤ ¥31</span> 低预算，拖低预算展示诚实提示与「一键切贪心」。</span>
+          </div>
+        </div>
+      </article>
+
+      <div class="phase-strip phase-strip--end">
+        <span>总 · 实录短片与开场呼应（第 14–15 页）</span>
+        <span class="phase-meta mono">08:20–09:30 · 70s</span>
+      </div>
+
+      <!-- 14 -->
+      <article class="slide-card slide-card--climax" data-sec="45">
+        <header class="card-head">
+          <div class="card-title-group">
+            <span class="slide-num mono">第 14 页</span>
+            <h3 class="card-title">38 秒内核实录短片</h3>
+          </div>
+          <span class="card-time mono">08:20–09:05 · 45s</span>
+        </header>
+        <div class="script-body">
+          <div class="branch-box">
+            <div class="script-branch">
+              <span class="branch-label">【A 支 · 3s 引入 + 38s 播放 + 4s 转场】</span>
+              <span class="cue cue-key">按 PageDown</span> <span class="cue cue-act">常规态控台位于画框外无遮挡</span> 下面播放一段 <strong class="key-num">38 秒</strong>的内核实录短片，连续回看一遍核心算法、性能对比与小程序端的实际运行画面。
+              <span class="cue cue-key">按 Space 进入暗夜影院</span>
+              <span class="stage-note">（按 Space 进入暗夜影院，1.5 秒自动隐藏控台；点「章节 ▾」在右侧边栏展开；暂停时按 H 隐藏控台。保持安静播完：西一菜单 → 两层建模 → 三算法与剪枝 → 36.6× / 110.4× → −25.3% 内存稳态 → 小程序双主题 → 片尾锁定武汉热干面重算出开场午餐组合定格；控台按钮保留 影院 [F] / 章节 ▾ / 隐藏 [H] / 重播短片 / 进入第 15 页）</span>
+              <span class="cue cue-act">播完退回提示后接</span> 短片最后锁定武汉热干面，算出的正是开场那道午餐题的解，我们翻到最后一页看完整结果。
+            </div>
+            <div class="script-branch script-branch--alt">
+              <span class="branch-label">【B 支 · 极端环境未加载视频（不停顿）】</span>
+              <span class="cue cue-key">按 PageDown</span> 前面已经完整演示了三套算法、双核实测、内存稳定性与小程序沙盒，我们直接进入最后一页核对开场午餐问题的答案。
+            </div>
+          </div>
+          <div class="fallback-line">
+            <span class="row-tag">提醒</span>
+            <span>播放期间保持安静；若超时需提前跳过，按 <span class="key-cap mono">Space</span> 暂停后直接按 <span class="key-cap mono">PageDown</span>（或点 <span class="op-chip">进入第 15 页</span>）进第 15 页。</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 15 -->
+      <article class="slide-card slide-card--climax" data-sec="25">
+        <header class="card-head">
+          <div class="card-title-group">
+            <span class="slide-num mono">第 15 页</span>
+            <h3 class="card-title">回到开场的午餐问题</h3>
+          </div>
+          <span class="card-time mono">09:05–09:30 · 25s</span>
+        </header>
+        <div class="script-body">
+          <p class="script-flow">
+            <span class="cue cue-key">按 PageDown</span> <span class="cue cue-act">抬手呼应左侧午餐结果与右侧三项验收清单</span> 回到开场第 01 页的问题：在西一食堂 <strong class="key-num">18 元</strong>预算、<strong class="key-num">1,053 大卡</strong>目标条件下，营养偏差最小的组合是<strong>鸡蛋汤、烧麦与热干面</strong>，总价 <strong class="key-num">17 元</strong>、热量 <strong class="key-num">1,049 大卡</strong>，比预算省 1 元，<strong>四维综合营养偏差 <strong class="key-num">5,932 bp</strong></strong>。右侧列出的三条性能、内存与端侧承诺，刚刚也都通过离线内核完成了现场验证。<span class="cue cue-act">停顿半秒，直视评委收尾</span>
+            <span class="closing-line">开场这道午餐问题已经有了明确结果；预算、菜品或窗口条件变化时，这套核心也能在离线状态下重新给出对应方案。我的汇报到此结束，谢谢各位老师。</span>
+            <span class="cue cue-click">提问点「查看 15 题问答」或按 Q</span>（复验点 <span class="op-chip">回到双核实测</span> / <span class="op-chip">打开三餐沙盒</span>；答完 <span class="cue cue-key">按 Esc</span>）
+          </p>
+          <div class="fallback-line">
+            <span class="row-tag">超时收口</span>
+            <span>直接念终局两句：「预算 18 元、目标 1,053 大卡条件下，最优组合是鸡蛋汤、烧麦与热干面，17 元、1,049 大卡、四维综合营养偏差 5,932 bp。条件变化时这套核心也能离线重算，谢谢各位老师。」</span>
+          </div>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- 15-second Q&A cheat sheet -->
+    <section class="qa-section" aria-label="评委高频追问 15 秒速答卡">
+      <div class="qa-section-head">
+        <h2>评委高频追问 · 15 秒速答卡</h2>
+        <span class="mono" style="font-size: 8pt;">按 <span class="key-cap">Q</span> 打开 15 题问答面板 · <span class="key-cap">D</span> 查技术证据 · <span class="key-cap">Esc</span> 关闭</span>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-item">
+          <p class="qa-q">1. 内存峰值下降 25.3%、指定测试尾段内存增长均为 0 B，具体优化了什么？</p>
+          <p class="qa-a">旧版回溯退步时会整条复制路径，废弃内存一直挂到整轮结束才释放；新版改用 <strong class="mono">Vec::Pop()</strong> 在原数组末尾原地弹出复用，并在 <strong class="mono">RawFree()</strong> 中先校验地址边界、<strong>活跃块归零时立刻复位堆顶</strong>。120 轮压测峰值从 <strong class="key-num">158 页降到 118 页</strong>（<strong class="key-num">10.35 → 7.73 MB</strong>，减少 <strong class="key-num">25.3%</strong>），且新旧两版<strong>指定测试尾段内存增长均为 <strong class="key-num">0 B</strong></strong>。</p>
+        </div>
+        <div class="qa-item">
+          <p class="qa-q">2. 动态规划提速 36.6 倍到 110.4 倍靠什么？有没有少算状态？</p>
+          <p class="qa-a">没有少算状态。第 09 页点 <span class="op-chip">开始双核实测</span> 跑完后，状态、状态数、总价、偏差、菜品清单五项核对结果全部一致。提速关键是把精确查重从线性扫描改成了 <strong>256 槽分离链接哈希桶链（<span class="mono">heads[] + chainNext[]</span>）</strong>，教学子集的查重走访次数从 <strong class="key-num">378 次降到 1 次</strong>；这属于<strong>以空间换时间</strong>，而且只有 <span class="mono">s512 档</span> 多占 108 页内存，<span class="mono">s32</span>、<span class="mono">s128</span>、<span class="mono">s256</span> 三档反而更省内存。</p>
+        </div>
+        <div class="qa-item">
+          <p class="qa-q">3. 预算压到 31 元及以下时，动态规划为什么会退回 6 元豆浆？小程序会自动切贪心吗？</p>
+          <p class="qa-a">核心动态规划截断时按营养启发式保留前 <span class="mono">S</span> 条中间状态，预算压到 31 元及以下时，保留的中间状态全部超支，系统按规则退回预算见证解（6 元三杯豆浆）。小程序端禁止私下静默降级重试（<span class="mono">types.ts:154</span>）：默认算法是贪心（<span class="mono">types.ts:79</span>），用户主动选择动态规划时三餐固定 <span class="mono">s256 档</span>（<span class="mono">plan.ts:389</span>）并原样透传近似提示；沙盒里也在 <span class="mono">≤ ¥31</span> 时给出了诚实提示和「一键切贪心」按钮。</p>
+        </div>
+        <div class="qa-item">
+          <p class="qa-q">4. 现场真的是离线跑 C++ 核心吗？评委临时改条件能重算吗？</p>
+          <p class="qa-a">全程离线运行真实 C++ 核心。单文件内联了新旧两版冻结 WASM 模块与完整西一菜单，随时可以切回第 09 页点 <span class="op-chip">开始双核实测</span>，或在第 13 页点 <span class="op-chip">模拟烤冷面售罄</span>、<span class="op-chip">锁定武汉热干面</span>，也能任意拖动预算、锁定窗口或按 <span class="key-cap mono">D</span> 调整精度档位，浏览器会实时算出耗时与新方案。</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="doc-footer">
+      <span>天科食客 v2.0 · 现场剧本式逐字稿（离线单文件 · 零外链 · A4 防拆页）</span>
+      <span class="mono">09:30 / 570s TIMELINE · A4 PORTRAIT</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+      var btnStd = document.getElementById('btnFontStd');
+      var btnLarge = document.getElementById('btnFontLarge');
+      var btnPrint = document.getElementById('btnPrint');
+
+      function setLarge(large) {
+        document.body.classList.toggle('font-large', large);
+        if (btnStd) btnStd.classList.toggle('is-active', !large);
+        if (btnLarge) btnLarge.classList.toggle('is-active', large);
+      }
+
+      if (btnStd) {
+        btnStd.addEventListener('click', function () { setLarge(false); });
+      }
+      if (btnLarge) {
+        btnLarge.addEventListener('click', function () { setLarge(true); });
+      }
+      if (btnPrint) {
+        btnPrint.addEventListener('click', function () { window.print(); });
+      }
+    })();
+  </script>
+</body>
+</html>

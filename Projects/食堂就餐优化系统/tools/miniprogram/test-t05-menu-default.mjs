@@ -243,7 +243,7 @@ check(
 );
 check('内置副本来源常量 = 统一候选目录 123646 B / 54B77216…32E7', WEST1_MENU_SOURCE.fileBytes === 123646 && WEST1_MENU_SOURCE.fileSha256 === '54B77216777590A12BE036E92191DD3D446DDA344C97E9FBEB53ABEF0DA032E7');
 const wasmIdentity = readWasmChecked();
-check('包内 WASM 身份未变（111,554 B / B0098453…）', wasmIdentity.bytesLength === 111554 && wasmIdentity.sha256 === 'B0098453B7251C2FF39C65B3DF932E7E15975E4252A036196EBF63638A3DC5DD');
+check('包内 WASM 身份（119,847 B / 43AC581D…）', wasmIdentity.bytesLength === 119847 && wasmIdentity.sha256 === '43AC581DB2EA308F8003E9C981872150F52FF03848C0ACA8A481D9B51FE5A026');
 dump.sections.identity = {
   menuVersion: WEST1_MENU_CATALOG.menuVersion,
   catalogHash: WEST1_MENU_CATALOG.catalogHash,

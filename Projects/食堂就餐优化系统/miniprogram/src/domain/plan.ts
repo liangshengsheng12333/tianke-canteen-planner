@@ -32,7 +32,7 @@ import type {
   PlannerSettings,
   ProfileDraft,
 } from './types';
-import { MEALS, MEAL_LABELS, STRATEGY_LABELS, SUPPORTED_ALGORITHMS, isSupportedAlgorithm } from './types';
+import { MAX_ITEMS_PER_MEAL, MEALS, MEAL_LABELS, STRATEGY_LABELS, SUPPORTED_ALGORITHMS, isSupportedAlgorithm } from './types';
 import type { PlanBudgetInput } from './logs';
 import { buildBudgetView, buildIntakeView, summarizeActiveLogs } from './logs';
 import { buildNutritionConfigRequest, NUTRITION_CONFIG_HASH } from '../config/nutrition-config';
@@ -362,7 +362,8 @@ export function buildPlanRequest(
       algorithm: state.settings.algorithm,
       strategies: state.settings.strategies,
       budgetCents: state.settings.budgetCents,
-      maxItemsPerMeal: state.settings.maxItemsPerMeal,
+      // 旧存档允许最大 20；送入当前核心时按现行契约上限截取。
+      maxItemsPerMeal: Math.min(state.settings.maxItemsPerMeal, MAX_ITEMS_PER_MEAL),
     },
     planningMeals: meals,
     state: {
@@ -385,7 +386,7 @@ export function buildPlanRequest(
   // 核心不设默认值，缺字段或旧别名直接 INVALID_INPUT，故这里始终发送。
   request.plannerConfig.limits = {
     maxMealCandidatesPerMeal: 256,
-    maxDpStates: meals.length === 3 ? 32 : 20000,
+    maxDpStates: meals.length === 3 ? 256 : 20000,
     maxSearchNodes: 200000,
     wallClockMs: null,
   };
@@ -786,8 +787,8 @@ function planBudgetInput(plan: any, day?: DayRecord, catalog?: Catalog): PlanBud
     plannedTotalCents: priceIncomplete ? null : plannedTotalKnownCents,
     plannedTotalKnownCents,
     priceIncomplete,
-    overBudget: !!budget.overBudget && activePlanMeals.length === planMeals.length,
-    overageCents: budget.overageCents === undefined ? null : budget.overageCents,
+    overBudget: rawBase.overBudget && activePlanMeals.length === planMeals.length,
+    overageCents: activePlanMeals.length === planMeals.length ? rawBase.overageCents : null,
   };
 }
 

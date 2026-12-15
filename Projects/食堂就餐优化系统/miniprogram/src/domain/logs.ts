@@ -43,6 +43,10 @@ export interface IntakeSummary {
   priceKnownCents: number;
   priceIncomplete: boolean;
   unknownItemCount: number;
+  unknownPriceItemCount: number;
+  unknownNutritionItemCount: number;
+  knownEnergyKcal: number;
+  hasKnownEnergy: boolean;
 }
 
 // 四类宏量走同一套“未知即整项 null”的口径；新增营养素需同步字段、页面标签与预算/目标映射。
@@ -60,6 +64,10 @@ export function summarizeActiveLogs(day: DayRecord): IntakeSummary {
   let priceKnownCents = 0;
   let priceIncomplete = false;
   let unknownItemCount = 0;
+  let unknownPriceItemCount = 0;
+  let unknownNutritionItemCount = 0;
+  let knownEnergyKcal = 0;
+  let hasKnownEnergy = false;
   const consumed: Meal[] = [];
 
   for (const log of active) {
@@ -70,33 +78,40 @@ export function summarizeActiveLogs(day: DayRecord): IntakeSummary {
     for (const item of log.items) {
       const quantity = item.quantity > 0 ? item.quantity : 1;
       itemCount += quantity;
-      let itemUnknown = false;
+      const priceUnknown = !item.priceKnown || item.unitPriceCents === null;
+      let nutritionUnknown = false;
       // 已知价按数量累加；未知价只标记“不完整”，不把缺失值当 0 计入金额。
       if (item.priceKnown && item.unitPriceCents !== null) {
         priceKnownCents += item.unitPriceCents * quantity;
       } else {
         priceIncomplete = true;
-        itemUnknown = true;
+        unknownPriceItemCount += 1;
+      }
+      const energyKcal = item.nutrition?.energyKcal;
+      if (typeof energyKcal === 'number') {
+        knownEnergyKcal += energyKcal * quantity;
+        hasKnownEnergy = true;
       }
       // 营养块整体缺失时四项一起置 null，避免只缺一项却仍显示能量合计。
       if (item.nutrition === null) {
         for (const key of NUTRIENT_KEYS) {
           sums[key] = null;
         }
-        itemUnknown = true;
+        nutritionUnknown = true;
       } else {
         for (const key of NUTRIENT_KEYS) {
           const value = item.nutrition[key];
           if (value === null || value === undefined) {
             sums[key] = null;
-            itemUnknown = true;
+            nutritionUnknown = true;
           } else if (sums[key] !== null) {
             sums[key] = (sums[key] as number) + value * quantity;
           }
         }
       }
       // 未知项计数用于页面提示“N 项未知”，不参与金额或营养求和。
-      if (itemUnknown) {
+      if (nutritionUnknown) unknownNutritionItemCount += 1;
+      if (priceUnknown || nutritionUnknown) {
         unknownItemCount += 1;
       }
     }
@@ -114,6 +129,10 @@ export function summarizeActiveLogs(day: DayRecord): IntakeSummary {
     priceKnownCents,
     priceIncomplete,
     unknownItemCount,
+    unknownPriceItemCount,
+    unknownNutritionItemCount,
+    knownEnergyKcal,
+    hasKnownEnergy,
   };
 }
 
@@ -135,7 +154,10 @@ export interface MonthLogsSummary {
   knownPriceCents: number;
   priceIncomplete: boolean;
   knownEnergyKcal: number;
+  hasKnownEnergy: boolean;
   energyIncomplete: boolean;
+  unknownPriceItemCount: number;
+  unknownNutritionItemCount: number;
   hasRecords: boolean;
 }
 
@@ -151,7 +173,10 @@ export function summarizeMonthLogs(
     knownPriceCents: 0,
     priceIncomplete: false,
     knownEnergyKcal: 0,
+    hasKnownEnergy: false,
     energyIncomplete: false,
+    unknownPriceItemCount: 0,
+    unknownNutritionItemCount: 0,
     hasRecords: false,
   };
   const prefix = `${month}-`;
@@ -178,10 +203,12 @@ export function summarizeMonthLogs(
     if (intake.priceIncomplete) {
       summary.priceIncomplete = true;
     }
+    summary.knownEnergyKcal += intake.knownEnergyKcal;
+    summary.hasKnownEnergy = summary.hasKnownEnergy || intake.hasKnownEnergy;
+    summary.unknownPriceItemCount += intake.unknownPriceItemCount;
+    summary.unknownNutritionItemCount += intake.unknownNutritionItemCount;
     if (intake.knownSums.energyKcal === null) {
       summary.energyIncomplete = true;
-    } else {
-      summary.knownEnergyKcal += intake.knownSums.energyKcal;
     }
   }
   summary.activeDates.sort();
@@ -271,13 +298,9 @@ export function buildBudgetView(
   const plannedTotal = planBudget ? planBudget.plannedTotalCents : null;
   const plannedIncomplete = planBudget ? !!planBudget.priceIncomplete : false;
 
-  // 任一来源命中超支即为超支：核心判断与实际消费任一超预算都要提示，宁可保守。
-  const overBudget =
-    (budgetSet && spentKnown > (settings.budgetCents as number)) ||
-    (plannedKnown > 0 && (
-      (remainingKnown !== null && plannedKnown > remainingKnown) ||
-      (!!planBudget && planBudget.overBudget === true)
-    ));
+  // 用当前记录和待吃计划的已知小计判断。金额未填全时，已知超额仍是有效下界。
+  const totalKnown = spentKnown + plannedKnown;
+  const overBudget = budgetSet && totalKnown > (settings.budgetCents as number);
 
   // 必须同时满足“预算已设 + 金额完整 + 计划价 <= 剩余 + 未超支”，否则不得声称预算内。
   const withinBudgetKnown =
@@ -288,14 +311,9 @@ export function buildBudgetView(
     plannedTotal <= remainingKnown &&
     !overBudget;
 
-  const totalKnown = spentKnown + plannedKnown;
-  const overageCents = budgetSet && !spentIncomplete && !plannedIncomplete
-    ? Math.max(0, totalKnown - (settings.budgetCents as number))
-    : remainingKnown !== null
-      ? Math.max(0, plannedKnown - remainingKnown)
-      : null;
   // 核算完整性只看两侧价格是否都有未知项；与“是否超支”是两个维度。
   const accountingComplete = budgetSet && !spentIncomplete && !plannedIncomplete;
+  const overageCents = accountingComplete || overBudget ? Math.max(0, totalKnown - (settings.budgetCents as number)) : null;
 
   // 文案按“未设置 → 不完整 → 超支 → 预算内 → 信息不足”的优先级命中，保证任何情况下
   // 都有明确结论；未设预算与金额不完整都不得输出“在预算内”。
@@ -303,7 +321,9 @@ export function buildBudgetView(
   if (!budgetSet) {
     message = '未设置全天预算；以下只展示计划总价与实际消费，不声称预算内。';
   } else if (spentIncomplete || plannedIncomplete) {
-    message = '预算核算不完整：存在未知价格项，已知支出/计划价仅作小计，不能声称在预算内。';
+    message = overageCents === null
+      ? '预算核算不完整：存在未知价格项，已知支出/计划价仅作小计，不能声称在预算内。'
+      : `按已知金额至少超支 ${money(overageCents)}，实际超支待价格补全后核算。`;
   } else if (overBudget) {
     const spentOver = budgetSet && spentKnown > (settings.budgetCents as number);
     if (spentOver && plannedKnown === 0) {
@@ -330,7 +350,7 @@ export function buildBudgetView(
     plannedPriceIncomplete: plannedIncomplete,
     spentKnownCents: spentKnown,
     spentPriceIncomplete: spentIncomplete,
-    unknownPriceItemCount: intake.unknownItemCount,
+    unknownPriceItemCount: intake.unknownPriceItemCount,
     remainingKnownCents: remainingKnown,
     remainingKnown: remainingKnown !== null,
     overBudget,
@@ -339,7 +359,7 @@ export function buildBudgetView(
     checkBasis: planBudget ? planBudget.checkBasis : 'known_only',
     accountingComplete,
     message,
-    plannedLabel: plannedTotal === null ? '无方案' : plannedSumLabel(plannedKnown, plannedIncomplete),
+    plannedLabel: plannedTotal === null && !plannedIncomplete ? '无方案' : plannedSumLabel(plannedKnown, plannedIncomplete),
     // 实付汇总走统一文案：部分已知写“已知实付 ￥X（含未填项）”，全未知写“实付待补全”，
     // 真实 0 元仍显示 ￥0.00；不再用“（不完整）”当花费金额。
     spentLabel: paidSumLabel(spentKnown, spentIncomplete),

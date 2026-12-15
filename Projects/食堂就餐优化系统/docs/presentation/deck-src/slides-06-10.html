@@ -1,0 +1,786 @@
+<section class="slide slide--engine" data-slide="06" id="slide-06">
+  <div class="slide-shell">
+    <header class="slide-topbar">
+      <div class="topbar-left">
+        <span class="topbar-index">06 / 15</span>
+        <span class="topbar-section">分一 · 算法设计与优化</span>
+        <span class="tag tone-neutral s06-scope-tag">真实菜单子集 · 同构推演 · 终解经核心核对</span>
+      </div>
+    </header>
+
+    <div class="slide-head">
+      <div>
+        <h2 data-editable="s06-title" data-enter="mask-up">算法三 · 分支定界剪枝</h2>
+        <p class="slide-lead" data-editable="s06-lead" data-enter="1">西一食堂午餐 8 道菜（预算 18 元 / 目标 1,053 大卡）· 计算分支乐观下界，高于已知最优解时跳过整条子树</p>
+      </div>
+      <span class="evidence-hint">四维营养下界与关键帧表 <kbd>D</kbd></span>
+    </div>
+
+    <div class="slide-body s06-body">
+      <div class="engine-controls s06-controls" data-enter="1">
+        <div class="s06-btn-group">
+          <button type="button" class="btn btn-cobalt btn-lg" id="s06-next-key">下一关键帧</button>
+          <button type="button" class="btn" id="s06-prev">上一步</button>
+          <button type="button" class="btn" id="s06-next">下一步</button>
+          <button type="button" class="btn" id="s06-reset">重置</button>
+        </div>
+        <div class="s06-step-meta">
+          <span class="engine-step-label" id="s06-step-counter">01 / 35</span>
+          <span class="tag tone-neutral" id="s06-phase-badge">搜索起点</span>
+          <div class="s06-key-pills" id="s06-key-pills" aria-label="分支定界关键帧快捷跳转">
+            <button type="button" class="s06-key-pill mono" data-step="7">#7 获最优</button>
+            <button type="button" class="s06-key-pill mono" data-step="10">#10 剪 n10</button>
+            <button type="button" class="s06-key-pill mono" data-step="32">#32 剪 n24</button>
+            <button type="button" class="s06-key-pill mono" data-step="34">#34 剪川湘</button>
+            <button type="button" class="s06-key-pill mono" data-step="35">#35 确认解</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="engine-stage s06-stage">
+        <div class="s06-tree-pane apple-glass" data-enter="scale-in" data-enter-delay="90">
+          <div class="s06-legend" aria-label="树节点状态图例">
+            <span><i class="s06-dot s06-dot--focus"></i>当前焦点</span>
+            <span><i class="s06-dot s06-dot--best"></i>最优方案 c18</span>
+            <span><i class="s06-dot s06-dot--seen"></i>已访问</span>
+            <span><i class="s06-dot s06-dot--pruned"></i>已剪枝 ✂</span>
+          </div>
+          <div class="s06-svg-wrap" id="s06-tree-svg-wrap" aria-label="分支定界 30 节点搜索树"></div>
+        </div>
+
+        <aside class="s06-spotlight" data-enter="slide-right" data-enter-delay="140">
+          <div class="s06-verdict apple-bento" id="s06-verdict">
+            <div class="label s06-verdict-kicker" id="s06-verdict-kicker">乐观下界判定</div>
+            <div class="s06-ineq mono" id="s06-ineq">先确定最优解</div>
+            <div class="s06-verdict-sub" id="s06-verdict-sub">点击「下一关键帧」，先看 #7 如何找到 5,932 bp 最优解</div>
+          </div>
+
+          <div class="s06-best-strip apple-glass" id="s06-best-strip">
+            <div class="s06-strip-head">
+              <span class="label">当前最优方案（偏差越低越准）</span>
+              <span class="mono s06-strip-tag" id="s06-best-id">暂无</span>
+            </div>
+            <div class="s06-best-dishes" id="s06-best-dishes">尚未形成完整午餐</div>
+            <div class="s06-best-metrics mono" id="s06-best-metrics">—</div>
+          </div>
+
+          <div class="s06-caption-block apple-glass">
+            <div class="s06-prefix-line">
+              <span class="s06-prefix-k">已选菜品</span>
+              <span class="s06-prefix-v" id="s06-prefix-items">搜索起点（尚未选菜）</span>
+            </div>
+            <p class="s06-narration" id="s06-narration">从 8 道候选菜出发，优先沿着接近 1,053 大卡的路径展开，尽早获得低偏差解，后续下界更高的分支就能直接跳过。</p>
+            <div class="s06-count-row mono">
+              <span>本步剪枝：<strong id="s06-pruned-step">0</strong> 个组合</span>
+              <span>累计剪枝：<strong id="s06-pruned-total">0</strong> 个组合</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <footer class="slide-foot">
+      <div class="slide-foot__left">
+        <span class="slide-foot__bar"></span>
+        <span>数据源：西一午餐 8 报价同构推演（28 候选 · 35 步）</span>
+      </div>
+      <div class="slide-foot__right">
+        <span class="mono">SLIDE 06 · BRANCH &amp; BOUND</span>
+      </div>
+    </footer>
+  </div>
+
+  <div data-evidence data-evidence-title="分支定界四维营养下界与关键帧总表">
+    <div class="evidence-panel">
+      <h4>当前帧四维营养乐观区间（对比午餐参考 / 全天目标）</h4>
+      <p class="evidence-src" id="s06-ev-node">当前焦点节点：ROOT</p>
+      <div class="s06-ev-gauges" id="s06-ev-gauges"></div>
+    </div>
+    <div class="evidence-panel">
+      <h4>35 步轨迹核心关键帧核对表</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>帧号</th>
+            <th>节点 / 候选</th>
+            <th>阶段</th>
+            <th>核心数值与剪枝动作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono">#4</td><td class="mono">n2 / c1</td><td>evaluate</td><td>获得首个可行解：鸡蛋汤（¥3 / 108 kcal / 9,449 bp）</td></tr>
+          <tr><td class="mono">#6</td><td class="mono">n3 / c6</td><td>evaluate</td><td>更新最优解：鸡蛋汤 + 烧麦（¥9 / 543 kcal / 7,812 bp）</td></tr>
+          <tr><td class="mono">#7</td><td class="mono">n6 / c18</td><td>evaluate</td><td><strong>首次获得全局最优解</strong>：鸡蛋汤 + 烧麦 + 热干面（¥17 / 1,049 kcal / 5,932 bp）</td></tr>
+          <tr><td class="mono">#10</td><td class="mono">n10</td><td>prune</td><td><code>devLb 6,400 bp &gt; 5,932 bp</code>（deviationBound），跳过整条分支 <code>c8, c21</code></td></tr>
+          <tr><td class="mono">#32</td><td class="mono">n24</td><td>prune</td><td><code>devLb 6,952 bp &gt; 5,932 bp</code>（deviationBound），跳过整条分支 <code>c4, c15</code></td></tr>
+          <tr><td class="mono">#34</td><td class="mono">n27</td><td>prune</td><td><code>devLb 7,068 bp &gt; 5,932 bp</code>（deviationBound），跳过川湘小厨分支 <code>c26, c27, c28</code></td></tr>
+          <tr><td class="mono">#35</td><td class="mono">c18</td><td>result</td><td>搜索收敛，确认最优方案 <code>c18</code>（¥17 / 1,049 kcal / 5,932 bp）</td></tr>
+        </tbody>
+      </table>
+      <p class="evidence-src">数据源：docs/presentation/deck-data.json → algoAnimation.bnbFrames / bnbTree · core/src/planner.cpp</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-slide="07" id="slide-07">
+  <div class="slide-shell">
+    <header class="slide-topbar">
+      <div class="topbar-left">
+        <span class="topbar-index">07 / 15</span>
+        <span class="topbar-section">分一 · 算法设计与优化</span>
+        <span class="topbar-tag">ALGORITHM SELECTION &amp; PARETO</span>
+      </div>
+    </header>
+
+    <div class="slide-head">
+      <div>
+        <h2 data-editable="s07-title" data-enter="mask-up">三算法效果对比</h2>
+        <p class="slide-lead" data-editable="s07-lead" data-enter="1">28 个合法午餐候选同图对比 · 横轴为价格，纵轴为营养偏差（bp，越低越贴近目标），多花 1 元营养偏差减少 340 bp</p>
+      </div>
+      <span class="evidence-hint">四列复杂度与符号表 <kbd>D</kbd></span>
+    </div>
+
+    <div class="slide-body s07-body">
+      <div class="s07-grid">
+        <div class="s07-pareto-col" data-enter="scale-in" data-enter-delay="80">
+          <div class="s07-pareto-head">
+            <span class="s07-sec-title">28 个合法午餐候选 · 价格 (¥) × 营养偏差 (bp)</span>
+            <span class="tag tone-v2 mono">+¥1 → 偏差减少 340 bp</span>
+          </div>
+
+          <div class="s07-svg-wrap apple-bento" id="s07-pareto-svg" aria-label="28 候选价格与营养偏差 Pareto 散点图"></div>
+
+          <div class="s07-hover-strip apple-glass" id="s07-hover-strip">
+            <div class="s07-hover-main" id="s07-hover-main">
+              <strong class="text-v2">悬停散点查看菜品：</strong>贪心停在 <span class="mono">16 元 (c14 · 6,272 bp)</span>，动态规划与分支定界多花 1 元选出 <span class="mono">17 元 (c18 · 5,932 bp)</span>
+            </div>
+            <div class="s07-hover-note" id="s07-hover-note">悬停 28 个散点可查看具体菜品与价格 · 蓝线表示「价格 × 偏差」二维最优前沿</div>
+          </div>
+        </div>
+
+        <aside class="s07-dp-col apple-bento" data-enter="slide-right" data-enter-delay="140">
+          <div class="s07-dp-head">
+            <span class="s07-sec-title">算法选型建议</span>
+            <span class="tag tone-v2">全天三餐内核实测</span>
+          </div>
+
+          <p class="s07-dp-thesis">
+            追求低延迟或预算偏紧时选<strong>贪心</strong>；预算有余量且希望更贴合营养目标时，使用<strong>动态规划</strong>换取更低的营养偏差。
+          </p>
+
+          <div class="s07-data-band">
+            <div class="s07-band-row s07-band-row--v2">
+              <div class="s07-band-budget mono">¥45</div>
+              <div class="s07-band-body">
+                <div class="s07-band-main">
+                  <span class="text-muted">贪心 ¥31.50 / 371 bp</span>
+                  <span class="s07-arrow">→</span>
+                  <strong class="text-v2">动态规划 s256 档 ¥44 / 172 bp</strong>
+                </div>
+                <div class="s07-band-sub">小程序默认档位 · 三餐分属三个窗口不重样</div>
+              </div>
+            </div>
+
+            <div class="s07-band-row s07-band-row--v2">
+              <div class="s07-band-budget mono">¥50</div>
+              <div class="s07-band-body">
+                <div class="s07-band-main">
+                  <span class="text-muted">贪心 ¥31.50 / 371 bp</span>
+                  <span class="s07-arrow">→</span>
+                  <strong class="text-v2">动态规划 s512 档 ¥48 / 86 bp</strong>
+                </div>
+                <div class="s07-band-sub">高预算精算档 · 热量贴合度达到 99.4%</div>
+              </div>
+            </div>
+
+            <div class="s07-band-row">
+              <div class="s07-band-budget mono">¥35</div>
+              <div class="s07-band-body">
+                <div class="s07-band-main">
+                  <span class="mono">s32 档</span> 8.8 ms 吞吐基准
+                  <span class="s07-arrow">→</span>
+                  <strong>s128 / s256 档</strong> ¥31.50 / 371 bp
+                </div>
+                <div class="s07-band-sub">s32 档用于速度基准测试，s128 档起方案质量追平贪心</div>
+              </div>
+            </div>
+
+            <div class="s07-band-row s07-band-row--warn">
+              <div class="s07-band-budget mono">¥30</div>
+              <div class="s07-band-body">
+                <div class="s07-band-main">
+                  <strong class="text-warn">贪心 ¥29 / 1,382 bp 更稳妥</strong>
+                  <span class="text-muted">优于动态规划截断结果</span>
+                </div>
+                <div class="s07-band-sub">已知边界：预算过紧时，动态规划的状态截断会淘汰低价前缀</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="s07-role-strip">
+            <span class="tag tone-neutral">贪心 · 低延迟与紧预算</span>
+            <span class="tag tone-v2">动态规划 · 常规与高预算求精</span>
+            <span class="tag tone-neutral">分支定界 · 小规模剪枝求解</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <footer class="slide-foot">
+      <div class="slide-foot__left">
+        <span class="slide-foot__bar"></span>
+        <span>数据源：西一 28 个午餐候选与全天三餐 WASM 实测</span>
+      </div>
+      <div class="slide-foot__right">
+        <span class="mono">SLIDE 07 · SELECTION &amp; PARETO</span>
+      </div>
+    </footer>
+  </div>
+
+  <div data-evidence data-evidence-title="三种算法理论复杂度表与符号定义">
+    <div class="evidence-panel">
+      <h4>前置步骤 · 单餐候选枚举（三算法共用 · planner.cpp:907）</h4>
+      <dl class="evidence-kv">
+        <dt>单窗组合耗时上界</dt><dd>∑_{k=0..K} C(n_mw, k)</dd>
+        <dt>回溯工作栈</dt><dd>O(K) · Vec::Pop() 原地弹出复用</dd>
+        <dt>保留候选空间</dt><dd>O(K · ∑_m C_m)</dd>
+      </dl>
+    </div>
+    <div class="evidence-panel">
+      <h4>全天三餐拼接 · 四列复杂度与西一实测对照（west1_real_3algo · v2 WASM）</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>算法</th>
+            <th>时间复杂度</th>
+            <th>空间复杂度</th>
+            <th>西一基准实测 (¥35 · s32)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>贪心 Greedy</strong></td>
+            <td>逐窗评分 ≤ <code>O(K · n_mw)</code> / 窗</td>
+            <td>代表餐槽 + <code>O(K)</code> 递归路径</td>
+            <td class="mono" id="s07-ev-greedy">—</td>
+          </tr>
+          <tr>
+            <td><strong>动态规划 DP</strong></td>
+            <td><code>S = P · C_m</code> · 期望 <code>O(S) + O(B log B)</code>（v1 为 <code>O(S²)</code>）</td>
+            <td>单层状态与哈希索引 <code>O(S)</code></td>
+            <td class="mono" id="s07-ev-dp">—</td>
+          </tr>
+          <tr>
+            <td><strong>分支定界 BnB</strong></td>
+            <td>最坏 <code>∏_m C_m</code>，50,000 节点上限截断</td>
+            <td><code>O(餐次数)</code> DFS 路径 + 后缀界</td>
+            <td class="mono" id="s07-ev-bnb">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="evidence-panel">
+      <h4>符号定义</h4>
+      <dl class="evidence-kv">
+        <dt>S = P · C_m</dt><dd>本轮 DP 需检查的“旧前缀 × 新单餐”转移总数；v1 线性扫描 O(S²)，v2 精确桶链降至期望 O(S)</dd>
+        <dt>n_mw</dt><dd>第 m 餐第 w 窗口的合法菜品报价数量</dd>
+        <dt>K</dt><dd>单餐最大菜品数上限（maxItemsPerMeal，默认 3）</dd>
+        <dt>C_m</dt><dd>第 m 餐筛选后保留的单餐候选数（上限 maxMealCandidatesPerMeal）</dd>
+        <dt>P</dt><dd>上一餐保留的前缀状态上限（maxDpStates，基准 32，小程序三餐 256，阶梯最高 512）</dd>
+        <dt>B</dt><dd>超限近似分桶合并后的桶数量，结尾堆排耗时 O(B log B)</dd>
+      </dl>
+      <p class="evidence-src">源码锚点：core/src/planner.cpp:907, 2135-2370 · miniprogram/src/domain/plan.ts:389</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide slide--minimal" data-slide="08" id="slide-08">
+  <div class="slide-shell">
+    <header class="slide-topbar">
+      <div class="topbar-left">
+        <span class="topbar-index">08 / 15</span>
+        <span class="topbar-section">分一 · 算法设计与优化</span>
+        <span class="topbar-tag">DP SCALING BENCHMARK</span>
+      </div>
+    </header>
+
+    <div class="slide-head">
+      <div>
+        <h2 data-editable="s08-title" data-enter="mask-up">双版本性能实测对比</h2>
+        <p class="slide-lead" data-editable="s08-lead" data-enter="1">同一份西一食堂菜单与同一套运行环境，三组实测口径严格隔离 · 常规档提速 36.6 倍，s512 档提速 110.4 倍</p>
+      </div>
+      <span class="evidence-hint">完整三口径实测表 <kbd>D</kbd></span>
+    </div>
+
+    <div class="slide-body s08-body">
+      <div class="s08-hero-row" data-enter="scale-in" data-enter-delay="60">
+        <div class="hero-stat hero-stat--md tone-v2 s08-hero-block apple-bento">
+          <span class="hero-stat__label">常规西一基准 · 预算 35 元 · s32 档（n = 5 中位数）</span>
+          <div class="hero-stat__value text-apple-hero" id="s08-std-speedup">36.6×</div>
+          <div class="hero-stat__note mono">
+            <span class="text-cut" id="s08-std-v1">323.917 ms</span>
+            <span class="s08-arrow">→</span>
+            <strong class="text-v2" id="s08-std-v2">8.843 ms</strong>
+            <span class="text-muted">（11,950 状态 · 同解）</span>
+          </div>
+        </div>
+
+        <div class="hero-stat hero-stat--md tone-v2 s08-hero-block apple-bento">
+          <span class="hero-stat__label">压力阶梯峰值 · 预算 50 元 · s512 档（独立实例）</span>
+          <div class="hero-stat__value text-apple-hero" id="s08-peak-speedup">110.4×</div>
+          <div class="hero-stat__note mono">
+            <span class="text-cut">15,835.642 ms</span>
+            <span class="s08-arrow">→</span>
+            <strong class="text-v2">143.494 ms</strong>
+            <span class="text-muted">（103,834 状态 · 多占 108 页）</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="s08-ladder-panel apple-bento" data-enter="2" data-enter-delay="120">
+        <div class="s08-ladder-bar">
+          <div class="s08-ladder-title-wrap">
+            <span class="s08-ladder-title">四档规模对数耗时对比（预算 50 元 · 独立 WASM 实例）</span>
+            <span class="s08-mem-honest">仅 s512 多占 108 页内存，属于以空间换时间；s32 / s128 / s256 三档峰值内存更低</span>
+          </div>
+          <div class="s08-tier-tabs" id="s08-tier-tabs" role="group" aria-label="切换规模阶梯档位">
+            <button type="button" class="btn s08-tier-btn" data-tier="s32">s32 档</button>
+            <button type="button" class="btn s08-tier-btn" data-tier="s128">s128 档</button>
+            <button type="button" class="btn s08-tier-btn" data-tier="s256">s256 档</button>
+            <button type="button" class="btn s08-tier-btn is-active" data-tier="s512">s512 档</button>
+          </div>
+        </div>
+
+        <div class="s08-ladder-main">
+          <div class="s08-chart-wrap" id="s08-chart-wrap" aria-label="四档规模压力对数耗时对比柱图"></div>
+          <div class="s08-tier-detail apple-glass" id="s08-tier-detail"></div>
+        </div>
+      </div>
+
+      <div class="s08-s4000-bar apple-glass" data-enter="3" data-enter-delay="180">
+        <div class="s08-s4000-info">
+          <span class="tag tone-warn mono">s4000 极限测试</span>
+          <span class="s08-s4000-text">
+            预算 50 元 · <strong class="text-cut">v1.0 超过 30 秒超时</strong> ·
+            <strong class="text-v2 mono">v2.0 耗时 1,731.9 ms 完成</strong>（复跑 <span class="mono">1,661.3 ms</span> · <span class="mono">752,602</span> 状态 · 偏差 <span class="mono">86 bp</span>，不计入倍率）
+          </span>
+          <span class="s08-s4000-live mono" id="s08-s4000-live" hidden></span>
+        </div>
+        <button type="button" class="btn btn-cobalt" id="s08-run-s4000">运行 s4000 极限测试</button>
+      </div>
+    </div>
+
+    <footer class="slide-foot">
+      <div class="slide-foot__left">
+        <span class="slide-foot__bar"></span>
+        <span>数据源：Node WASM 三口径独立基准实测</span>
+      </div>
+      <div class="slide-foot__right">
+        <span class="mono">SLIDE 08 · DP EMPIRICAL LADDER</span>
+      </div>
+    </footer>
+  </div>
+
+  <div data-evidence data-evidence-title="三套性能基准口径完整实测表">
+    <div class="evidence-panel">
+      <h4>Node WASM 实测配对汇总（同口径严格隔离）</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>口径 / 档位</th>
+            <th>预算</th>
+            <th>样本 n</th>
+            <th>v1 耗时 (峰值页)</th>
+            <th>v2 耗时 (峰值页)</th>
+            <th>加速比</th>
+            <th>输出方案</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>常规西一 <code>s32</code></td>
+            <td class="mono">¥35</td>
+            <td class="mono">5</td>
+            <td class="mono">323.917 ms</td>
+            <td class="mono">8.843 ms</td>
+            <td class="mono"><strong>36.6×</strong></td>
+            <td class="mono">11,950 状态 · ¥6 / 8,460 bp</td>
+          </tr>
+          <tr>
+            <td>阶梯 <code>s32</code>（独立实例）</td>
+            <td class="mono">¥50</td>
+            <td class="mono">3</td>
+            <td class="mono">313.244 ms (158p)</td>
+            <td class="mono">8.571 ms (119p)</td>
+            <td class="mono"><strong>36.5×</strong></td>
+            <td class="mono">11,950 状态 · ¥44 / 172 bp</td>
+          </tr>
+          <tr>
+            <td>阶梯 <code>s128</code>（独立实例）</td>
+            <td class="mono">¥50</td>
+            <td class="mono">2</td>
+            <td class="mono">1,810.021 ms (345p)</td>
+            <td class="mono">29.223 ms (282p)</td>
+            <td class="mono"><strong>61.9×</strong></td>
+            <td class="mono">32,410 状态 · ¥44 / 172 bp</td>
+          </tr>
+          <tr>
+            <td>阶梯 <code>s256</code>（独立实例）</td>
+            <td class="mono">¥50</td>
+            <td class="mono">1</td>
+            <td class="mono">5,063.375 ms (481p)</td>
+            <td class="mono">63.747 ms (445p)</td>
+            <td class="mono"><strong>79.4×</strong></td>
+            <td class="mono">56,218 状态 · ¥47 / 118 bp</td>
+          </tr>
+          <tr>
+            <td>阶梯 <code>s512</code>（独立实例）</td>
+            <td class="mono">¥50</td>
+            <td class="mono">1</td>
+            <td class="mono">15,835.642 ms (822p)</td>
+            <td class="mono">143.494 ms (930p)</td>
+            <td class="mono"><strong>110.4×</strong></td>
+            <td class="mono">103,834 状态 · ¥48 / 86 bp</td>
+          </tr>
+          <tr>
+            <td>独立极限 <code>s4000</code></td>
+            <td class="mono">¥50</td>
+            <td>独立补充</td>
+            <td class="mono">&gt; 30 s 超时</td>
+            <td class="mono">1,731.9 ms (复跑 1,661.3)</td>
+            <td>不计入倍率</td>
+            <td class="mono">752,602 状态 · 86 bp</td>
+          </tr>
+        </tbody>
+      </table>
+      <p><strong>以空间换时间核实：</strong>仅 <code>s512</code> 档 v2 峰值内存页高于 v1（822 → 930 页，+108 页 / +13.1%），属于以空间换时间；在 <code>s32 / s128 / s256</code> 三档中，因消除了回溯拷贝滞留，v2 峰值页低于 v1（分别减少 39 / 63 / 36 页）。常规西一整进程端到端耗时：581.02 → 40.08 ms。</p>
+      <p class="evidence-src">源码锚点：tools/core/benchmark_v1_v2.mjs:295-403 · MEMORY/事实.md:25,35</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide slide--engine" data-slide="09" id="slide-09">
+  <div class="slide-shell">
+    <header class="slide-topbar">
+      <div class="topbar-left">
+        <span class="topbar-index">09 / 15</span>
+        <span class="topbar-section">分一 · 算法设计与优化</span>
+        <span class="topbar-tag">LIVE DUAL-WASM ARENA</span>
+      </div>
+    </header>
+
+    <div class="slide-head">
+      <div>
+        <h2 data-editable="s09-title" data-enter="mask-up">浏览器内双核实测</h2>
+        <p class="slide-lead" data-editable="s09-lead" data-enter="1">单线程顺序调用 v1.0 与 v2.0 两个 WASM 内核（无并发干扰），完成后按实测耗时比例绘制对比条</p>
+      </div>
+      <div class="s09-head-right">
+        <span class="tag tone-ok" id="s09-exec-mode">Worker 独立线程</span>
+        <span class="evidence-hint">Node 基准与原始输出 <kbd>D</kbd></span>
+      </div>
+    </div>
+
+    <div class="slide-body s09-body">
+      <div class="engine-controls s09-controls" data-enter="1">
+        <div class="s09-scene-group" id="s09-scene-group" role="group" aria-label="选择双核实测档位">
+          <button type="button" class="btn s09-scene-btn is-active" id="s09-scene-std" data-scene="std">常规档（¥35 · s32）</button>
+          <button type="button" class="btn s09-scene-btn" id="s09-scene-heavy" data-scene="heavy">压力档（¥50 · s512）</button>
+        </div>
+        <span class="s09-req-chip mono" id="s09-req-chip">动态规划 · 预算 ¥35 · s32 档 · 西一 6 窗口 62 报价</span>
+        <div class="s09-ctrl-actions">
+          <button type="button" class="btn" id="s09-replay-race" hidden>重播对比</button>
+          <button type="button" class="btn btn-cobalt btn-lg" id="s09-run-duel">开始双核实测</button>
+        </div>
+      </div>
+
+      <div class="engine-stage s09-arena apple-bento" data-enter="scale-in" data-enter-delay="90">
+        <div class="s09-status-row">
+          <div class="s09-status-left">
+            <span class="tag tone-neutral mono" id="s09-stage-tag">等待运行 · 双核就绪</span>
+            <h3 class="s09-stage-title" id="s09-stage-title">双核就绪：点击「开始双核实测」，按顺序运行 v1.0 与 v2.0 内核</h3>
+          </div>
+          <div class="s09-speedup-wrap" id="s09-speedup-wrap" hidden>
+            <span class="label" id="s09-speedup-label">本机实测提速</span>
+            <span class="s09-live-speedup text-apple-hero mono" id="s09-live-speedup"></span>
+          </div>
+        </div>
+
+        <div class="s09-lanes" aria-label="双核真实耗时比例对比轨道">
+          <div class="s09-lane s09-lane--v1" id="s09-lane-v1">
+            <div class="s09-lane-meta">
+              <div class="s09-lane-name">
+                <span class="s09-ver-badge s09-ver-badge--v1 mono">v1.0 旧核</span>
+                <span>线性扫描去重 · 111.6 KB</span>
+              </div>
+              <span class="s09-lane-readout mono" id="s09-v1-readout">等待运行</span>
+            </div>
+            <div class="s09-track-rail" id="s09-v1-rail">
+              <div class="s09-track-scan" aria-hidden="true"></div>
+              <div class="s09-start-mark" aria-hidden="true"></div>
+              <div class="s09-track-fill s09-track-fill--v1" id="s09-v1-bar"></div>
+              <div class="s09-finish-mark" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <div class="s09-lane s09-lane--v2" id="s09-lane-v2">
+            <div class="s09-lane-meta">
+              <div class="s09-lane-name">
+                <span class="s09-ver-badge s09-ver-badge--v2 mono">v2.0 新核</span>
+                <span>256 槽哈希桶链 · 119.8 KB</span>
+              </div>
+              <span class="s09-lane-readout mono" id="s09-v2-readout">等待运行</span>
+            </div>
+            <div class="s09-track-rail" id="s09-v2-rail">
+              <div class="s09-track-scan" aria-hidden="true"></div>
+              <div class="s09-start-mark" aria-hidden="true"></div>
+              <div class="s09-track-fill s09-track-fill--v2" id="s09-v2-bar"></div>
+              <div class="s09-finish-mark" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="s09-error-box mono" id="s09-error-box" hidden></div>
+
+        <div class="s09-parity-section" data-enter="3" data-enter-delay="140">
+          <div class="s09-parity-head">
+            <span class="label">五项输出一致性核对 · 状态 / 状态数 / 总价 / 营养偏差 / 菜品清单</span>
+            <span class="mono s09-parity-summary" id="s09-parity-summary">运行后逐项比对两版内核原始输出</span>
+          </div>
+          <div class="s09-parity-chips" id="s09-parity-chips">
+            <div class="s09-chip apple-glass" data-field="status">
+              <span class="s09-chip-k">求解状态 <span class="mono s09-chip-en">status</span></span>
+              <strong class="s09-chip-v mono">待测</strong>
+            </div>
+            <div class="s09-chip apple-glass" data-field="states">
+              <span class="s09-chip-k">状态数 <span class="mono s09-chip-en">states</span></span>
+              <strong class="s09-chip-v mono">待测</strong>
+            </div>
+            <div class="s09-chip apple-glass" data-field="price">
+              <span class="s09-chip-k">方案总价 <span class="mono s09-chip-en">price</span></span>
+              <strong class="s09-chip-v mono">待测</strong>
+            </div>
+            <div class="s09-chip apple-glass" data-field="devBp">
+              <span class="s09-chip-k">营养偏差 <span class="mono s09-chip-en">devBp</span></span>
+              <strong class="s09-chip-v mono">待测</strong>
+            </div>
+            <div class="s09-chip apple-glass" data-field="planKey">
+              <span class="s09-chip-k">菜品清单 <span class="mono s09-chip-en">planKey</span></span>
+              <strong class="s09-chip-v mono">待测</strong>
+            </div>
+          </div>
+          <p class="s09-attribution" id="s09-attribution">
+            点击后由独立 Worker 线程顺序调用 v1.0 与 v2.0 内核；运行完成后先按实测速比播放 1.6 s 对比动画，再定格为真实耗时比例条。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <footer class="slide-foot">
+      <div class="slide-foot__left">
+        <span class="slide-foot__bar"></span>
+        <span>计时口径：仅包围 mp_plan · 顺序无并发</span>
+      </div>
+      <div class="slide-foot__right">
+        <span class="mono">SLIDE 09 · LIVE DUAL CORE</span>
+      </div>
+    </footer>
+  </div>
+
+  <div data-evidence data-evidence-title="双核 Node 实测基准与本机原始输出">
+    <div class="evidence-panel">
+      <h4>两套场景 Node WASM 实测参考基准</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>场景</th>
+            <th>v1 基准耗时</th>
+            <th>v2 基准耗时</th>
+            <th>基准倍率</th>
+            <th>确定性输出</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">常规档（¥35 · s32 · n = 5）</td>
+            <td class="mono" id="s09-ev-std-v1">323.917 ms</td>
+            <td class="mono" id="s09-ev-std-v2">8.843 ms</td>
+            <td class="mono"><strong>36.6×</strong></td>
+            <td class="mono">11,950 状态 · ¥6.00 / 8,460 bp · OkPartial</td>
+          </tr>
+          <tr>
+            <td class="mono">压力档（¥50 · s512 · n = 1）</td>
+            <td class="mono" id="s09-ev-heavy-v1">15,835.642 ms</td>
+            <td class="mono" id="s09-ev-heavy-v2">143.494 ms</td>
+            <td class="mono"><strong>110.4×</strong></td>
+            <td class="mono">103,834 状态 · ¥48.00 / 86 bp · OkPartial</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="evidence-panel">
+      <h4>最近一次本机实测详情</h4>
+      <dl class="evidence-kv" id="s09-ev-live">
+        <dt>执行线程</dt><dd>尚未运行</dd>
+        <dt>v1 原始 planKey</dt><dd>—</dd>
+        <dt>v2 原始 planKey</dt><dd>—</dd>
+      </dl>
+      <p class="evidence-src">说明：浏览器计时受宿主时钟粒度与首次 JIT 编译影响；对比动画与定格比例条均严格按当次 v1.elapsedMs / v2.elapsedMs 比例绘制。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide slide--minimal" data-slide="10" id="slide-10">
+  <div class="slide-shell">
+    <header class="slide-topbar">
+      <div class="topbar-left">
+        <span class="topbar-index">10 / 15</span>
+        <span class="topbar-section">分二 · 工程质量与内存防线</span>
+        <span class="topbar-tag">MEMORY WATERMARK &amp; STEADY STATE</span>
+      </div>
+    </header>
+
+    <div class="slide-head">
+      <div>
+        <h2 data-editable="s10-title" data-enter="mask-up">线性内存水位与稳定性</h2>
+        <p class="slide-lead" data-editable="s10-lead" data-enter="1">120 轮连续稳定性测试（含 20 轮动态规划）· 峰值内存减少 25.3%（40 页），尾段增长均为 0 B</p>
+      </div>
+      <div class="s10-head-right">
+        <div class="s10-mode-tabs" id="s10-mode-tabs" role="group" aria-label="切换内存曲线与释放机制对比">
+          <button type="button" class="btn s10-mode-btn is-active" id="s10-tab-heap" data-mode="heap">内存曲线</button>
+          <button type="button" class="btn s10-mode-btn" id="s10-tab-code" data-mode="code">释放机制对比</button>
+        </div>
+        <span class="evidence-hint">采样表 <kbd>D</kbd></span>
+      </div>
+    </div>
+
+    <div class="slide-body s10-body">
+      <div class="s10-layout">
+        <div class="s10-hero-col" data-enter="slide-left" data-enter-delay="70">
+          <div class="hero-stat hero-stat--lg tone-ok">
+            <span class="hero-stat__label">WASM 峰值内存降幅</span>
+            <div class="hero-stat__value text-apple-emerald" id="s10-hero-pct">−25.3%</div>
+            <div class="hero-stat__note mono">
+              <strong class="text-cut">158 页 (10.35 MB)</strong>
+              <span class="s10-arrow">→</span>
+              <strong class="text-ok">118 页 (7.73 MB)</strong>
+              <span class="text-muted">· 减少 40 页</span>
+            </div>
+          </div>
+
+          <div class="s10-steady-banner" id="s10-steady-banner">
+            <span class="s10-steady-check" aria-hidden="true">✓</span>
+            <span>指定测试尾段内存增长均为 <strong class="mono">0 B</strong></span>
+          </div>
+
+          <div class="s10-mech-list">
+            <div class="s10-mech-item apple-glass">
+              <span class="s10-mech-k mono">Vec::Pop() · 原地复用缓冲</span>
+              <p class="s10-mech-v">回溯退回一步时只把计数减 1，复用原有内存缓冲不再重复申请，峰值减少 40 页。</p>
+            </div>
+            <div class="s10-mech-item apple-glass">
+              <span class="s10-mech-k mono">RawFree() · 边界校验与堆顶复位</span>
+              <p class="s10-mech-v">释放前校验堆地址边界与块魔数，活跃块全部释放后立即复位线性堆顶 <span class="mono">g_break</span>，连续运行后无增量。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="s10-stage-col" data-enter="scale-in" data-enter-delay="120">
+          <div class="s10-view-heap apple-bento" id="s10-view-heap">
+            <div class="s10-stage-head">
+              <span class="s10-stage-title">120 轮堆内存水位曲线（1 页 = 64 KiB）</span>
+              <span class="tag tone-ok mono">减少 40 页 (−2.62 MB)</span>
+            </div>
+            <div class="s10-heap-svg" id="s10-heap-svg" aria-label="v1.0 与 v2.0 堆内存水位对比曲线"></div>
+          </div>
+
+          <div class="s10-view-code" id="s10-view-code" hidden>
+            <div class="s10-code-card apple-bento" id="s10-code-card-1">
+              <div class="s10-code-head">
+                <span class="tag tone-v2 mono">算法层 · 原地复用</span>
+                <span class="mono s10-code-path">core/include/mp/base.h:152</span>
+              </div>
+              <h3 class="s10-code-title mono">Vec::Pop()</h3>
+              <pre class="s10-code-pre"><code>void Pop() {
+  if (size_ &gt; 0) {
+    --size_;
+  }
+}</code></pre>
+              <p class="s10-code-desc">
+                <strong>释放机制：</strong>供 <code>planner.cpp:899</code> 单餐回溯使用。回溯退回一步时只把元素计数减 1，底层数组原地复用，不再重复拷贝新块，将峰值水位从 158 页降到 118 页，上限压测最大观测数从 225 次降到 21 次。
+              </p>
+            </div>
+
+            <div class="s10-code-card apple-bento" id="s10-code-card-2">
+              <div class="s10-code-head">
+                <span class="tag tone-ok mono">分配器层 · 校验与复位</span>
+                <span class="mono s10-code-path">core/src/platform_wasm.cpp:105</span>
+              </div>
+              <h3 class="s10-code-title mono">RawFree() + Arena::Reset()</h3>
+              <pre class="s10-code-pre"><code>if (addr &lt; g_heapStart + kHeaderBytes
+    || addr &gt;= g_break) return;
+// 校验 kBlockMagic 与 live == 1 后退役
+if (g_liveBlocks == 0)
+  g_break = g_heapStart;</code></pre>
+              <p class="s10-code-desc">
+                <strong>释放机制：</strong>每轮规划结束后，<code>Arena::Reset()</code>（<code>base.cpp:293</code>）成批归还临时内存块；释放前先拦截越界指针，活跃块计数归零后把线性堆顶 <code>g_break</code> 复位回起点，使指定测试尾段增长均为 0 B。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="slide-foot">
+      <div class="slide-foot__left">
+        <span class="slide-foot__bar"></span>
+        <span>数据源：120 轮堆内存采样（158 → 118 页）</span>
+      </div>
+      <div class="slide-foot__right">
+        <span class="mono">SLIDE 10 · MEMORY &amp; ARENA</span>
+      </div>
+    </footer>
+  </div>
+
+  <div data-evidence data-evidence-title="120 轮堆内存采样全表与上限专项压测">
+    <div class="evidence-panel">
+      <h4>heap_stability_loop 8 阶段完整采样表（1 页 = 65,536 B）</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>阶段</th>
+            <th>v1.0 页数 (字节)</th>
+            <th>v2.0 页数 (字节)</th>
+            <th>差值 (v2 − v1)</th>
+          </tr>
+        </thead>
+        <tbody id="s10-ev-table-body">
+          <tr><td>初始态</td><td class="mono">17 (1,114,112 B)</td><td class="mono">17 (1,114,112 B)</td><td class="mono">0 页</td></tr>
+          <tr><td>Target ×50</td><td class="mono">18 (1,179,648 B)</td><td class="mono">18 (1,179,648 B)</td><td class="mono">0 页</td></tr>
+          <tr><td>Greedy ×50</td><td class="mono">67 (4,390,912 B)</td><td class="mono">65 (4,259,840 B)</td><td class="mono">−2 页</td></tr>
+          <tr><td>DP #1</td><td class="mono">158 (10,354,688 B)</td><td class="mono">118 (7,733,248 B)</td><td class="mono">−40 页</td></tr>
+          <tr><td>DP #5 → #20</td><td class="mono">158 恒定 (+0 B)</td><td class="mono">118 恒定 (+0 B)</td><td class="mono">−40 页 (−25.3%)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="evidence-panel">
+      <h4>单餐回溯上限专项压测（layer1_backtrack_cap_stress · 上限 20 · 20 轮）</h4>
+      <dl class="evidence-kv" id="s10-ev-cap-kv">
+        <dt>上限前最大观测数</dt><dd>v1: 225 次 → v2: 21 次</dd>
+        <dt>稳定堆页水位</dt><dd>v1: 35 页 (2.29 MB) → v2: 30 页 (1.97 MB)</dd>
+        <dt>首轮调用后增量</dt><dd>v1: 0 B · v2: 0 B</dd>
+      </dl>
+      <h4>Arena::Reset() 回收锚点（core/src/base.cpp:293）</h4>
+      <pre><code>void Arena::Reset() {
+  Block* block = head_;
+  while (block != nullptr) {
+    Block* next = block-&gt;next;
+    RawFree(block);
+    block = next;
+  }
+  head_ = nullptr;
+  used_ = 0;
+}</code></pre>
+      <p class="evidence-src">数据源：benchmarks/v{1,2}-*/metrics.json:608-705 · deck-data.json → metricsComparison.heapStability</p>
+    </div>
+  </div>
+</section>

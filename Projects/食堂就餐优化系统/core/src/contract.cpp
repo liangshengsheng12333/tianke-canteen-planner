@@ -73,12 +73,22 @@ bool CheckContractVersion(ExecContext& ctx, const JsonValue* root, const char* p
     return ctx.Fail(kErrorCodeInvalidInput, path, "缺少字符串 contractVersion 或类型不符");
   }
   const Str text = version->text;
-  // 只校验 major：未知 major 拒绝，未知 minor 允许
-  usize majorEnd = 0;
-  while (majorEnd < text.size && text.data[majorEnd] != '.') {
-    ++majorEnd;
+  usize dotPos = text.size;
+  for (usize i = 0; i < text.size; ++i) {
+    if (text.data[i] == '.') {
+      if (dotPos != text.size) {
+        return ctx.Fail(kErrorCodeInvalidInput, path, "contractVersion 格式必须为 <major>.<minor>");
+      }
+      dotPos = i;
+    } else if (!IsDigitAscii(text.data[i])) {
+      return ctx.Fail(kErrorCodeInvalidInput, path, "contractVersion 格式必须为 <major>.<minor>");
+    }
   }
-  if (majorEnd != 1 || text.data[0] != '1') {
+  if (dotPos == 0 || dotPos + 1 >= text.size) {
+    return ctx.Fail(kErrorCodeInvalidInput, path, "contractVersion 格式必须为 <major>.<minor>");
+  }
+  // 只校验 major：未知 major 拒绝，未知 minor 允许
+  if (dotPos != 1 || text.data[0] != '1') {
     return ctx.Fail(kErrorCodeUnsupportedVersion, path,
                     "不支持的契约 major 版本（本实现只支持 1.x）");
   }

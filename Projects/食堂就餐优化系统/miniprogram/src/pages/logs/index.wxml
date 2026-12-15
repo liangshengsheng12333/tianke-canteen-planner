@@ -377,7 +377,7 @@
 
     <!-- 结束 / 重开餐次；meal-actions 只用于空日的紧凑排布（见 index.wxss） -->
     <view class="btn-group meal-actions" wx:if="{{!readonly}}">
-      <button class="btn btn-warn btn-sm" wx:if="{{!sec.ended}}" bindtap="onEndMeal" data-meal="{{sec.meal}}">结束餐次</button>
+      <button class="btn btn-warn btn-sm" wx:if="{{!sec.ended && !sec.confirmed}}" bindtap="onEndMeal" data-meal="{{sec.meal}}">结束餐次</button>
       <button class="btn btn-ghost btn-sm" wx:if="{{sec.ended}}" bindtap="onReopenMeal" data-meal="{{sec.meal}}">重开餐次</button>
     </view>
   </view>

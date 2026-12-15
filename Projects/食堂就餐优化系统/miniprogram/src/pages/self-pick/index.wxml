@@ -160,8 +160,8 @@
       </view>
       <view class="footer-inner">
         <button class="btn btn-ghost footer-cancel" bindtap="onCancel">取消</button>
-        <button class="btn footer-confirm" id="confirm-eat" bindtap="onConfirm" disabled="{{confirming || !canConfirm}}">
-          {{confirming ? '确认中…' : '确认吃了'}}
+        <button class="btn footer-confirm" id="confirm-eat" bindtap="onConfirm" disabled="{{nutritionLoading || confirming || !canConfirm}}">
+          {{nutritionLoading ? '加载营养…' : (confirming ? '确认中…' : '确认吃了')}}
         </button>
       </view>
     </view>

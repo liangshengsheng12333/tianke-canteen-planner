@@ -1,7 +1,7 @@
 // test-t05-soldout-scope.mjs — T05 补测：多窗口 / 同菜多报价的售罄作用域 + 换菜分支。
 //
 // 证据边界：
-//  * 使用包内冻结的真实 mp_core.wasm（A18 真实时限核心包内 111,554 字节 / SHA256 B0098453…），
+//  * 使用包内冻结的真实 mp_core.wasm（v2.0 核心包内 119,847 字节 / SHA256 43AC581D…），
 //    readWasmChecked() 在文件开头校验身份；不 mock 核心结论。
 //  * 使用真实 AppStore：preflightMenu(JSON) → 核心 mp_validate_menu 预检 → applyMenu
 //    替换菜单，再走 markSoldOut / clearSoldOut / toggleItemLock / swapOffer /

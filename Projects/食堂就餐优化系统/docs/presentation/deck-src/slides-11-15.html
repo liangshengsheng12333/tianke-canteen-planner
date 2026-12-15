@@ -1,0 +1,744 @@
+<section class="slide" data-slide="11" id="slide-11" aria-label="第 11 页：三项内核缺陷验证">
+    <div class="slide-shell s1115-shell">
+        <header class="slide-topbar">
+            <div class="topbar-left">
+                <span class="topbar-index mono">11 / 15</span>
+                <span class="topbar-section">分二 · 工程质量与内核验证</span>
+                <span class="topbar-tag mono">SINGLE C++17 CORE · 3 LIVE PROBES</span>
+            </div>
+        </header>
+
+        <div class="slide-head">
+            <div>
+                <h2 data-editable data-enter="mask-up">三项内核缺陷验证</h2>
+            </div>
+            <span class="evidence-hint">单测门禁与源码锚点按 <kbd>D</kbd></span>
+        </div>
+
+        <div class="slide-body s11-body">
+            <!-- Top Dual-End Single-Core Strip + 4 Engineering Gates -->
+            <div class="s11-arch-bar" data-enter="scale-in" data-enter-delay="60">
+                <div class="s11-arch-flow apple-bento" aria-label="单套核心双端共用">
+                    <div class="s11-arch-node">
+                        <span class="s11-arch-role mono">NATIVE CLI</span>
+                        <strong>桌面回归端</strong>
+                        <span class="s11-arch-sub mono">MSVC /W4 · 0 warnings</span>
+                    </div>
+                    <span class="s11-arch-link mono" aria-hidden="true">←→</span>
+                    <div class="s11-arch-node s11-arch-node--core">
+                        <span class="s11-arch-role mono">SINGLE C++17 CORE</span>
+                        <strong>单套核心 · 统一规则</strong>
+                        <span class="s11-arch-sub">规划 · 校验 · 营养 · 内存池</span>
+                    </div>
+                    <span class="s11-arch-link mono" aria-hidden="true">←→</span>
+                    <div class="s11-arch-node">
+                        <span class="s11-arch-role mono">WECHAT WASM</span>
+                        <strong>小程序引擎</strong>
+                        <span class="s11-arch-sub mono">119 KB · 0 warnings</span>
+                    </div>
+                </div>
+
+                <div class="s11-gate-metrics" id="s11QualityStrip" aria-label="工程质量门禁">
+                    <div class="s11-gate-item apple-glass">
+                        <strong class="mono text-apple-emerald" data-q="cpp">263/263</strong>
+                        <span>C++ 核心单测</span>
+                    </div>
+                    <div class="s11-gate-item apple-glass">
+                        <strong class="mono text-apple-emerald" data-q="builds">0 warnings</strong>
+                        <span>双端严格构建</span>
+                    </div>
+                    <div class="s11-gate-item apple-glass">
+                        <strong class="mono text-apple-emerald" data-q="ts">0 errors</strong>
+                        <span>TS 38 文件</span>
+                    </div>
+                    <div class="s11-gate-item apple-glass">
+                        <strong class="mono text-apple-emerald" data-q="mp">20/20</strong>
+                        <span>小程序回归</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Focus Stage: 3 Apple Bento Live WASM Probes -->
+            <div class="s11-probe-stage apple-bento" data-enter="scale-in" data-enter-delay="130">
+                <div class="s11-stage-bar">
+                    <div class="s11-stage-heading">
+                        <span class="s11-kicker mono">LIVE WASM VERIFICATION · 同份输入顺序调用 v1 与 v2 内核</span>
+                        <h3>选择任意验证项，在浏览器内对比 v1 与 v2 的真实返回</h3>
+                    </div>
+                    <div class="s11-stage-actions">
+                        <span class="badge-frozen s11-mode-badge" id="s11ModeBadge">冻结基线</span>
+                        <button type="button" class="btn btn-cobalt s11-run-all-btn" id="s11RunAllProbes">运行全部验证</button>
+                    </div>
+                </div>
+
+                <div class="s11-probe-triggers" id="s11ProbeTriggers" role="group" aria-label="三项本地 WASM 验证探针">
+                    <button type="button" class="s11-probe-trigger apple-glass is-active" data-probe-btn="probeCandidateCap" aria-pressed="true">
+                        <span class="s11-scan-ring" aria-hidden="true"></span>
+                        <div class="s11-trig-top">
+                            <span class="s11-trig-index mono">验证 01 · 候选上限</span>
+                            <span class="s11-trig-state mono" data-probe-state="probeCandidateCap">点击实测</span>
+                        </div>
+                        <strong class="s11-trig-title">候选上限截断（225 → 21）</strong>
+                        <span class="s11-trig-brief">上限设为 20，v2 在第 21 组停机，v1 会展开到 225 组</span>
+                        <span class="s11-trig-anchor mono">maxMealCandidatesPerMeal = 20</span>
+                    </button>
+
+                    <button type="button" class="s11-probe-trigger apple-glass" data-probe-btn="probeTamperedHash" aria-pressed="false">
+                        <span class="s11-scan-ring" aria-hidden="true"></span>
+                        <div class="s11-trig-top">
+                            <span class="s11-trig-index mono">验证 02 · 哈希校验</span>
+                            <span class="s11-trig-state mono" data-probe-state="probeTamperedHash">点击实测</span>
+                        </div>
+                        <strong class="s11-trig-title">菜单哈希校验（拦截篡改）</strong>
+                        <span class="s11-trig-brief">篡改菜单指纹后，v2 报错拒绝，v1 仍返回推荐</span>
+                        <span class="s11-trig-anchor mono">catalogHash · SHA-256</span>
+                    </button>
+
+                    <button type="button" class="s11-probe-trigger apple-glass" data-probe-btn="probeHalfNutrition" aria-pressed="false">
+                        <span class="s11-scan-ring" aria-hidden="true"></span>
+                        <div class="s11-trig-top">
+                            <span class="s11-trig-index mono">验证 03 · 半份营养</span>
+                            <span class="s11-trig-state mono" data-probe-state="probeHalfNutrition">点击实测</span>
+                        </div>
+                        <strong class="s11-trig-title">半份营养计算（100 → 200 kcal）</strong>
+                        <span class="s11-trig-brief">已标明 200 kcal 的半份菜，v2 按原值计算，v1 误折半为 100</span>
+                        <span class="s11-trig-anchor mono">nutritionOverride · 200 kcal</span>
+                    </button>
+                </div>
+
+                <!-- Focused v1 vs v2 Comparison Readout -->
+                <div class="s11-compare-spotlight apple-glass" id="s11Spotlight" aria-live="polite">
+                    <div class="s11-spot-head">
+                        <strong id="s11SpotTitle">验证 01：候选上限截断（225 → 21）</strong>
+                        <span class="tag tone-neutral mono" id="s11SpotVerdict">冻结基线 · 点击上方卡片运行本地验证</span>
+                    </div>
+
+                    <div class="s11-spot-grid">
+                        <div class="s11-spot-side s11-spot-side--v1">
+                            <span class="s11-spot-label">v1.0 旧版表现</span>
+                            <strong class="s11-spot-val mono text-cut" id="s11SpotV1Val">225 组（超出上限）</strong>
+                            <span class="s11-spot-meta mono" id="s11SpotV1Meta">基线样本对照 · 尚未本机实测</span>
+                        </div>
+
+                        <div class="s11-spot-arrow mono" aria-hidden="true">→</div>
+
+                        <div class="s11-spot-side s11-spot-side--v2">
+                            <span class="s11-spot-label">v2.0 新版修复</span>
+                            <strong class="s11-spot-val mono text-apple-emerald" id="s11SpotV2Val">21 组（触发停机）</strong>
+                            <span class="s11-spot-meta mono" id="s11SpotV2Meta">基线样本对照 · 尚未本机实测</span>
+                        </div>
+                    </div>
+
+                    <p class="s11-spot-desc" id="s11SpotDesc">
+                        将单餐候选上限定为 20 时，v1 未在递归和外层循环同步停机，会继续展开到 225 组；v2 观察到第 21 组即设置上限标记并停止，最终保留 20 组（maxMealCandidatesPerMeal）。
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <footer class="slide-foot">
+            <span class="slide-foot__left">
+                <span class="slide-foot__bar" aria-hidden="true"></span>
+                <span>桌面端与小程序共用一套 C++17 核心 · 32/32 双端字节级一致</span>
+            </span>
+            <span class="slide-foot__right mono">SLIDE 11 // QUALITY CHECKUP</span>
+        </footer>
+
+        <div data-evidence data-evidence-title="工程门禁明细、源码锚点与验证实测日志">
+            <dl class="evidence-kv">
+                <dt>桌面构建</dt><dd>MSVC /W4 · 0 warnings / 0 errors</dd>
+                <dt>WASM 构建</dt><dd>Zig wasm32 -Wall -Wextra · 0 warnings / 0 errors（v2 119,847 B）</dd>
+                <dt>C++ 单测</dt><dd>263/263 全部通过（SHA-256 20/20 · JSON 189/189 · Core 54/54）</dd>
+                <dt>双端一致性</dt><dd>verify_wasm 32/32 · run_t04_regression 32/32（nativeBytes.equals(wasmBytes)）</dd>
+                <dt>前端与小程序</dt><dd>TypeScript 38 文件 0 errors · check-pages 10/10 · 小程序回归 20/20</dd>
+            </dl>
+            <h4>三项验证探针源码锚点</h4>
+            <ul>
+                <li><strong>验证 01（候选上限 · maxMealCandidatesPerMeal）</strong>：<code>core/src/planner.cpp:854</code> — <code>RecurseMealOfferSubsets</code> 到达第 21 组置 <code>candidateCapHit</code> 后立即返回，外层循环同步停机。</li>
+                <li><strong>验证 02（哈希校验 · catalogHash）</strong>：<code>core/src/catalog.cpp</code> <code>VerifyCatalogHash</code> — 菜单指纹不匹配时直接拒绝并返回 <code>INVALID_INPUT</code>。</li>
+                <li><strong>验证 03（半份营养 · nutritionOverride）</strong>：<code>core/src/catalog.cpp:1063</code> <code>OfferNutrition</code> — 半份报价显式声明覆写值 200 kcal 时直接采用原值，避免重复折半为 100 kcal。</li>
+            </ul>
+            <h4>本机 WASM 实测日志</h4>
+            <div id="s11EvidenceLog" class="evidence-src">尚未在当前会话运行验证；点击主区域任意验证卡或「运行全部验证」后，将在此记录实际耗时与输出结果。</div>
+        </div>
+    </div>
+</section>
+
+<section class="slide" data-slide="12" id="slide-12" aria-label="第 12 页：微信小程序端侧落地">
+    <div class="slide-shell s1115-shell">
+        <header class="slide-topbar">
+            <div class="topbar-left">
+                <span class="topbar-index mono">12 / 15</span>
+                <span class="topbar-section">分三 · 微信小程序端侧落地</span>
+                <span class="topbar-tag mono">119 KB OFFLINE WASM · DUAL-THEME</span>
+            </div>
+        </header>
+
+        <div class="slide-head">
+            <div>
+                <h2 data-editable data-enter="mask-up">微信小程序端侧落地</h2>
+            </div>
+            <span class="evidence-hint">状态机源码锚点按 <kbd>D</kbd></span>
+        </div>
+
+        <div class="slide-body s12-layout">
+            <!-- Left: Apple Keynote Dual-Phone Stage -->
+            <div class="s12-stage-col" data-enter="slide-left" data-enter-delay="70">
+                <div class="s12-toolbar apple-glass">
+                    <div class="s12-tabs" role="tablist" aria-label="小程序页面对照切换">
+                        <button type="button" role="tab" class="btn s12-tab is-active" data-s12-tab="home" aria-selected="true">首页推荐</button>
+                        <button type="button" role="tab" class="btn s12-tab" data-s12-tab="menu" aria-selected="false">食堂菜单</button>
+                        <button type="button" role="tab" class="btn s12-tab" data-s12-tab="budget" aria-selected="false">预算控制</button>
+                    </div>
+
+                    <div class="s12-local-theme" id="s12LocalThemeBar">
+                        <span class="s12-local-theme-label">新版外观</span>
+                        <div class="s12-seg" role="group" aria-label="浅色深色切换">
+                            <button type="button" class="btn s12-seg-btn is-active" data-s12-v2-theme="light" aria-pressed="true">浅色</button>
+                            <button type="button" class="btn s12-seg-btn" data-s12-v2-theme="dark" aria-pressed="false">深色</button>
+                        </div>
+                    </div>
+
+                    <div class="s12-local-theme s12-budget-note" id="s12BudgetNote" hidden>
+                        <span class="tag tone-v2">并排对照：v2.0 浅色 vs 深色</span>
+                    </div>
+                </div>
+
+                <div class="s12-phones-row apple-bento">
+                    <figure class="s12-phone-card" id="s12LeftCard">
+                        <div class="s12-phone-meta">
+                            <span class="tag tone-neutral" id="s12LeftVersion">v1.0 旧版</span>
+                            <span class="mono s12-phone-theme" id="s12LeftTheme">浅色基线</span>
+                        </div>
+                        <div class="phone-frame s12-phone-frame s12-phone-frame--left" id="s12LeftFrame">
+                            <img id="s12LeftImg" alt="小程序左侧对照截图" />
+                        </div>
+                        <figcaption class="s12-phone-cap" id="s12LeftCap">信息排布较紧凑，缺少售罄与跨日状态提示</figcaption>
+                    </figure>
+
+                    <div class="s12-vs-divider mono" aria-hidden="true">VS</div>
+
+                    <figure class="s12-phone-card s12-phone-card--v2" id="s12RightCard">
+                        <div class="s12-phone-meta">
+                            <span class="tag tone-v2" id="s12RightVersion">v2.0 新版</span>
+                            <span class="mono s12-phone-theme" id="s12RightTheme">浅色模式</span>
+                        </div>
+                        <div class="phone-frame s12-phone-frame s12-phone-frame--right" id="s12RightFrame">
+                            <img id="s12RightImg" alt="小程序右侧对照截图" />
+                        </div>
+                        <figcaption class="s12-phone-cap" id="s12RightCap">层级更清晰，支持 119 KB 核心离线推荐与浅深主题</figcaption>
+                    </figure>
+                </div>
+            </div>
+
+            <!-- Right: Clean 3-Point Plain-Language Upgrades -->
+            <aside class="s12-side-col" data-enter="slide-right" data-enter-delay="130">
+                <div class="s12-side-head">
+                    <span class="s11-kicker mono">REAL-WORLD EXPERIENCE</span>
+                    <h3>三项核心端侧改进</h3>
+                </div>
+
+                <ol class="s12-points">
+                    <li class="s12-point">
+                        <span class="s12-point-num mono">01</span>
+                        <div>
+                            <strong>售罄按范围清锁，避免换菜冲突</strong>
+                            <p>已锁定的菜品标记售罄后，只解除对应餐次的失效锁定并重新规划，不会阻塞后续换菜操作。</p>
+                        </div>
+                    </li>
+                    <li class="s12-point">
+                        <span class="s12-point-num mono">02</span>
+                        <div>
+                            <strong>异步返回核对日期，防止跨日写错</strong>
+                            <p>每次异步规划结果返回时，都会校验当前业务日与请求版本，阻止前一日的过期结果写入当天记录。</p>
+                        </div>
+                    </li>
+                    <li class="s12-point">
+                        <span class="s12-point-num mono">03</span>
+                        <div>
+                            <strong>119 KB 离线计算，支持浅深双主题</strong>
+                            <p>C++17 核心在端侧离线运行，三餐 DP 规划固定 <code>maxDpStates = 256</code>，覆盖首页推荐、食堂菜单与预算控制三页。</p>
+                        </div>
+                    </li>
+                </ol>
+
+                <div class="s12-verify-strip apple-glass" aria-label="小程序回归汇总">
+                    <div class="s12-verify-cell">
+                        <strong class="mono text-apple-emerald" data-s12-q="suite">20/20</strong>
+                        <span>小程序回归</span>
+                    </div>
+                    <div class="s12-verify-cell">
+                        <strong class="mono text-apple-emerald" data-s12-q="pages">10/10</strong>
+                        <span>页面巡检</span>
+                    </div>
+                    <div class="s12-verify-cell">
+                        <strong class="mono text-apple-emerald" data-s12-q="ts">0 errors</strong>
+                        <span>TS 38 文件</span>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <footer class="slide-foot">
+            <span class="slide-foot__left">
+                <span class="slide-foot__bar" aria-hidden="true"></span>
+                <span>微信开发者工具联调实拍（455×983 原图）· 已修复 12 项历史缺陷</span>
+            </span>
+            <span class="slide-foot__right mono">SLIDE 12 // MINIPROGRAM</span>
+        </footer>
+
+        <div data-evidence data-evidence-title="小程序状态机防线与 12 项历史缺陷修复">
+            <h4>核心业务防线源码锚点</h4>
+            <ul>
+                <li><code>miniprogram/src/domain/store.ts:858</code> — <code>markSoldOut</code> 按业务日、餐次、窗口和菜品清除对应锁定，避免误清无关锁。</li>
+                <li><code>miniprogram/src/domain/store.ts:533</code> — <code>refreshPlan</code> 在异步回调边界比对请求序号、数据版本与业务日，防止跨午夜写入旧结果。</li>
+                <li><code>miniprogram/src/pages/logs/index.ts:627</code> — <code>canWriteToday</code> 在写入前二次复核当日日期。</li>
+                <li><code>miniprogram/src/domain/types.ts:79,154</code> — 出厂默认算法为 <code>greedy</code>，代码中明确禁止按响应结果静默降级重试。</li>
+                <li><code>miniprogram/src/domain/plan.ts:389,928-950</code> — 三餐 <code>dp</code> 固定 <code>maxDpStates = 256</code>，原样透传 <code>OkPartial</code> 状态与近似标志。</li>
+            </ul>
+            <h4>已修复的历史缺陷编号（12 项）</h4>
+            <p class="evidence-src">#1 · #8 · #9 · #10 · #12 · #13 · #14 · #16 · #18 · #20.6 · #20.7 · #20.9（自动化测试套件 tools/miniprogram/test-v2-regressions.mjs 20/20 全部通过）</p>
+        </div>
+    </div>
+</section>
+
+<section class="slide slide--engine" data-slide="13" id="slide-13" aria-label="第 13 页：现场三餐规划沙盒">
+    <div class="slide-shell s1115-shell">
+        <header class="slide-topbar">
+            <div class="topbar-left">
+                <span class="topbar-index mono">13 / 15</span>
+                <span class="topbar-section">分三 · 现场三餐规划沙盒</span>
+                <span class="topbar-tag mono">WEST-1 LIVE SANDBOX · v2.0 WASM</span>
+            </div>
+        </header>
+
+        <div class="slide-head">
+            <div class="s13-head-main">
+                <h2 data-editable data-enter="mask-up">现场三餐规划沙盒</h2>
+                <span class="tag tone-v2" id="s13StateBadge">45 元全天默认档（与小程序同配置）</span>
+            </div>
+            <span class="evidence-hint">高级档位与原始响应按 <kbd>D</kbd></span>
+        </div>
+
+        <div class="slide-body s13-body">
+            <!-- Top Director Bar: 3 Plain-Language One-Click Drills -->
+            <div class="s13-director-bar" data-enter="scale-in" data-enter-delay="60">
+                <div class="s13-drill-group" role="group" aria-label="快捷场景测试">
+                    <button type="button" class="btn btn-cobalt s13-drill-btn" id="s13DrillSoldOut">模拟烤冷面售罄</button>
+                    <button type="button" class="btn btn-cobalt s13-drill-btn" id="s13DrillLockWuhan">锁定武汉热干面</button>
+                    <button type="button" class="btn s13-drill-btn" id="s13ResetBaseline">恢复 45 元默认</button>
+                </div>
+
+                <div class="s13-director-right">
+                    <label class="s13-auto-toggle">
+                        <input type="checkbox" id="s13AutoRecalc" checked />
+                        <span>修改条件自动重算</span>
+                    </label>
+                    <span class="badge-live mono" id="s13CurrTime">等待内核返回</span>
+                </div>
+            </div>
+
+            <!-- Honest Amber Banner when Tight Budget Triggers Witness Fallback -->
+            <div class="s13-witness-banner" id="s13WitnessBanner" hidden role="status">
+                <div class="s13-witness-text">
+                    <span class="tag tone-warn">低预算提示</span>
+                    <span>当前预算较紧，DP 截断后回退至预算见证解，建议切换贪心对照</span>
+                </div>
+                <button type="button" class="btn s13-witness-btn" id="s13SwitchGreedyBtn">切换贪心对照</button>
+            </div>
+
+            <!-- Main Live Sandbox Split -->
+            <div class="s13-stage-grid" data-enter="scale-in" data-enter-delay="120">
+                <!-- Left: Conditions -->
+                <div class="s13-controls apple-glass">
+                    <div class="s13-ctrl-section">
+                        <div class="s13-field-row">
+                            <label for="s13BudgetRange" class="s13-label">全天预算上限</label>
+                            <strong class="mono s13-budget-readout" id="s13BudgetReadout">¥45.00</strong>
+                        </div>
+                        <input type="range" id="s13BudgetRange" min="1500" max="6000" step="100" value="4500" class="s13-range" />
+                        <div class="s13-quick-budgets" id="s13QuickBudgets" role="group" aria-label="快捷预算">
+                            <button type="button" class="btn s13-budget-chip" data-budget="3000">¥30</button>
+                            <button type="button" class="btn s13-budget-chip" data-budget="3500">¥35</button>
+                            <button type="button" class="btn s13-budget-chip is-active" data-budget="4500">¥45</button>
+                            <button type="button" class="btn s13-budget-chip" data-budget="5000">¥50</button>
+                        </div>
+                    </div>
+
+                    <div class="s13-ctrl-section">
+                        <span class="s13-label">算法模式</span>
+                        <div class="s13-algo-group" role="radiogroup" aria-label="选择算法">
+                            <button type="button" class="btn s13-algo-btn is-active" data-algo="dp" aria-checked="true">DP 规划</button>
+                            <button type="button" class="btn s13-algo-btn" data-algo="greedy" aria-checked="false">贪心算法</button>
+                            <button type="button" class="btn s13-algo-btn" data-algo="branchAndBound" aria-checked="false">分支定界</button>
+                        </div>
+                    </div>
+
+                    <div class="s13-ctrl-section">
+                        <div class="s13-field-row">
+                            <span class="s13-label">标记售罄菜品</span>
+                            <span class="mono s13-hint" id="s13SoldOutCount">已标 0 项</span>
+                        </div>
+                        <div class="s13-soldout-grid" id="s13SoldOutGrid">
+                            <label class="s13-check-item" data-dish-id="dish-grilled-cold-noodles">
+                                <input type="checkbox" value="dish-grilled-cold-noodles" />
+                                <span class="s13-check-name">烤冷面</span>
+                                <span class="s13-inplate-badge" data-inplate="dish-grilled-cold-noodles" hidden>★ 已入选</span>
+                            </label>
+                            <label class="s13-check-item" data-dish-id="dish-shandong-pancake">
+                                <input type="checkbox" value="dish-shandong-pancake" />
+                                <span class="s13-check-name">山东杂粮煎饼</span>
+                                <span class="s13-inplate-badge" data-inplate="dish-shandong-pancake" hidden>★ 已入选</span>
+                            </label>
+                            <label class="s13-check-item" data-dish-id="dish-grain-soymilk">
+                                <input type="checkbox" value="dish-grain-soymilk" />
+                                <span class="s13-check-name">五谷杂粮豆浆</span>
+                                <span class="s13-inplate-badge" data-inplate="dish-grain-soymilk" hidden>★ 已入选</span>
+                            </label>
+                            <label class="s13-check-item" data-dish-id="dish-wuhan-hotdry-noodles">
+                                <input type="checkbox" value="dish-wuhan-hotdry-noodles" />
+                                <span class="s13-check-name">热干面</span>
+                                <span class="s13-inplate-badge" data-inplate="dish-wuhan-hotdry-noodles" hidden>★ 已入选</span>
+                            </label>
+                            <label class="s13-check-item" data-dish-id="dish-cpky-cuipi-kaoya-fan">
+                                <input type="checkbox" value="dish-cpky-cuipi-kaoya-fan" />
+                                <span class="s13-check-name">脆皮烤鸭饭</span>
+                                <span class="s13-inplate-badge" data-inplate="dish-cpky-cuipi-kaoya-fan" hidden>★ 已入选</span>
+                            </label>
+                            <label class="s13-check-item" data-dish-id="dish-hnjf-hainan-jifan">
+                                <input type="checkbox" value="dish-hnjf-hainan-jifan" />
+                                <span class="s13-check-name">海南鸡饭</span>
+                                <span class="s13-inplate-badge" data-inplate="dish-hnjf-hainan-jifan" hidden>★ 已入选</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="s13-ctrl-section">
+                        <label for="s13WindowLock" class="s13-label">指定餐次锁定窗口</label>
+                        <div class="s13-lock-row">
+                            <select id="s13LockMeal" class="s13-select s13-select-meal" aria-label="锁窗餐次">
+                                <option value="lunch" selected>午餐</option>
+                                <option value="breakfast">早餐</option>
+                                <option value="dinner">晚餐</option>
+                            </select>
+                            <select id="s13WindowLock" class="s13-select" aria-label="锁定窗口">
+                                <option value="">不限窗口（6 窗口自由组合）</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-primary s13-run-btn" id="s13RunBtn">重新计算三餐方案</button>
+                </div>
+
+                <!-- Right: Live Golden Plan Output + Staggered Card Flips -->
+                <div class="s13-output">
+                    <div class="s13-kpi-bar apple-glass">
+                        <div class="s13-kpi-item">
+                            <span class="s13-kpi-label">全天总价</span>
+                            <div class="s13-kpi-val-row">
+                                <strong class="mono" id="s13CurrPrice">—</strong>
+                                <span class="s13-delta mono" id="s13PriceDelta" hidden></span>
+                            </div>
+                        </div>
+                        <div class="s13-kpi-item">
+                            <span class="s13-kpi-label">热量达成</span>
+                            <div class="s13-kpi-val-row">
+                                <strong class="mono text-apple-emerald" id="s13CurrKcalPct">—</strong>
+                                <span class="s13-kpi-sub mono" id="s13CurrKcalRatio"></span>
+                            </div>
+                        </div>
+                        <div class="s13-kpi-item">
+                            <span class="s13-kpi-label">营养偏差</span>
+                            <div class="s13-kpi-val-row">
+                                <strong class="mono" id="s13CurrDev">—</strong>
+                                <span class="s13-delta mono" id="s13DevDelta" hidden></span>
+                            </div>
+                        </div>
+                        <div class="s13-kpi-item s13-kpi-item--base">
+                            <span class="s13-kpi-label">对照 45 元默认档</span>
+                            <strong class="mono s13-base-summary" id="s13BaseSummary">等待基线…</strong>
+                        </div>
+                    </div>
+
+                    <div class="s13-meals-list" id="s13CurrMeals" aria-live="polite">
+                        <p class="s13-placeholder-msg">进入本页后自动调用 v2.0 WASM 计算 45 元全天默认方案…</p>
+                    </div>
+
+                    <div class="s13-nutri-strip" id="s13CurrNutri" aria-label="四维营养达成进度">
+                        <div class="s13-nutri-grid"></div>
+                    </div>
+
+                    <div class="s13-diag-bar apple-glass" id="s13DiagBar">
+                        <div class="s13-diag-content">
+                            <span class="tag tone-neutral mono" id="s13DiagTag">就绪</span>
+                            <span id="s13DiagText">等待本地 WASM 返回计算状态…</span>
+                        </div>
+                        <button type="button" class="btn btn-red s13-clear-conflict" id="s13ClearConflict" hidden>清除冲突条件</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="slide-foot">
+            <span class="slide-foot__left">
+                <span class="slide-foot__bar" aria-hidden="true"></span>
+                <span>西一真实菜单（6 窗口 / 91 道菜 / 62 个报价）· 离线 WASM 本地重算</span>
+            </span>
+            <span class="slide-foot__right mono">SLIDE 13 // LIVE SANDBOX</span>
+        </footer>
+
+        <div data-evidence data-evidence-title="高级参数：DP 保留状态上限与原始响应">
+            <h4>DP 保留状态上限（实时作用于本页规划）</h4>
+            <p>调整 <code>plannerConfig.limits.maxDpStates</code> 可现场对比 <code>s32 → s256</code> 的收敛变化。小程序三餐默认档为 <code>256</code>（<code>miniprogram/src/domain/plan.ts:389</code>）。</p>
+            <div class="s13-ev-states" id="s13StatesGroup" role="group" aria-label="DP 保留状态上限">
+                <button type="button" class="btn s13-state-btn" data-s13-states="32" aria-pressed="false">s32（常规测试档）</button>
+                <button type="button" class="btn s13-state-btn" data-s13-states="128" aria-pressed="false">s128</button>
+                <button type="button" class="btn s13-state-btn is-active" data-s13-states="256" aria-pressed="true">s256（小程序默认档）</button>
+                <button type="button" class="btn s13-state-btn" data-s13-states="512" aria-pressed="false">s512（高状态上限）</button>
+            </div>
+            <h4>最近一次内核调用原始摘要</h4>
+            <pre id="s13RawEvidence">等待首次 v2.0 WASM 求解…</pre>
+        </div>
+    </div>
+</section>
+
+<section class="slide slide--minimal" data-slide="14" id="slide-14" aria-label="第 14 页：38 秒内核实录短片">
+    <div class="slide-shell s1115-shell">
+        <header class="slide-topbar cinema-hide">
+            <div class="topbar-left">
+                <span class="topbar-index mono">14 / 15</span>
+                <span class="topbar-section">总 · 全链路实录短片</span>
+                <span class="topbar-tag mono">38s SHOWREEL · ./showcase.mp4</span>
+            </div>
+        </header>
+
+        <div class="slide-head cinema-hide">
+            <div>
+                <h2 data-editable data-enter="mask-up">38 秒内核实录短片</h2>
+            </div>
+            <span class="evidence-hint">7 镜时间轴与快捷键按 <kbd>D</kbd></span>
+        </div>
+
+        <div class="slide-body s14-body">
+            <!-- Cinema target: NO positioned/transformed ancestor between this node and .slide-shell -->
+            <div class="s14-cinema-stage" id="s14CinemaStage" data-cinema-target>
+                <!-- Non-cinema: pure 16:9 unobstructed video frame (0px controls overlaid!) -->
+                <div class="s14-video-frame" id="s14VideoFrame">
+                    <video id="showcaseVideo" class="s14-video" src="./showcase.mp4" playsinline preload="metadata" tabindex="-1"></video>
+
+                    <!-- Signature Dark Poster / Cover Layer -->
+                    <div class="s14-cover" id="s14Cover">
+                        <img id="s14PosterImg" class="s14-poster-img" alt="38 秒内核实录短片封面" hidden />
+                        <div class="s14-cover-scrim" aria-hidden="true"></div>
+                        <div class="s14-cover-content">
+                            <span class="s14-cover-kicker mono">TIANKE SHIKE v2.0 · 38.00s · 120 BPM · 60 FPS</span>
+                            <h3 class="s14-cover-title">从西一食堂午餐搭配到 110.4× 算法提速</h3>
+                            <button type="button" class="s14-center-play" id="s14CenterPlayBtn" aria-label="播放 38 秒短片并进入影院模式">
+                                <span class="s14-play-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="34" height="34">
+                                        <polygon points="8,5 20,12 8,19" fill="currentColor"></polygon>
+                                    </svg>
+                                </span>
+                                <span class="s14-play-label">播放短片 · 进入影院</span>
+                            </button>
+                            <div class="s14-cover-chips mono">
+                                <span>36.6× / 110.4× 算法提速</span>
+                                <span>·</span>
+                                <span>内存峰值 −25.3%</span>
+                                <span>·</span>
+                                <span>锁窗 c18 闭环</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ended Non-Obscuring Banner -->
+                    <div class="s14-ended-toast" id="s14EndedToast" hidden role="status">
+                        <span class="s14-ended-msg">短片播放完毕 · 按 <kbd class="kbd">→</kbd> 进入第 15 页</span>
+                        <div class="s14-ended-actions">
+                            <button type="button" class="btn s14-dock-btn" id="s14ReplayBtn">重播短片</button>
+                            <button type="button" class="btn btn-cobalt s14-dock-btn" id="s14GoS15Btn">进入第 15 页</button>
+                        </div>
+                    </div>
+
+                    <!-- Video Missing / Load Error Recovery Panel -->
+                    <div class="s14-error-panel" id="s14ErrorPanel" hidden role="alert">
+                        <span class="s14-cover-kicker mono">VIDEO SOURCE CHECK · ./showcase.mp4</span>
+                        <h3>未检测到同目录视频文件 ./showcase.mp4</h3>
+                        <p>请确认视频文件 <code>showcase.mp4</code> 与本 HTML 位于同一目录，再点击重试；也可以直接跳过进入第 15 页。</p>
+                        <div class="s14-error-actions">
+                            <button type="button" class="btn btn-cobalt" id="s14RetryBtn">重新加载视频</button>
+                            <button type="button" class="btn" id="s14SkipS15Btn">跳过进入第 15 页</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- External below-frame dock in normal view (ZERO overlap); 54px single-row pill + popover in cinema view -->
+                <div class="cinema-dock s14-dock" id="s14Dock" role="region" aria-label="短片播放与 7 镜章节控制">
+                    <div class="s14-dock-top">
+                        <button type="button" class="s14-ctrl-btn" id="s14PlayBtn" aria-label="播放或暂停">▶ 播放</button>
+                        <button type="button" class="s14-ctrl-btn" id="s14MuteBtn" aria-label="静音或取消静音">声音开</button>
+                        <div class="s14-progress-track" id="s14ProgressTrack" role="slider" aria-label="播放进度" aria-valuemin="0" aria-valuemax="38" aria-valuenow="0" tabindex="-1">
+                            <div class="s14-progress-fill" id="s14ProgressFill"></div>
+                            <span class="s14-tick" style="left:9.21%"></span>
+                            <span class="s14-tick" style="left:18.42%"></span>
+                            <span class="s14-tick" style="left:38.16%"></span>
+                            <span class="s14-tick" style="left:59.21%"></span>
+                            <span class="s14-tick" style="left:71.05%"></span>
+                            <span class="s14-tick" style="left:82.89%"></span>
+                        </div>
+                        <span class="s14-time-text mono" id="s14TimeText">00:00 / 00:38</span>
+                        <button type="button" class="s14-ctrl-btn s14-cinema-only" id="s14ChaptersTrigger" data-deck-chapters aria-controls="s14Chapters" aria-expanded="false">章节 ▾</button>
+                        <button type="button" class="s14-ctrl-btn s14-cinema-only" id="s14HideDockBtn" data-deck-hide aria-label="隐藏控台，按 H 或移动鼠标恢复">隐藏 [H]</button>
+                        <button type="button" class="s14-ctrl-btn" id="s14CinemaBtn" aria-label="切换暗夜影院模式">影院 [F]</button>
+                    </div>
+
+                    <div class="s14-chapters cinema-chapters-popover" id="s14Chapters" role="group" aria-label="7 镜章节跳转" aria-hidden="true">
+                        <button type="button" class="s14-chap-btn is-active" data-chapter="1" data-time="0">00.0s 西一问题</button>
+                        <button type="button" class="s14-chap-btn" data-chapter="2" data-time="3.5">03.5s 两层建模</button>
+                        <button type="button" class="s14-chap-btn" data-chapter="3" data-time="7.0">07.0s 三大算法</button>
+                        <button type="button" class="s14-chap-btn" data-chapter="4" data-time="14.5">14.5s 双核性能</button>
+                        <button type="button" class="s14-chap-btn" data-chapter="5" data-time="22.5">22.5s 内存 −25%</button>
+                        <button type="button" class="s14-chap-btn" data-chapter="6" data-time="27.0">27.0s 小程序</button>
+                        <button type="button" class="s14-chap-btn" data-chapter="7" data-time="31.5">31.5s 锁窗 c18</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="slide-foot cinema-hide">
+            <span class="slide-foot__left">
+                <span class="slide-foot__bar" aria-hidden="true"></span>
+                <span>Space / K 播放并进影院 · 1–7 切换章节 · M 静音 · H 隐藏控台 · F 切换影院</span>
+            </span>
+            <span class="slide-foot__right mono">SLIDE 14 // CINEMA</span>
+        </footer>
+
+        <div data-evidence data-evidence-title="38 秒短片 7 镜时间轴与声画规格">
+            <table>
+                <thead>
+                    <tr><th>镜号</th><th>起止时间</th><th>主题</th><th>核心视觉与真实数据</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td class="mono">S1</td><td class="mono">00.0 – 03.5s</td><td>西一问题</td><td>西一真实价目表微距推镜 → 热干面 ¥8 → 45 元全天三餐规划问题</td></tr>
+                    <tr><td class="mono">S2</td><td class="mono">03.5 – 07.0s</td><td>两层建模</td><td>62 个报价 → 合法单餐候选 → 全天三餐组合 · 双端共用 C++17 核心</td></tr>
+                    <tr><td class="mono">S3</td><td class="mono">07.0 – 14.5s</td><td>三大算法</td><td>贪心停在 ¥16 · DP 256 槽桶链 378 次降至 1 次 · 分支定界 6,400 bp &gt; 5,932 bp 剪枝</td></tr>
+                    <tr><td class="mono">S4</td><td class="mono">14.5 – 22.5s</td><td>双核性能</td><td>5 项一致性核验通过 · 常规档 36.6×（18.0s 关键帧） · 压力档 110.4×</td></tr>
+                    <tr><td class="mono">S5</td><td class="mono">22.5 – 27.0s</td><td>峰值 −25.3%</td><td>120 轮内存监测曲线 · 158 → 118 页 · 指定测试尾段增量均为 0 B</td></tr>
+                    <tr><td class="mono">S6</td><td class="mono">27.0 – 31.5s</td><td>小程序双主题</td><td>单机视图展示首页推荐、食堂菜单与预算控制，并演示浅深主题切换</td></tr>
+                    <tr><td class="mono">S7</td><td class="mono">31.5 – 38.0s</td><td>锁窗 c18 闭环</td><td>¥45 dp s256 午餐锁定武汉热干面 → 鸡蛋汤 + 烧麦 + 热干面 ¥17 / 1,049 kcal 定格</td></tr>
+                </tbody>
+            </table>
+            <p class="evidence-src">技术规格：1920×1080 @ 60 fps · 120 BPM D Lydian 确定性合成音轨 · −14 LUFS · ≤ −1.0 dBTP · 明亮画面收尾。</p>
+        </div>
+    </div>
+</section>
+
+<section class="slide slide--minimal" data-slide="15" id="slide-15" aria-label="第 15 页：回到开场的午餐问题">
+    <div class="slide-shell s1115-shell">
+        <header class="slide-topbar">
+            <div class="topbar-left">
+                <span class="topbar-index mono">15 / 15</span>
+                <span class="topbar-section">总 · 首尾呼应与现场答疑</span>
+                <span class="topbar-tag mono">CONCLUSION · c18 FULL CIRCLE</span>
+            </div>
+        </header>
+
+        <div class="slide-head">
+            <div>
+                <h2 data-editable data-enter="mask-up">回到开场的午餐问题</h2>
+            </div>
+            <span class="evidence-hint">全案实测口径对照按 <kbd>D</kbd></span>
+        </div>
+
+        <div class="slide-body s15-minimal-body">
+            <!-- Left Hero: Warm Studio Reveal of Optimal Lunch c18 -->
+            <div class="s15-hero-col">
+                <div class="s15-hero-media" id="s15HeroMedia" data-enter="zoom-hero" data-enter-delay="0">
+                    <div class="s15-hero-halo" aria-hidden="true"></div>
+                    <img id="s15HeroImg" class="s15-hero-img" alt="西一食堂最优午餐 c18：鸡蛋汤、烧麦与热干面" hidden />
+                    <div class="s15-hero-fallback apple-bento" id="s15HeroFallback">
+                        <div class="s15-dish-plate">
+                            <span class="s15-dish-tag mono">武汉热干面窗 · 最优解 c18</span>
+                            <div class="s15-dish-trio">
+                                <div class="s15-dish-chip"><strong>鸡蛋汤</strong><span class="mono">¥3 · 108 kcal</span></div>
+                                <span class="s15-dish-plus mono">+</span>
+                                <div class="s15-dish-chip"><strong>烧麦</strong><span class="mono">¥6 · 435 kcal</span></div>
+                                <span class="s15-dish-plus mono">+</span>
+                                <div class="s15-dish-chip"><strong>热干面</strong><span class="mono">¥8 · 506 kcal</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <span class="s15-hero-pill mono">武汉热干面窗 · 最优解 c18</span>
+                </div>
+
+                <div class="s15-answer-block" data-enter="mask-up" data-enter-delay="90">
+                    <h3 class="s15-answer-title text-apple-hero" data-editable>鸡蛋汤 + 烧麦 + 热干面 · 17 元 · 1,049 大卡</h3>
+                    <div class="s15-answer-meta">
+                        <span class="tag tone-ok">四维综合营养偏差 5,932 bp</span>
+                        <span class="s15-vs-anchor">预算 18 元、目标 1,053 大卡条件下，省下 1 元、仅差 4 大卡</span>
+                    </div>
+                    <p class="s15-closing-line" data-editable>开场的午餐问题有了明确结果；预算或售罄条件变化时，内核也能在本地快速重算。</p>
+                </div>
+            </div>
+
+            <!-- Right Column: 3 Emerald Achievement Capsules + 3 Low-Noise Re-Verify Actions -->
+            <aside class="s15-side-col">
+                <ul class="s15-commitments" aria-label="三项实测结果汇总">
+                    <li class="s15-badge-card apple-bento" data-enter="scale-in" data-enter-delay="80">
+                        <span class="s15-check" aria-hidden="true">✓</span>
+                        <div>
+                            <strong class="s15-commit-title text-apple-emerald">36.6× / 110.4× 算法提速</strong>
+                            <span class="s15-commit-sub mono" id="s15AlgoSub">常规 ¥35 · s32 8.84 ms · 压力 ¥50 · s512 143.5 ms</span>
+                        </div>
+                    </li>
+                    <li class="s15-badge-card apple-bento" data-enter="scale-in" data-enter-delay="150">
+                        <span class="s15-check" aria-hidden="true">✓</span>
+                        <div>
+                            <strong class="s15-commit-title text-apple-emerald">峰值 −25.3% · 尾段 0 B 增长</strong>
+                            <span class="s15-commit-sub mono" id="s15HeapSub">158 → 118 页 · 10.35 → 7.73 MB（指定测试尾段均为 0 B）</span>
+                        </div>
+                    </li>
+                    <li class="s15-badge-card apple-bento" data-enter="scale-in" data-enter-delay="220">
+                        <span class="s15-check" aria-hidden="true">✓</span>
+                        <div>
+                            <strong class="s15-commit-title text-apple-emerald">单核双端 · 离线本地实证</strong>
+                            <span class="s15-commit-sub mono" id="s15VerifySub">单文件双 WASM · 263/263 单测 · 20/20 小程序</span>
+                        </div>
+                    </li>
+                </ul>
+
+                <div class="s15-actions-wrap" data-enter="scale-in" data-enter-delay="280">
+                    <span class="s15-actions-label">汇报结束，以下入口可直接进入现场复验或问答</span>
+                    <div class="s15-actions">
+                        <button type="button" class="btn s15-action-btn" id="s15Jump09">回到双核实测</button>
+                        <button type="button" class="btn s15-action-btn" id="s15Jump13">打开三餐沙盒</button>
+                        <button type="button" class="btn btn-cobalt s15-action-btn" id="s15OpenQaBtn">查看 15 题问答</button>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <footer class="slide-foot">
+            <span class="slide-foot__left">
+                <span class="slide-foot__bar" aria-hidden="true"></span>
+                <span>天科食客 v2.0 · 面向对象与 C++ 程序设计答辩</span>
+            </span>
+            <span class="slide-foot__right mono">SLIDE 15 // CONCLUSION</span>
+        </footer>
+
+        <div data-evidence data-evidence-title="全案口径核对与首尾闭环说明">
+            <table>
+                <thead>
+                    <tr><th>场景</th><th>预算与档位</th><th>实测核心结果</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>单餐教学案例（S01 / S04–06 / S15）</td><td class="mono">午餐 ¥18 · 1,053 kcal · 8 个报价</td><td class="mono">DP / BnB 最优解 c18：鸡蛋汤 + 烧麦 + 热干面 ¥17 / 1,049 kcal / 5,932 bp</td></tr>
+                    <tr><td>常规全天基准（S08 / S09）</td><td class="mono">全天 ¥35 · s32 · n = 5</td><td class="mono">v1 323.917 ms → v2 8.843 ms（36.6×）</td></tr>
+                    <tr><td>压力阶梯基准（S08 / S09）</td><td class="mono">全天 ¥50 · s512 · n = 1</td><td class="mono">v1 15,835.642 ms → v2 143.494 ms（110.4×，以空间换时间 822 → 930 页）</td></tr>
+                    <tr><td>120 轮内存稳态（S10）</td><td class="mono">50 次营养 + 50 次贪心 + 20 次 DP s32</td><td class="mono">158 → 118 页（−25.3%），两版 DP 第 5–20 轮尾段增长均为 0 B</td></tr>
+                    <tr><td>现场三餐沙盒（S13）</td><td class="mono">全天 ¥45 · dp · s256</td><td class="mono">与小程序 plan.ts:389 同配置；午餐锁定武汉热干面窗同样命中 c18（¥17）</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

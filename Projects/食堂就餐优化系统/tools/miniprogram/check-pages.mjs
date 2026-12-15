@@ -3,7 +3,8 @@
 //  2) 事件绑定（bind*/catch*）在页面对象里存在对应方法；
 //  3) mustache 表达式的根标识符都在页面 data（或 wx:for 局部变量）中；
 //  4) 每个页面文件齐全（ts/wxml/wxss/json）。
-// 运行：node --import ./tools/miniprogram/register-ts.mjs tools/miniprogram/check-pages.mjs
+// 运行：node tools/miniprogram/check-pages.mjs
+import './register-ts.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

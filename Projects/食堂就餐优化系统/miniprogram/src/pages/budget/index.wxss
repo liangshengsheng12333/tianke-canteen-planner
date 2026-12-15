@@ -13,18 +13,49 @@
   color: var(--tk-danger);
 }
 
+.card {
+  margin-top: 28rpx;
+  padding: 36rpx;
+}
+.card-title {
+  flex-wrap: wrap;
+  gap: 8rpx 16rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid var(--tk-line);
+}
+.card .input {
+  border-radius: 24rpx;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.card .row {
+  align-items: baseline;
+  padding: 14rpx 16rpx;
+  background: var(--tk-card-soft);
+}
+.card .row-value {
+  min-width: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.card .btn-group {
+  margin-bottom: 20rpx;
+}
+
 .switch-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16rpx 0;
+  gap: 16rpx;
+  padding: 18rpx 0;
   border-bottom: 1rpx solid var(--tk-line);
 }
 .switch-row:last-child {
   border-bottom: none;
 }
 .switch-label {
-  font-size: 32rpx;
+  font-size: 30rpx;
+  font-weight: 600;
   color: var(--tk-text);
 }
 

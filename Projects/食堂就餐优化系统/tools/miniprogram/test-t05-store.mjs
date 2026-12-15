@@ -647,8 +647,8 @@ test('12 搜索限额：请求只发契约四字段 limits，旧 settings.limits
     const request = planRequest(ctx.store);
     assert.deepEqual(
       request.plannerConfig.limits,
-      { maxMealCandidatesPerMeal: 256, maxDpStates: 32, maxSearchNodes: 200000, wallClockMs: null },
-      '请求必须携带现行契约四字段（plan.ts 固定值；三餐默认走 A14 有界 DP32）',
+      { maxMealCandidatesPerMeal: 256, maxDpStates: 256, maxSearchNodes: 200000, wallClockMs: null },
+      '请求必须携带现行契约四字段（plan.ts 固定值；三餐默认最多保留 256 个 DP 状态）',
     );
     assert.equal(Object.keys(request.plannerConfig.limits).length, 4, 'limits 只允许契约四字段');
     const serialized = JSON.stringify(request);
@@ -1271,8 +1271,8 @@ test('附加 真实 WASM 身份：dev 视图暴露包内 WASM 路径/字节/哈�
   try {
     const dev = ctx.store.getDevView();
     assert.equal(dev.wasmPath, wasmPath, 'dev 视图应暴露实际加载的 WASM 路径');
-    assert.equal(dev.expectedWasmBytes, WASM_EXPECTED_BYTES, 'WASM 字节数应为冻结值（包内 A18 真实时限核心 111,554）');
-    assert.equal(dev.expectedWasmSha256, WASM_EXPECTED_SHA256, 'WASM 哈希应为冻结值（包内 A18 真实时限核心 B0098453…）');
+    assert.equal(dev.expectedWasmBytes, WASM_EXPECTED_BYTES, 'WASM 字节数应为冻结值（包内 v2.0 核心 119,847）');
+    assert.equal(dev.expectedWasmSha256, WASM_EXPECTED_SHA256, 'WASM 哈希应为冻结值（包内 v2.0 核心 43AC581D…）');
     assert.equal(dev.storageKey, STORAGE_KEY, 'dev 视图应暴露存储键');
     assert.equal(dev.schemaVersion, 1, 'dev 视图应暴露 schemaVersion');
     assert.ok(dev.envRows.length >= 1, 'dev 视图应展示环境行');

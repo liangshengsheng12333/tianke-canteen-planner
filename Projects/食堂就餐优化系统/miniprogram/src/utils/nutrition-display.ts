@@ -238,7 +238,13 @@ export function pairingText(categories: Array<string | null | undefined>): strin
   if (hasStaple && hasProtein && hasVegetable) {
     return '主食、蛋白质食物、蔬菜都有';
   }
-  // 设计只点名“缺蔬菜”一种完整情形；其余完整但缺项的事实说明，避免把已知说成待补。
+  const missing = [];
+  if (!hasStaple) missing.push('主食');
+  if (!hasProtein) missing.push('蛋白质食物');
+  if (!hasVegetable) missing.push('蔬菜');
+  if (missing.length > 1) {
+    return '这份缺少' + missing.join('、');
+  }
   if (!hasVegetable) {
     return '这份没配蔬菜';
   }

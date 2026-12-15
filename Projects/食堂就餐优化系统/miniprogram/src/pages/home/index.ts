@@ -11,7 +11,7 @@
  * 外观仍由 utils/appearance.ts 独占，mode 与 theme 互不影响。
  */
 import type { AppStore } from '../../domain/store';
-import type { ActionResult, HomeView, ItemView, Meal, MealView, MenuInfoView, Nutrition } from '../../domain/types';
+import type { ActionResult, HomeView, ItemView, Meal, MealView, MenuInfoView, Nutrition, PlanOutcome } from '../../domain/types';
 import { MEAL_LABELS, MEALS } from '../../domain/types';
 import { applyPageAppearance } from '../../utils/appearance';
 import {
@@ -603,29 +603,40 @@ Page({
       remainingLabel: budget.remainingKnown ? money(budget.remainingKnownCents) : '实付待补全',
       remainingKnown: budget.remainingKnown,
       overBudget: budget.overBudget,
-      overageLabel: money(budget.overageCents),
+      overageLabel: (budget.accountingComplete ? '' : '至少 ') + money(budget.overageCents),
       accountingComplete: budget.accountingComplete,
     };
   },
 
   /** 生成/刷新方案；stale（旧响应被丢弃）不算失败，静默忽略。 */
-  async refreshPlan() {
+  planActionSeq: 0,
+
+  onUnload() {
+    this.planActionSeq += 1;
+  },
+
+  refreshPlan() {
     const store = this.store();
-    if (!store || this.data.refreshing) {
-      return;
-    }
+    if (store) return this.runPlanAction(store, '生成方案', () => store.refreshPlan());
+  },
+
+  async runPlanAction(store: AppStore, label: string, action: (seq: number) => Promise<PlanOutcome | null>) {
+    if (this.data.refreshing) return;
+    const seq = ++this.planActionSeq;
     this.setData({ refreshing: true });
     try {
-      const outcome = await store.refreshPlan();
+      const outcome = await action(seq);
+      if (!outcome || seq !== this.planActionSeq) return;
       this.applyHome(store.getHomeView());
       if (!outcome.ok && !outcome.stale) {
-        wx.showToast({ title: outcome.message || '生成方案失败', icon: 'none' });
+        wx.showToast({ title: outcome.message || label + '失败', icon: 'none' });
       }
-    } catch (error: any) {
-      wx.showToast({ title: '生成方案异常：' + describeError(error), icon: 'none' });
+    } catch (error) {
+      if (seq !== this.planActionSeq) return;
+      wx.showToast({ title: label + '异常：' + describeError(error), icon: 'none' });
       this.reload(false);
     } finally {
-      this.setData({ refreshing: false });
+      if (seq === this.planActionSeq) this.setData({ refreshing: false });
     }
   },
 
@@ -640,6 +651,7 @@ Page({
       return;
     }
     try {
+      if (!this.canActOnDate(store)) return;
       const result = action(store);
       this.applyHome(store.getHomeView());
       if (!result.ok) {
@@ -649,6 +661,17 @@ Page({
       wx.showToast({ title: '操作异常：' + describeError(error), icon: 'none' });
       this.reload(false);
     }
+  },
+
+  canActOnDate(store: AppStore): boolean {
+    const view = this.data.view as HomeView | null;
+    store.ensureToday();
+    if (!view) return true;
+    const current = store.getHomeView();
+    if (view.businessDate === current.businessDate) return true;
+    this.applyHome(current);
+    wx.showToast({ title: '日期已变化，请核对今天的餐次后重试', icon: 'none' });
+    return false;
   },
 
   /** 从最近一次 HomeView 快照读取稳定 ID 与候选列表；快照为空时放弃动作。 */
@@ -810,7 +833,7 @@ Page({
   onClearItemLockIssue(e: any) {
     const meal = e.currentTarget.dataset.meal as Meal;
     const offerId = String(e.currentTarget.dataset.offer);
-    this.runAction((store) => store.toggleItemLock(meal, offerId));
+    this.runAction((store) => store.clearItemLock(meal, offerId));
   },
 
   /**
@@ -828,7 +851,7 @@ Page({
   },
 
   /** 餐次级换菜：先选被替换项（锁定项不参与），再从同窗口候选中选替代。 */
-  async onSwapMeal() {
+  onSwapMeal() {
     const store = this.store();
     if (!store) {
       return;
@@ -848,21 +871,23 @@ Page({
       wx.showToast({ title: '没有可替换的菜品（锁定项不能直接换）', icon: 'none' });
       return;
     }
-    let removeOfferId = replaceable[0].offerId;
-    if (replaceable.length > 1) {
-      const labels = replaceable.map(
-        (item) => `${item.name}（${item.portionLabel}，${item.priceLabel}）`,
-      );
-      const picked = await this.chooseIndex('选择要替换的菜品', labels);
-      if (picked === null) {
-        return;
+    return this.runPlanAction(store, '换菜', async (seq: number) => {
+      let removeOfferId = replaceable[0].offerId;
+      if (replaceable.length > 1) {
+        const labels = replaceable.map(
+          (item) => `${item.name}（${item.portionLabel}，${item.priceLabel}）`,
+        );
+        const picked = await this.chooseIndex('选择要替换的菜品', labels);
+        if (picked === null || seq !== this.planActionSeq || this.findMeal(meal) !== mealView) {
+          return null;
+        }
+        removeOfferId = replaceable[picked].offerId;
       }
-      removeOfferId = replaceable[picked].offerId;
-    }
-    await this.pickOfferAndSwap(store, mealView, removeOfferId);
+      return this.pickOfferAndSwap(store, mealView, removeOfferId, seq);
+    });
   },
 
-  async onSwapItem(e: any) {
+  onSwapItem(e: any) {
     const store = this.store();
     if (!store) {
       return;
@@ -878,43 +903,31 @@ Page({
       wx.showToast({ title: blocked, icon: 'none' });
       return;
     }
-    await this.pickOfferAndSwap(store, mealView, offerId);
+    return this.runPlanAction(store, '换菜', (seq: number) => this.pickOfferAndSwap(store, mealView, offerId, seq));
   },
 
   /** 从 swappableOffers 里选替代菜品，再调用 store.swapOffer 由核心重算整餐。 */
-  async pickOfferAndSwap(store: AppStore, mealView: MealView, removeOfferId: string) {
+  async pickOfferAndSwap(store: AppStore, mealView: MealView, removeOfferId: string, seq: number): Promise<PlanOutcome | null> {
     const currentIds = mealView.items.map((item) => item.offerId).concat([removeOfferId]);
     const candidates = mealView.swappableOffers.filter(
       (offer) => currentIds.indexOf(offer.offerId) < 0,
     );
     if (candidates.length === 0) {
       wx.showToast({ title: '同窗口暂无可替换的其他菜品', icon: 'none' });
-      return;
+      return null;
     }
     const labels = candidates.map(
       (offer) => `${offer.name}（${offer.portionLabel}，${offer.priceLabel}）`,
     );
     const picked = await this.chooseIndex('选择替代菜品（同窗口优先）', labels);
-    if (picked === null) {
-      return;
-    }
-    this.setData({ refreshing: true });
-    try {
-      const outcome = await store.swapOffer(mealView.meal, removeOfferId, candidates[picked].offerId);
-      this.applyHome(store.getHomeView());
-      if (!outcome.ok && !outcome.stale) {
-        wx.showToast({ title: outcome.message || '换菜失败', icon: 'none' });
-      }
-    } catch (error: any) {
-      wx.showToast({ title: '换菜异常：' + describeError(error), icon: 'none' });
-      this.reload(false);
-    } finally {
-      this.setData({ refreshing: false });
-    }
+    if (picked === null || seq !== this.planActionSeq || this.findMeal(mealView.meal) !== mealView) return null;
+    if (!this.canActOnDate(store)) return null;
+    return store.swapOffer(mealView.meal, removeOfferId, candidates[picked].offerId);
   },
 
   /** wx.showActionSheet 最多 6 项：超出的候选截断并明确提示，不假装全部可选。 */
   chooseIndex(title: string, labels: string[]): Promise<number | null> {
+    const seq = this.planActionSeq;
     return new Promise((resolve) => {
       const shown = labels.slice(0, 6);
       if (labels.length > shown.length) {
@@ -924,13 +937,14 @@ Page({
         alertText: title,
         itemList: shown,
         success: (res: any) => {
+          if (seq !== this.planActionSeq) return resolve(null);
           this.setData({ sheetError: '' });
           resolve(res.tapIndex);
         },
         fail: (error: any) => {
           const message = describeError(error);
           // 用户取消原生面板同样走 fail（errMsg 含 cancel）：正常操作，静默返回即可。
-          if (/cancel/i.test(message)) {
+          if (seq !== this.planActionSeq || /cancel/i.test(message)) {
             resolve(null);
             return;
           }

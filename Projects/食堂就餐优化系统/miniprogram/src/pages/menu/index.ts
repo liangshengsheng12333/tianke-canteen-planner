@@ -6,7 +6,7 @@
  * 也不直接读写 wx storage（导出文件写入同样由 store 完成）。
  */
 import { MEAL_LABELS } from '../../domain/types';
-import { WEST1_MENU_CATALOG } from '../../config/west1-menu';
+import { WEST1_MENU_CATALOG, WEST1_MENU_SOURCE } from '../../config/west1-menu';
 import { describeError } from '../../utils/wx-runtime';
 import { applyPageAppearance } from '../../utils/appearance';
 import type { AppStore, BackupExport } from '../../domain/store';
@@ -135,6 +135,11 @@ Page({
     importFileName: '',
     importBusy: false,
     // 内置真实菜单入口：只多一种读取来源，预检/确认/取消仍复用下面的 import 状态与凭证。
+    west1Source: {
+      windowCount: WEST1_MENU_SOURCE.windowCount,
+      dishCount: WEST1_MENU_SOURCE.dishCount,
+      offerCount: WEST1_MENU_SOURCE.offerCount,
+    },
     west1Busy: false,
     west1Applied: false,
     west1Pending: false,
@@ -167,6 +172,17 @@ Page({
   pendingMenu: null as MenuPreflight | null,
   pendingRestore: null as RestorePreflight | null,
   backupText: '',
+  importSeq: 0,
+  restoreSeq: 0,
+  exportSeq: 0,
+  unloaded: false,
+
+  onUnload() {
+    this.unloaded = true;
+    this.importSeq += 1;
+    this.restoreSeq += 1;
+    this.exportSeq += 1;
+  },
 
   // U04 数据管理入口通过 ?focus=import|export|restore|raw 打开本页；只在首次加载后滚动一次。
   pendingFocus: '' as string,
@@ -246,6 +262,7 @@ Page({
   /** 内容一变化就作废旧预检 token，避免用旧凭证应用新内容。 */
   // 作废 pendingMenu 后立刻清空 import 状态：旧预检 diff 不能继续显示在新文本旁。
   onImportInput(e: any) {
+    this.importSeq += 1;
     this.pendingMenu = null;
     this.setData({
       importText: e.detail.value,
@@ -255,19 +272,24 @@ Page({
     });
   },
 
-  // 文件名只作为来源记录，不参与解析；输入文件名不影响预检结论。
+  // 文件名也随预检凭证保存，改名后需重新预检。
   onImportFileNameInput(e: any) {
-    this.setData({ importFileName: e.detail.value });
+    this.importSeq += 1;
+    this.pendingMenu = null;
+    this.setData({ importFileName: e.detail.value, west1Pending: false, ...emptyImportState() });
   },
 
   /** 从聊天记录中选择 JSON 文件并读取文本（读取失败可见，不静默）。 */
   // 用户取消选择不当作错误（fail 里过滤 cancel），避免误报。
   onChooseMenuFile() {
+    if (this.data.importBusy) return;
+    const seq = ++this.importSeq;
     wx.chooseMessageFile({
       count: 1,
       type: 'file',
       extension: ['json', 'txt'],
       success: (res: any) => {
+        if (seq !== this.importSeq) return;
         const file = res.tempFiles && res.tempFiles[0];
         if (!file) {
           this.setStatus('未选择文件', 'error');
@@ -288,6 +310,7 @@ Page({
         }
       },
       fail: (error: any) => {
+        if (seq !== this.importSeq) return;
         const message = describeError(error);
         if (message.indexOf('cancel') >= 0) {
           return;
@@ -297,63 +320,46 @@ Page({
     });
   },
 
-  /** 预检：调用核心 ValidateMenuCatalog 并展示 stage/message/errors/diff。 */
-  // 空文本先拦，避免把空内容送进核心预检；非空才置 importBusy 并调用 store。
-  // preflight.ok 才把结果放进 pendingMenu；失败只展示 stage/message/errors，不留下可用凭证。
-  async onPreflightMenu() {
+  onPreflightMenu() {
     const text = this.data.importText;
+    if (this.data.importBusy) return;
     if (text.trim() === '') {
       this.setStatus('请先粘贴菜单 JSON 或选择菜单文件', 'error');
       return;
     }
-    this.setData({ importBusy: true });
-    const fileName = this.data.importFileName || 'pasted-menu.json';
-    const preflight = await store().preflightMenu(text, fileName);
-    this.pendingMenu = preflight.ok ? preflight : null;
-    this.setData({
-      importBusy: false,
-      importStage: preflight.stage,
-      importStageLabel: stageLabel(preflight.stage),
-      importMessage: preflight.message,
-      importErrors: preflight.errors,
-      importDiff: preflight.diff ? buildDiffDisplay(preflight.diff) : null,
-      importReady: preflight.ok,
-      importRawError: preflight.rawError || '',
-    });
-    this.setStatus(preflight.message, preflight.ok ? 'ok' : 'error');
+    return this.preflightMenu(text, this.data.importFileName || 'pasted-menu.json', false);
   },
 
-  /**
-   * 使用内置“西院西一食堂 · 首批菜单”：只把读取来源换成内置副本，
-   * 预检、影响分析、一次性凭证与确认替换全部复用 onPreflightMenu/onApplyMenu 的既有路径。
-   * 不自动替换、不自动刷新推荐、不清空历史；营养 null 原样交给既有“待补全”显示。
-   */
-  async onUseWest1Menu() {
-    if (this.data.importBusy) {
-      return;
-    }
-    this.setData({ importBusy: true, west1Busy: true });
-    const fileName = '西院西一食堂-首批菜单.json';
-    const preflight = await store().preflightMenu(JSON.stringify(WEST1_MENU_CATALOG), fileName);
-    this.pendingMenu = preflight.ok ? preflight : null;
-    this.setData({
-      importBusy: false,
-      west1Busy: false,
-      west1Pending: preflight.ok,
-      // 内置来源不经过文本框：清空手动内容，避免旧文本与本次预检结果混淆。
-      importText: '',
-      importFileName: preflight.ok ? fileName : '',
-      importStage: preflight.stage,
-      importStageLabel: stageLabel(preflight.stage),
-      importMessage: preflight.message,
-      importErrors: preflight.errors,
-      importDiff: preflight.diff ? buildDiffDisplay(preflight.diff) : null,
-      importReady: preflight.ok,
-      importRawError: preflight.rawError || '',
-    });
-    this.setStatus(preflight.message, preflight.ok ? 'ok' : 'error');
-    if (preflight.ok) {
-      this.scrollToSelector('#data-import-preflight');
+  onUseWest1Menu() {
+    if (this.data.importBusy) return;
+    return this.preflightMenu(JSON.stringify(WEST1_MENU_CATALOG), '西院西一食堂-首批菜单.json', true);
+  },
+
+  async preflightMenu(text: string, fileName: string, west1: boolean) {
+    const seq = ++this.importSeq;
+    this.pendingMenu = null;
+    this.setData({ importBusy: true, west1Busy: west1, importReady: false, west1Pending: false });
+    try {
+      const preflight = await store().preflightMenu(text, fileName);
+      if (seq !== this.importSeq) return;
+      this.pendingMenu = preflight.ok ? preflight : null;
+      this.setData({
+        ...(west1 ? { importText: '', importFileName: preflight.ok ? fileName : '' } : {}),
+        west1Pending: west1 && preflight.ok,
+        importStage: preflight.stage,
+        importStageLabel: stageLabel(preflight.stage),
+        importMessage: preflight.message,
+        importErrors: preflight.errors,
+        importDiff: preflight.diff ? buildDiffDisplay(preflight.diff) : null,
+        importReady: preflight.ok,
+        importRawError: preflight.rawError || '',
+      });
+      this.setStatus(preflight.message, preflight.ok ? 'ok' : 'error');
+      if (west1 && preflight.ok) this.scrollToSelector('#data-import-preflight');
+    } catch (error) {
+      if (seq === this.importSeq) this.setStatus('菜单预检异常：' + describeError(error), 'error');
+    } finally {
+      if (!this.unloaded) this.setData({ importBusy: false, west1Busy: false });
     }
   },
 
@@ -361,6 +367,7 @@ Page({
   // pendingMenu 是“预检成功”的一次性凭证，页面不重新解析 importText，避免预检内容与替换内容不一致。
   // 应用成功或失败都立即作废本地凭证并要求重新预检（token 一次有效）。
   onApplyMenu() {
+    if (this.data.importBusy || this.data.restoreBusy) return;
     const pending = this.pendingMenu;
     if (!pending || !this.data.importReady) {
       this.setStatus('没有可应用的预检结果，请先预检', 'error');
@@ -379,6 +386,7 @@ Page({
 
   // 取消只清本地状态与凭证；当前菜单、锁定与计划不会被触碰（真正的写盘只在 apply 里）。
   onCancelImport() {
+    this.importSeq += 1;
     this.pendingMenu = null;
     this.setData({ importText: '', importFileName: '', west1Pending: false, ...emptyImportState() });
     this.setStatus('已取消导入；当前菜单、锁定与计划保持不变。', 'ok');
@@ -392,22 +400,30 @@ Page({
   // 导出文本保存在页面实例 backupText 里，data 只放摘要/时间/路径/长度，避免大文本进 setData。
   // 导出成功后 reload 刷新“最近导出”记录；失败保留旧展示。
   async onExportBackup() {
+    if (this.data.exportBusy) return;
+    const seq = ++this.exportSeq;
     this.setData({ exportBusy: true });
-    const result: BackupExport = await store().exportBackup();
-    this.backupText = result.text || '';
-    this.setData({
-      exportBusy: false,
-      backupReady: result.ok,
-      backupDigest: result.digest,
-      backupTime: result.exportedAt,
-      backupPath: result.filePath || '',
-      backupMessage: result.message,
-      backupTextLength: result.text ? result.text.length : 0,
-    });
-    if (result.ok) {
-      this.reload();
+    try {
+      const result: BackupExport = await store().exportBackup();
+      if (seq !== this.exportSeq) return;
+      this.backupText = result.text || '';
+      this.setData({
+        backupReady: result.ok,
+        backupDigest: result.digest,
+        backupTime: result.exportedAt,
+        backupPath: result.filePath || '',
+        backupMessage: result.message,
+        backupTextLength: result.text ? result.text.length : 0,
+      });
+      if (result.ok) {
+        this.reload();
+      }
+      this.setStatus(result.message, result.ok ? 'ok' : 'error');
+    } catch (error) {
+      if (seq === this.exportSeq) this.setStatus('导出备份异常：' + describeError(error), 'error');
+    } finally {
+      if (!this.unloaded) this.setData({ exportBusy: false });
     }
-    this.setStatus(result.message, result.ok ? 'ok' : 'error');
   },
 
   // 复制的是最近一次导出的原文；没导出过就提示，不临时生成备份（备份必须由 store 产出）。
@@ -455,17 +471,21 @@ Page({
 
   // 与导入相同：内容一变就作废 pendingRestore 与旧报告。
   onRestoreInput(e: any) {
+    this.restoreSeq += 1;
     this.pendingRestore = null;
     this.setData({ restoreText: e.detail.value, ...emptyRestoreState() });
   },
 
   // 恢复文件同样从聊天记录读取；取消选择不算失败。
   onChooseRestoreFile() {
+    if (this.data.restoreBusy) return;
+    const seq = ++this.restoreSeq;
     wx.chooseMessageFile({
       count: 1,
       type: 'file',
       extension: ['json', 'txt'],
       success: (res: any) => {
+        if (seq !== this.restoreSeq) return;
         const file = res.tempFiles && res.tempFiles[0];
         if (!file) {
           this.setStatus('未选择恢复文件', 'error');
@@ -489,7 +509,7 @@ Page({
         if (message.indexOf('cancel') >= 0) {
           return;
         }
-        this.setStatus(`选择恢复文件失败：${message}`, 'error');
+        if (seq === this.restoreSeq) this.setStatus(`选择恢复文件失败：${message}`, 'error');
       },
     });
   },
@@ -498,28 +518,38 @@ Page({
   // 预检负责格式/版本/摘要/结构校验；页面不比对摘要，只展示 store 的 digest 与 summary。
   // 预检成功才保留凭证；同时清空上一次的对照结果，避免新旧恢复混在一起。
   async onPreflightRestore() {
+    if (this.data.restoreBusy) return;
     const text = this.data.restoreText;
     if (text.trim() === '') {
       this.setStatus('请先粘贴备份 JSON 或选择备份文件', 'error');
       return;
     }
+    const seq = ++this.restoreSeq;
+    this.pendingRestore = null;
+    this.setData({ restoreReady: false });
     this.setData({ restoreBusy: true });
-    const preflight = await store().preflightRestore(text);
-    this.pendingRestore = preflight.ok ? preflight : null;
-    this.setData({
-      restoreBusy: false,
-      restoreStage: preflight.stage,
-      restoreStageLabel: stageLabel(preflight.stage),
-      restoreMessage: preflight.message,
-      restoreErrors: preflight.errors,
-      restoreSummary: preflight.summary,
-      restoreDigest: preflight.digest || '',
-      restoreReady: preflight.ok,
-      restoreComparison: [],
-      restoreResultMessage: '',
-      restoreDigestAfter: '',
-    });
-    this.setStatus(preflight.message, preflight.ok ? 'ok' : 'error');
+    try {
+      const preflight = await store().preflightRestore(text);
+      if (seq !== this.restoreSeq) return;
+      this.pendingRestore = preflight.ok ? preflight : null;
+      this.setData({
+        restoreStage: preflight.stage,
+        restoreStageLabel: stageLabel(preflight.stage),
+        restoreMessage: preflight.message,
+        restoreErrors: preflight.errors,
+        restoreSummary: preflight.summary,
+        restoreDigest: preflight.digest || '',
+        restoreReady: preflight.ok,
+        restoreComparison: [],
+        restoreResultMessage: '',
+        restoreDigestAfter: '',
+      });
+      this.setStatus(preflight.message, preflight.ok ? 'ok' : 'error');
+    } catch (error) {
+      if (seq === this.restoreSeq) this.setStatus('恢复预检异常：' + describeError(error), 'error');
+    } finally {
+      if (!this.unloaded) this.setData({ restoreBusy: false });
+    }
   },
 
   /** 确认恢复：原子替换本机数据，并展示逐项对照（取消/失败保留当前数据）。 */
@@ -527,36 +557,50 @@ Page({
   // comparison 非空表示“恢复已应用”，只是存在与导出前不同的项（例如跨日导致的展示差异）。
   // 因此失败但已应用时用 warn 提示而不是 error；真正未应用（凭证失效等）才报错。
   async onApplyRestore() {
+    if (this.data.restoreBusy) return;
     const pending = this.pendingRestore;
     if (!pending || !this.data.restoreReady) {
       this.setStatus('没有可应用的恢复预检结果，请先预检', 'error');
       return;
     }
-    this.setData({ restoreBusy: true });
-    const result = await store().applyRestore(pending);
-    // 无论结果如何都先作废凭证：一次预检只能应用一次。
+    const seq = ++this.restoreSeq;
     this.pendingRestore = null;
-    const applied = result.comparison.length > 0;
-    this.setData({
-      restoreBusy: false,
-      restoreReady: false,
-      restoreComparison: result.comparison,
-      restoreResultMessage: result.message,
-      restoreDigestAfter: result.digest || '',
-      restoreMessage: result.message,
-    });
-    this.reload();
-    if (!result.ok && !applied) {
-      // 凭证失效等真正未应用的情况：错误必须醒目。
-      this.setStatus(result.message, 'error');
-      return;
+    this.setData({ restoreReady: false });
+    this.setData({ restoreBusy: true });
+    try {
+      const result = await store().applyRestore(pending);
+      const applied = result.comparison.length > 0;
+      if (applied && !this.unloaded) {
+        this.importSeq += 1;
+        this.pendingMenu = null;
+        this.setData({ ...emptyImportState(), west1Pending: false });
+        this.reload();
+      }
+      if (seq !== this.restoreSeq) return;
+      this.setData({
+        restoreReady: false,
+        restoreComparison: result.comparison,
+        restoreResultMessage: result.message,
+        restoreDigestAfter: result.digest || '',
+        restoreMessage: result.message,
+      });
+      if (!result.ok && !applied) {
+        // 凭证失效等真正未应用的情况：错误必须醒目。
+        this.setStatus(result.message, 'error');
+        return;
+      }
+      // 恢复已应用时允许存在“与导出前不同的项”，用 warn 提示而不是谎称一致。
+      this.setStatus(result.message, result.ok ? 'ok' : 'warn');
+    } catch (error) {
+      if (seq === this.restoreSeq) this.setStatus('恢复备份异常：' + describeError(error), 'error');
+    } finally {
+      if (!this.unloaded) this.setData({ restoreBusy: false });
     }
-    // 恢复已应用时允许存在“与导出前不同的项”，用 warn 提示而不是谎称一致。
-    this.setStatus(result.message, result.ok ? 'ok' : 'warn');
   },
 
   // 取消恢复只清本地状态与凭证，本机数据保持不变。
   onCancelRestore() {
+    this.restoreSeq += 1;
     this.pendingRestore = null;
     this.setData({ restoreText: '', restoreFileName: '', ...emptyRestoreState() });
     this.setStatus('已取消恢复；当前本机数据保持不变。', 'ok');

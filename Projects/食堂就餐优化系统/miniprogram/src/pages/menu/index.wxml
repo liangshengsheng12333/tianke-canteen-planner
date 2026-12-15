@@ -18,7 +18,7 @@
     </view>
     <view class="row">
       <text class="row-label">来源</text>
-      <text class="row-value">{{view.info.simulated ? '模拟菜单（非真实菜单）' : (west1Applied ? '西院西一食堂 · 六窗口菜单（内置真实菜单）' : '导入菜单')}}</text>
+      <text class="row-value">{{view.info.simulated ? '模拟菜单（非真实菜单）' : (view.info.source === 'builtin' ? '西院西一食堂 · 六窗口菜单（内置真实菜单）' : '导入菜单')}}</text>
     </view>
     <view class="row">
       <text class="row-label">菜单版本</text>
@@ -65,9 +65,9 @@
         <text class="badge badge-ok" wx:if="{{west1Applied}}">当前已启用</text>
       </view>
       <view class="note">西院西一食堂 · 六窗口菜单</view>
-      <view class="note">{{view.info.windowCount}}个窗口 · {{view.info.dishCount}}款餐品 · {{view.info.offerCount}}条报价</view>
+      <view class="note">{{west1Source.windowCount}}个窗口 · {{west1Source.dishCount}}款餐品 · {{west1Source.offerCount}}条报价</view>
       <view class="note note-warn">营养为估算值：按典型份量与配方估算，不是实测；未知不按 0 计，也不会因此开启营养推荐。</view>
-      <view class="note">仅覆盖当前录入的 {{view.info.windowCount}} 个窗口，不是全食堂所有窗口；启用前先预检并查看影响，确认后才替换。</view>
+      <view class="note">仅覆盖当前录入的 {{west1Source.windowCount}} 个窗口，不是全食堂所有窗口；启用前先预检并查看影响，确认后才替换。</view>
       <view class="btn-group">
         <button class="btn btn-sm btn-west1-use" data-action="west1-use" bindtap="onUseWest1Menu" disabled="{{importBusy}}">
           {{west1Busy ? '预检中…' : (west1Applied ? '重新预检西一菜单' : '预检并启用西一菜单')}}
@@ -164,7 +164,7 @@
       </view>
 
       <view class="btn-group" wx:if="{{importReady}}">
-        <button class="btn btn-warn btn-sm btn-import-apply" bindtap="onApplyMenu">确认替换菜单</button>
+        <button class="btn btn-warn btn-sm btn-import-apply" bindtap="onApplyMenu" disabled="{{importBusy || restoreBusy}}">确认替换菜单</button>
       </view>
     </view>
   </view>
@@ -259,7 +259,7 @@
         <text class="row-value mono">{{restoreDigest}}</text>
       </view>
       <view class="btn-group" wx:if="{{restoreReady}}">
-        <button class="btn btn-warn btn-sm btn-restore-apply" bindtap="onApplyRestore">确认恢复</button>
+        <button class="btn btn-warn btn-sm btn-restore-apply" bindtap="onApplyRestore" disabled="{{restoreBusy}}">确认恢复</button>
       </view>
     </view>
 

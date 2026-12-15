@@ -301,6 +301,13 @@ export function hasActiveLog(day: DayRecord, meal: Meal): boolean {
   return day.logs.some((log) => log.meal === meal && log.status === 'active');
 }
 
+/** 旧版本允许同一餐既有有效记录又有结束标记。保留真实记录，清除冲突标记。 */
+export function normalizeLegacyEndedMeals(state: AppState): void {
+  for (const day of Object.values(state.days)) {
+    day.endedMeals = day.endedMeals.filter((meal) => !hasActiveLog(day, meal));
+  }
+}
+
 // 结束不等于“已吃”：不虚构摄入；重开只是把该餐从 endedMeals 移除，状态可逆。
 export function isMealEnded(day: DayRecord, meal: Meal): boolean {
   return day.endedMeals.indexOf(meal) >= 0;

@@ -187,6 +187,7 @@ function makeStore() {
       readCalls.push('ensureToday');
       return false;
     },
+    peekState: () => ({ activeDate: TODAY }),
     getLogsView(date) {
       const key = date || TODAY;
       readCalls.push(`getLogsView:${key}`);

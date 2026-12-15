@@ -1,0 +1,7311 @@
+{
+  "schema": "tk-deck-animation-v1",
+  "provenance": {
+    "kind": "isomorphic-subset",
+    "adr": "docs/adr/0003-isomorphic-subset-animation-vs-core-trace.md",
+    "dp": "同批状态的全表扫描与哈希槽链走访对比。计数为展示侧状态走访次数，分桶启用后另走开放寻址。",
+    "bnb": "以窗口和报价前缀细分同一单餐候选，按核心预算和偏差乐观界讲解剪枝。真实核心仅在非终端餐次剪枝。"
+  },
+  "subsetOffers": [
+    {
+      "offerId": "offer-wuhan-hotdry-noodles",
+      "dishId": "dish-wuhan-hotdry-noodles",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "mealWindows": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "portionCode": "full",
+      "portionRatioNum": 1,
+      "portionRatioDen": 1,
+      "priceCents": 800,
+      "priceBasis": "unitPrice",
+      "dishName": "热干面",
+      "windowName": "武汉热干面",
+      "category": "staple",
+      "riceDish": false,
+      "riceIncluded": false,
+      "components": [],
+      "nutrition": {
+        "energyKcal": 506,
+        "proteinDg": 137,
+        "fatDg": 163,
+        "carbDg": 756
+      },
+      "estimated": true
+    },
+    {
+      "offerId": "offer-southern-wonton-small",
+      "dishId": "dish-southern-wonton-small",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "mealWindows": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "portionCode": "full",
+      "portionRatioNum": 1,
+      "portionRatioDen": 1,
+      "priceCents": 500,
+      "priceBasis": "unitPrice",
+      "dishName": "南方小馄饨小份",
+      "windowName": "武汉热干面",
+      "category": "staple",
+      "riceDish": false,
+      "riceIncluded": false,
+      "components": [],
+      "nutrition": {
+        "energyKcal": 263,
+        "proteinDg": 116,
+        "fatDg": 131,
+        "carbDg": 251
+      },
+      "estimated": true
+    },
+    {
+      "offerId": "offer-southern-wonton-large",
+      "dishId": "dish-southern-wonton-large",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "mealWindows": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "portionCode": "full",
+      "portionRatioNum": 1,
+      "portionRatioDen": 1,
+      "priceCents": 800,
+      "priceBasis": "unitPrice",
+      "dishName": "南方小馄饨大份",
+      "windowName": "武汉热干面",
+      "category": "staple",
+      "riceDish": false,
+      "riceIncluded": false,
+      "components": [],
+      "nutrition": {
+        "energyKcal": 416,
+        "proteinDg": 185,
+        "fatDg": 205,
+        "carbDg": 402
+      },
+      "estimated": true
+    },
+    {
+      "offerId": "offer-shaomai",
+      "dishId": "dish-shaomai",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "mealWindows": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "portionCode": "full",
+      "portionRatioNum": 1,
+      "portionRatioDen": 1,
+      "priceCents": 600,
+      "priceBasis": "unitPrice",
+      "dishName": "烧麦",
+      "windowName": "武汉热干面",
+      "category": "staple",
+      "riceDish": false,
+      "riceIncluded": false,
+      "components": [],
+      "nutrition": {
+        "energyKcal": 435,
+        "proteinDg": 96,
+        "fatDg": 177,
+        "carbDg": 599
+      },
+      "estimated": true
+    },
+    {
+      "offerId": "offer-egg-soup",
+      "dishId": "dish-egg-soup",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "mealWindows": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "portionCode": "full",
+      "portionRatioNum": 1,
+      "portionRatioDen": 1,
+      "priceCents": 300,
+      "priceBasis": "unitPrice",
+      "dishName": "鸡蛋汤",
+      "windowName": "武汉热干面",
+      "category": "soup",
+      "riceDish": false,
+      "riceIncluded": false,
+      "components": [],
+      "nutrition": {
+        "energyKcal": 108,
+        "proteinDg": 67,
+        "fatDg": 69,
+        "carbDg": 49
+      },
+      "estimated": true
+    },
+    {
+      "offerId": "offer-chuanxiang-set-culiu-muxu",
+      "dishId": "dish-chuanxiang-set-culiu-muxu",
+      "windowId": "w-chuanxiang-xiaochu",
+      "mealWindows": [
+        "lunch",
+        "dinner"
+      ],
+      "portionCode": "full",
+      "portionRatioNum": 1,
+      "portionRatioDen": 1,
+      "priceCents": 1100,
+      "priceBasis": "comboTotal",
+      "dishName": "醋溜木须套餐",
+      "windowName": "川湘小厨",
+      "category": "protein",
+      "riceDish": false,
+      "riceIncluded": true,
+      "components": [
+        {
+          "dishId": "dish-cx-culiu-muxu",
+          "count": 1
+        },
+        {
+          "dishId": "dish-cx-xilanhua",
+          "count": 1
+        },
+        {
+          "dishId": "dish-cx-shousibaocai",
+          "count": 1
+        },
+        {
+          "dishId": "dish-cx-rice",
+          "count": 1
+        }
+      ],
+      "nutrition": {
+        "energyKcal": 561,
+        "proteinDg": 237,
+        "fatDg": 219,
+        "carbDg": 688
+      },
+      "estimated": true
+    },
+    {
+      "offerId": "offer-chuanxiang-set-aoerliang-jiding",
+      "dishId": "dish-chuanxiang-set-aoerliang-jiding",
+      "windowId": "w-chuanxiang-xiaochu",
+      "mealWindows": [
+        "lunch",
+        "dinner"
+      ],
+      "portionCode": "full",
+      "portionRatioNum": 1,
+      "portionRatioDen": 1,
+      "priceCents": 1100,
+      "priceBasis": "comboTotal",
+      "dishName": "奥尔良鸡丁套餐",
+      "windowName": "川湘小厨",
+      "category": "protein",
+      "riceDish": false,
+      "riceIncluded": true,
+      "components": [
+        {
+          "dishId": "dish-cx-aoerliang-jiding",
+          "count": 1
+        },
+        {
+          "dishId": "dish-cx-xilanhua",
+          "count": 1
+        },
+        {
+          "dishId": "dish-cx-shousibaocai",
+          "count": 1
+        },
+        {
+          "dishId": "dish-cx-rice",
+          "count": 1
+        }
+      ],
+      "nutrition": {
+        "energyKcal": 571,
+        "proteinDg": 216,
+        "fatDg": 244,
+        "carbDg": 678
+      },
+      "estimated": true
+    },
+    {
+      "offerId": "offer-chuanxiang-set-hupi-jitui",
+      "dishId": "dish-chuanxiang-set-hupi-jitui",
+      "windowId": "w-chuanxiang-xiaochu",
+      "mealWindows": [
+        "lunch",
+        "dinner"
+      ],
+      "portionCode": "full",
+      "portionRatioNum": 1,
+      "portionRatioDen": 1,
+      "priceCents": 1100,
+      "priceBasis": "comboTotal",
+      "dishName": "虎皮鸡腿套餐",
+      "windowName": "川湘小厨",
+      "category": "protein",
+      "riceDish": false,
+      "riceIncluded": true,
+      "components": [
+        {
+          "dishId": "dish-cx-hupi-jitui",
+          "count": 1
+        },
+        {
+          "dishId": "dish-cx-xilanhua",
+          "count": 1
+        },
+        {
+          "dishId": "dish-cx-shousibaocai",
+          "count": 1
+        },
+        {
+          "dishId": "dish-cx-rice",
+          "count": 1
+        }
+      ],
+      "nutrition": {
+        "energyKcal": 626,
+        "proteinDg": 373,
+        "fatDg": 251,
+        "carbDg": 616
+      },
+      "estimated": true
+    }
+  ],
+  "miniCatalog": {
+    "contractVersion": "1.0",
+    "menuVersion": "west1-phase4-lunch-subset",
+    "canteen": {
+      "canteenId": "canteen-west1",
+      "name": "西院西一食堂"
+    },
+    "windows": [
+      {
+        "windowId": "w-wuhan-hotdry-noodles",
+        "name": "武汉热干面",
+        "mealWindows": [
+          "breakfast",
+          "lunch",
+          "dinner"
+        ]
+      },
+      {
+        "windowId": "w-chuanxiang-xiaochu",
+        "name": "川湘小厨",
+        "mealWindows": [
+          "lunch",
+          "dinner"
+        ]
+      }
+    ],
+    "dishes": [
+      {
+        "dishId": "dish-wuhan-hotdry-noodles",
+        "name": "热干面",
+        "kind": "single",
+        "category": "staple",
+        "riceDish": false,
+        "riceIncluded": false,
+        "nutrition": {
+          "energyKcal": 506,
+          "proteinDg": 137,
+          "fatDg": 163,
+          "carbDg": 756
+        },
+        "nutritionBasis": {
+          "source": "照片与典型份量估算",
+          "portionAssumption": "熟碱水面(掸面)200g + 纯芝麻酱18g + 芝麻香油6g + 调味酱油15g + 甜咸脆萝卜丁葱花20g(单份成品净重约259g)",
+          "estimated": true,
+          "note": "依据门头标牌大碗热干面公示与武汉典型配方推导，非食堂实测配方；四项宏量均为中心估计"
+        }
+      },
+      {
+        "dishId": "dish-southern-wonton-small",
+        "name": "南方小馄饨小份",
+        "kind": "single",
+        "category": "staple",
+        "riceDish": false,
+        "riceIncluded": false,
+        "nutrition": {
+          "energyKcal": 263,
+          "proteinDg": 116,
+          "fatDg": 131,
+          "carbDg": 251
+        },
+        "nutritionBasis": {
+          "source": "照片与典型份量估算",
+          "portionAssumption": "生馄饨10只(皮45g+肉馅45g) + 熟清汤200g + 熟猪油2.5g + 干紫菜1.5g + 虾皮1.0g + 葱花调味(单份带汤总重约335g，固体约132g)",
+          "estimated": true,
+          "note": "依据标牌小份5元推导为标准10只出餐，配方包含清汤底与紫菜虾皮小料；非食堂实测配方"
+        }
+      },
+      {
+        "dishId": "dish-southern-wonton-large",
+        "name": "南方小馄饨大份",
+        "kind": "single",
+        "category": "staple",
+        "riceDish": false,
+        "riceIncluded": false,
+        "nutrition": {
+          "energyKcal": 416,
+          "proteinDg": 185,
+          "fatDg": 205,
+          "carbDg": 402
+        },
+        "nutritionBasis": {
+          "source": "照片与典型份量估算",
+          "portionAssumption": "生馄饨16只(皮72g+肉馅72g) + 熟清汤250g + 熟猪油3.5g + 干紫菜2.5g + 虾皮1.5g + 葱花调料(单份带汤总重约464g，固体约210g)",
+          "estimated": true,
+          "note": "依据标牌大份8元相对小份5元(1.6倍价格比)推导为16只出餐(1.6倍只数比)，单只规格与小份一致；非食堂实测配方"
+        }
+      },
+      {
+        "dishId": "dish-shaomai",
+        "name": "烧麦",
+        "kind": "single",
+        "category": "staple",
+        "riceDish": false,
+        "riceIncluded": false,
+        "nutrition": {
+          "energyKcal": 435,
+          "proteinDg": 96,
+          "fatDg": 177,
+          "carbDg": 599
+        },
+        "nutritionBasis": {
+          "source": "照片与典型份量估算",
+          "portionAssumption": "蒸烧麦4只(烧麦皮32g + 熟糯米饭112g + 猪肉丁24g + 猪油8g + 调料4g，4只成品总净重约180g)",
+          "estimated": true,
+          "note": "依据标牌6元并结合同食堂窗口1.5元/个单价推导为标准4只出餐，采用重油糯米肉丁特色配方估算；非食堂实测配方"
+        }
+      },
+      {
+        "dishId": "dish-egg-soup",
+        "name": "鸡蛋汤",
+        "kind": "single",
+        "category": "soup",
+        "riceDish": false,
+        "riceIncluded": false,
+        "nutrition": {
+          "energyKcal": 108,
+          "proteinDg": 67,
+          "fatDg": 69,
+          "carbDg": 49
+        },
+        "nutritionBasis": {
+          "source": "照片与典型份量估算",
+          "portionAssumption": "鲜鸡蛋去壳50g + 芝麻香油2.5g + 玉米淀粉4g + 沸水高汤约240g + 食盐葱花4g(单碗带汤总重约300g)",
+          "estimated": true,
+          "note": "依据标牌3元标准大碗鸡蛋汤推导，含1枚全蛋花与香油淀粉勾薄芡；carbDg严格按无偏未舍入累加值4.945g逢半进一取整为49dg；非食堂实测配方"
+        }
+      },
+      {
+        "dishId": "dish-cx-xilanhua",
+        "name": "清炒西蓝花",
+        "kind": "single",
+        "category": "vegetable",
+        "riceDish": false,
+        "riceIncluded": false,
+        "nutrition": {
+          "energyKcal": 54,
+          "proteinDg": 18,
+          "fatDg": 38,
+          "carbDg": 43
+        },
+        "nutritionBasis": {
+          "source": "照片与典型份量估算",
+          "portionAssumption": "生西兰花65g + 烹调大豆油3.5g + 蒜碎食盐调味1.5g(单份成品净重约70g)",
+          "estimated": true,
+          "note": "依据川湘小厨台面实拍照片(图03-B4/图04-B4)推导之典型炒蔬菜配伍；非窗口单独售卖实测菜品"
+        }
+      },
+      {
+        "dishId": "dish-cx-shousibaocai",
+        "name": "手撕包菜",
+        "kind": "single",
+        "category": "vegetable",
+        "riceDish": false,
+        "riceIncluded": false,
+        "nutrition": {
+          "energyKcal": 43,
+          "proteinDg": 10,
+          "fatDg": 36,
+          "carbDg": 22
+        },
+        "nutritionBasis": {
+          "source": "照片与典型份量估算",
+          "portionAssumption": "生卷心菜65g + 烹调大豆油3.5g + 干椒食盐调味1.5g(单份成品净重约70g)",
+          "estimated": true,
+          "note": "依据川湘小厨台面实拍照片(图03-B6/图04-B6/图02-B2等)推导之典型炒蔬菜配伍；非窗口单独售卖实测菜品"
+        }
+      },
+      {
+        "dishId": "dish-cx-rice",
+        "name": "米饭（标准小份200g）",
+        "kind": "single",
+        "category": "staple",
+        "riceDish": true,
+        "riceIncluded": false,
+        "nutrition": {
+          "energyKcal": 236,
+          "proteinDg": 52,
+          "fatDg": 6,
+          "carbDg": 518
+        },
+        "nutritionBasis": {
+          "source": "照片与典型份量估算",
+          "portionAssumption": "本次估算按200g熟米饭（非本窗口实测份量；依据西一食堂立柱规格标牌的小份口径采用）",
+          "estimated": true,
+          "note": "成分表基准：中国疾控中心食物成分表 01-2-401；米饭单份仅计一次，免费续饭量不默认计入，实际吃多少可按记录入口修改。"
+        }
+      },
+      {
+        "dishId": "dish-cx-culiu-muxu",
+        "name": "醋溜木须（主菜组件）",
+        "kind": "single",
+        "category": "protein",
+        "riceDish": false,
+        "riceIncluded": false,
+        "nutrition": {
+          "energyKcal": 229,
+          "proteinDg": 157,
+          "fatDg": 140,
+          "carbDg": 105
+        },
+        "nutritionBasis": {
+          "source": "照片与典型份量估算",
+          "portionAssumption": "醋溜木须单份主荤配料：鲜鸡蛋50g + 生猪瘦肉40g + 水发黑木耳25g + 黄瓜25g + 烹调大豆油7g + 白砂糖4g + 生抽/调味老抽酱油6g + 淀粉/裹糊2g",
+          "estimated": true,
+          "note": "依据门头标牌【11元档】及实拍照片视觉特征推导的主菜组件（可能对应照片菜品对照表序号16 (图06-M2/图07-M1/图01-M0)）；未单独标价，不作单菜单卖报价"
+        }
+      },
+      {
+        "dishId": "dish-cx-aoerliang-jiding",
+        "name": "奥尔良鸡丁（主菜组件）",
+        "kind": "single",
+        "category": "protein",
+        "riceDish": false,
+        "riceIncluded": false,
+        "nutrition": {
+          "energyKcal": 239,
+          "proteinDg": 136,
+          "fatDg": 165,
+          "carbDg": 95
+        },
+        "nutritionBasis": {
+          "source": "照片与典型份量估算",
+          "portionAssumption": "奥尔良鸡丁单份主荤配料：生去骨带皮鸡腿肉80g + 青椒20g + 胡萝卜20g + 烹调大豆油6g + 白砂糖4g + 淀粉/裹糊3g + 生抽/调味老抽酱油5g",
+          "estimated": true,
+          "note": "依据门头标牌【11元档】及实拍照片视觉特征推导的主菜组件（门头标牌11元档第6款；典型奥尔良烤风味炒鸡肉丁）；未单独标价，不作单菜单卖报价"
+        }
+      },
+      {
+        "dishId": "dish-cx-hupi-jitui",
+        "name": "虎皮鸡腿（主菜组件）",
+        "kind": "single",
+        "category": "protein",
+        "riceDish": false,
+        "riceIncluded": false,
+        "nutrition": {
+          "energyKcal": 294,
+          "proteinDg": 293,
+          "fatDg": 172,
+          "carbDg": 33
+        },
+        "nutritionBasis": {
+          "source": "照片与典型份量估算",
+          "portionAssumption": "虎皮鸡腿单份主荤配料：熟卤鸡腿肉115g + 烹调大豆油5g + 烧味/红烧卤汁10g + 白砂糖2g",
+          "estimated": true,
+          "note": "依据门头标牌【11元档】及实拍照片视觉特征推导的主菜组件（可能对应照片菜品对照表序号10卤禽腿备选；整只大鸡腿油炸起皱后红烧透焖）；未单独标价，不作单菜单卖报价"
+        }
+      },
+      {
+        "dishId": "dish-chuanxiang-set-culiu-muxu",
+        "name": "醋溜木须套餐",
+        "kind": "combo",
+        "category": "protein",
+        "riceDish": false,
+        "riceIncluded": true,
+        "nutrition": {
+          "energyKcal": 561,
+          "proteinDg": 237,
+          "fatDg": 219,
+          "carbDg": 688
+        },
+        "nutritionBasis": {
+          "source": "照片与典型份量估算",
+          "portionAssumption": "主菜醋溜木须（鲜鸡蛋50g + 生猪瘦肉40g + 水发黑木耳25g + 黄瓜25g + 烹调大豆油7g + 白砂糖4g + 生抽/调味老抽酱油6g + 淀粉/裹糊2g） + 清炒西蓝花70g + 手撕包菜70g + 熟白米饭200g",
+          "estimated": true,
+          "note": "依据川湘小厨门头标牌【11元档】明确格式'指定主菜+任选两素+米'构建之完整套餐；两素采用台面清晰可见之清炒西蓝花与手撕包菜为透明典型搭配假设，非店员确认组合；米饭按立柱小份200g计一次，不含无限续饭；非后厨实测化验值；T05C01接入：保留 T03g01 中心值，按组件整数合计与本值差异≤2 单位属估算舍入，App 只显示核心返回的该中心值，不在前端另算组件合计。"
+        },
+        "components": [
+          {
+            "dishId": "dish-cx-culiu-muxu",
+            "count": 1
+          },
+          {
+            "dishId": "dish-cx-xilanhua",
+            "count": 1
+          },
+          {
+            "dishId": "dish-cx-shousibaocai",
+            "count": 1
+          },
+          {
+            "dishId": "dish-cx-rice",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "dishId": "dish-chuanxiang-set-aoerliang-jiding",
+        "name": "奥尔良鸡丁套餐",
+        "kind": "combo",
+        "category": "protein",
+        "riceDish": false,
+        "riceIncluded": true,
+        "nutrition": {
+          "energyKcal": 571,
+          "proteinDg": 216,
+          "fatDg": 244,
+          "carbDg": 678
+        },
+        "nutritionBasis": {
+          "source": "照片与典型份量估算",
+          "portionAssumption": "主菜奥尔良鸡丁（生去骨带皮鸡腿肉80g + 青椒20g + 胡萝卜20g + 烹调大豆油6g + 白砂糖4g + 淀粉/裹糊3g + 生抽/调味老抽酱油5g） + 清炒西蓝花70g + 手撕包菜70g + 熟白米饭200g",
+          "estimated": true,
+          "note": "依据川湘小厨门头标牌【11元档】明确格式'指定主菜+任选两素+米'构建之完整套餐；两素采用台面清晰可见之清炒西蓝花与手撕包菜为透明典型搭配假设，非店员确认组合；米饭按立柱小份200g计一次，不含无限续饭；非后厨实测化验值；T05C01接入：保留 T03g01 中心值，按组件整数合计与本值差异≤2 单位属估算舍入，App 只显示核心返回的该中心值，不在前端另算组件合计。"
+        },
+        "components": [
+          {
+            "dishId": "dish-cx-aoerliang-jiding",
+            "count": 1
+          },
+          {
+            "dishId": "dish-cx-xilanhua",
+            "count": 1
+          },
+          {
+            "dishId": "dish-cx-shousibaocai",
+            "count": 1
+          },
+          {
+            "dishId": "dish-cx-rice",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "dishId": "dish-chuanxiang-set-hupi-jitui",
+        "name": "虎皮鸡腿套餐",
+        "kind": "combo",
+        "category": "protein",
+        "riceDish": false,
+        "riceIncluded": true,
+        "nutrition": {
+          "energyKcal": 626,
+          "proteinDg": 373,
+          "fatDg": 251,
+          "carbDg": 616
+        },
+        "nutritionBasis": {
+          "source": "照片与典型份量估算",
+          "portionAssumption": "主菜虎皮鸡腿（熟卤鸡腿肉115g + 烹调大豆油5g + 烧味/红烧卤汁10g + 白砂糖2g） + 清炒西蓝花70g + 手撕包菜70g + 熟白米饭200g",
+          "estimated": true,
+          "note": "依据川湘小厨门头标牌【11元档】明确格式'指定主菜+任选两素+米'构建之完整套餐；两素采用台面清晰可见之清炒西蓝花与手撕包菜为透明典型搭配假设，非店员确认组合；米饭按立柱小份200g计一次，不含无限续饭；非后厨实测化验值；T05C01接入：保留 T03g01 中心值，按组件整数合计与本值差异≤2 单位属估算舍入，App 只显示核心返回的该中心值，不在前端另算组件合计。"
+        },
+        "components": [
+          {
+            "dishId": "dish-cx-hupi-jitui",
+            "count": 1
+          },
+          {
+            "dishId": "dish-cx-xilanhua",
+            "count": 1
+          },
+          {
+            "dishId": "dish-cx-shousibaocai",
+            "count": 1
+          },
+          {
+            "dishId": "dish-cx-rice",
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "offers": [
+      {
+        "offerId": "offer-wuhan-hotdry-noodles",
+        "dishId": "dish-wuhan-hotdry-noodles",
+        "windowId": "w-wuhan-hotdry-noodles",
+        "mealWindows": [
+          "breakfast",
+          "lunch",
+          "dinner"
+        ],
+        "portionCode": "full",
+        "portionRatioNum": 1,
+        "portionRatioDen": 1,
+        "priceCents": 800,
+        "priceBasis": "unitPrice"
+      },
+      {
+        "offerId": "offer-southern-wonton-small",
+        "dishId": "dish-southern-wonton-small",
+        "windowId": "w-wuhan-hotdry-noodles",
+        "mealWindows": [
+          "breakfast",
+          "lunch",
+          "dinner"
+        ],
+        "portionCode": "full",
+        "portionRatioNum": 1,
+        "portionRatioDen": 1,
+        "priceCents": 500,
+        "priceBasis": "unitPrice"
+      },
+      {
+        "offerId": "offer-southern-wonton-large",
+        "dishId": "dish-southern-wonton-large",
+        "windowId": "w-wuhan-hotdry-noodles",
+        "mealWindows": [
+          "breakfast",
+          "lunch",
+          "dinner"
+        ],
+        "portionCode": "full",
+        "portionRatioNum": 1,
+        "portionRatioDen": 1,
+        "priceCents": 800,
+        "priceBasis": "unitPrice"
+      },
+      {
+        "offerId": "offer-shaomai",
+        "dishId": "dish-shaomai",
+        "windowId": "w-wuhan-hotdry-noodles",
+        "mealWindows": [
+          "breakfast",
+          "lunch",
+          "dinner"
+        ],
+        "portionCode": "full",
+        "portionRatioNum": 1,
+        "portionRatioDen": 1,
+        "priceCents": 600,
+        "priceBasis": "unitPrice"
+      },
+      {
+        "offerId": "offer-egg-soup",
+        "dishId": "dish-egg-soup",
+        "windowId": "w-wuhan-hotdry-noodles",
+        "mealWindows": [
+          "breakfast",
+          "lunch",
+          "dinner"
+        ],
+        "portionCode": "full",
+        "portionRatioNum": 1,
+        "portionRatioDen": 1,
+        "priceCents": 300,
+        "priceBasis": "unitPrice"
+      },
+      {
+        "offerId": "offer-chuanxiang-set-culiu-muxu",
+        "dishId": "dish-chuanxiang-set-culiu-muxu",
+        "windowId": "w-chuanxiang-xiaochu",
+        "mealWindows": [
+          "lunch",
+          "dinner"
+        ],
+        "portionCode": "full",
+        "portionRatioNum": 1,
+        "portionRatioDen": 1,
+        "priceCents": 1100,
+        "priceBasis": "comboTotal"
+      },
+      {
+        "offerId": "offer-chuanxiang-set-aoerliang-jiding",
+        "dishId": "dish-chuanxiang-set-aoerliang-jiding",
+        "windowId": "w-chuanxiang-xiaochu",
+        "mealWindows": [
+          "lunch",
+          "dinner"
+        ],
+        "portionCode": "full",
+        "portionRatioNum": 1,
+        "portionRatioDen": 1,
+        "priceCents": 1100,
+        "priceBasis": "comboTotal"
+      },
+      {
+        "offerId": "offer-chuanxiang-set-hupi-jitui",
+        "dishId": "dish-chuanxiang-set-hupi-jitui",
+        "windowId": "w-chuanxiang-xiaochu",
+        "mealWindows": [
+          "lunch",
+          "dinner"
+        ],
+        "portionCode": "full",
+        "portionRatioNum": 1,
+        "portionRatioDen": 1,
+        "priceCents": 1100,
+        "priceBasis": "comboTotal"
+      }
+    ],
+    "comboRules": [],
+    "catalogHash": "sha256:5c102952231e30740a1dd30f366931f21b5c02de0ca9ead5c62b4a983ba6d088"
+  },
+  "miniRequest": {
+    "contractVersion": "1.0",
+    "requestId": "deck-animation-lunch",
+    "profile": {
+      "contractVersion": "1.0",
+      "profileId": "p-bench-student",
+      "revision": 1,
+      "sex": "male",
+      "ageYears": 20,
+      "heightMm": 1750,
+      "weightGrams": 70000,
+      "bodyFatPermille": null,
+      "activityLevel": "moderate",
+      "goal": {
+        "type": "maintain",
+        "manualTargets": null
+      },
+      "trainingPreference": false,
+      "dietaryFlags": {
+        "pregnancyOrLactation": false,
+        "medicalDietManagement": false
+      },
+      "tastes": []
+    },
+    "nutritionConfig": {
+      "hash": "sha256:c93d2d91b13e54466e89d7d41ec50b1d93b6566cdee699af0cb81154a72dd288",
+      "version": "nutrition-v1.2-candidate",
+      "formula": "mifflin-st-jeor",
+      "parameters": {
+        "fatLossDeficitPermille": 100,
+        "fatLossDeficitCapKcal": 300,
+        "activityFactorPermille": {
+          "sedentary": 1200,
+          "light": 1375,
+          "moderate": 1550,
+          "active": 1725,
+          "veryActive": 1900
+        },
+        "proteinMgPerKgNormal": 1200,
+        "proteinMgPerKgTrainingPreference": 1500,
+        "fatEnergyPermille": 270,
+        "mealSharePermille": {
+          "breakfast": 300,
+          "lunch": 400,
+          "dinner": 300
+        }
+      },
+      "population": {
+        "ageMinYears": 18,
+        "ageMaxYears": 78,
+        "pregnancyOrLactationPolicy": "disableAutoTargetsAndAutoPlanning",
+        "medicalDietPolicy": "disableAutoTargetsAndAutoPlanning"
+      },
+      "macroThresholds": {
+        "adult19To78": {
+          "proteinBp": [
+            1000,
+            3500
+          ],
+          "fatBp": [
+            2000,
+            3500
+          ],
+          "carbBp": [
+            4500,
+            6500
+          ],
+          "carbFloorGPerDay": 130
+        },
+        "age18": {
+          "proteinBp": [
+            1000,
+            3000
+          ],
+          "fatBp": [
+            2500,
+            3500
+          ],
+          "carbBp": [
+            4500,
+            6500
+          ],
+          "carbFloorGPerDay": null
+        }
+      },
+      "energyFloor": {
+        "maleKcalPerDay": 1500,
+        "femaleKcalPerDay": 1200
+      },
+      "manualTargetRules": {
+        "sourceTypes": [
+          "professional",
+          "userEntered"
+        ],
+        "tolerance": "max(20kcal,2%)",
+        "derivedFieldsAllowed": true
+      },
+      "plannerSorting": {
+        "nutritionDeviationWeightsPermille": {
+          "energy": 250,
+          "protein": 250,
+          "fat": 250,
+          "carb": 250
+        },
+        "nutritionTierWidthBp": 1000
+      }
+    },
+    "businessDate": "2026-12-04",
+    "tzOffsetMinutes": 480,
+    "catalog": {
+      "contractVersion": "1.0",
+      "menuVersion": "west1-phase4-lunch-subset",
+      "canteen": {
+        "canteenId": "canteen-west1",
+        "name": "西院西一食堂"
+      },
+      "windows": [
+        {
+          "windowId": "w-wuhan-hotdry-noodles",
+          "name": "武汉热干面",
+          "mealWindows": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ]
+        },
+        {
+          "windowId": "w-chuanxiang-xiaochu",
+          "name": "川湘小厨",
+          "mealWindows": [
+            "lunch",
+            "dinner"
+          ]
+        }
+      ],
+      "dishes": [
+        {
+          "dishId": "dish-wuhan-hotdry-noodles",
+          "name": "热干面",
+          "kind": "single",
+          "category": "staple",
+          "riceDish": false,
+          "riceIncluded": false,
+          "nutrition": {
+            "energyKcal": 506,
+            "proteinDg": 137,
+            "fatDg": 163,
+            "carbDg": 756
+          },
+          "nutritionBasis": {
+            "source": "照片与典型份量估算",
+            "portionAssumption": "熟碱水面(掸面)200g + 纯芝麻酱18g + 芝麻香油6g + 调味酱油15g + 甜咸脆萝卜丁葱花20g(单份成品净重约259g)",
+            "estimated": true,
+            "note": "依据门头标牌大碗热干面公示与武汉典型配方推导，非食堂实测配方；四项宏量均为中心估计"
+          }
+        },
+        {
+          "dishId": "dish-southern-wonton-small",
+          "name": "南方小馄饨小份",
+          "kind": "single",
+          "category": "staple",
+          "riceDish": false,
+          "riceIncluded": false,
+          "nutrition": {
+            "energyKcal": 263,
+            "proteinDg": 116,
+            "fatDg": 131,
+            "carbDg": 251
+          },
+          "nutritionBasis": {
+            "source": "照片与典型份量估算",
+            "portionAssumption": "生馄饨10只(皮45g+肉馅45g) + 熟清汤200g + 熟猪油2.5g + 干紫菜1.5g + 虾皮1.0g + 葱花调味(单份带汤总重约335g，固体约132g)",
+            "estimated": true,
+            "note": "依据标牌小份5元推导为标准10只出餐，配方包含清汤底与紫菜虾皮小料；非食堂实测配方"
+          }
+        },
+        {
+          "dishId": "dish-southern-wonton-large",
+          "name": "南方小馄饨大份",
+          "kind": "single",
+          "category": "staple",
+          "riceDish": false,
+          "riceIncluded": false,
+          "nutrition": {
+            "energyKcal": 416,
+            "proteinDg": 185,
+            "fatDg": 205,
+            "carbDg": 402
+          },
+          "nutritionBasis": {
+            "source": "照片与典型份量估算",
+            "portionAssumption": "生馄饨16只(皮72g+肉馅72g) + 熟清汤250g + 熟猪油3.5g + 干紫菜2.5g + 虾皮1.5g + 葱花调料(单份带汤总重约464g，固体约210g)",
+            "estimated": true,
+            "note": "依据标牌大份8元相对小份5元(1.6倍价格比)推导为16只出餐(1.6倍只数比)，单只规格与小份一致；非食堂实测配方"
+          }
+        },
+        {
+          "dishId": "dish-shaomai",
+          "name": "烧麦",
+          "kind": "single",
+          "category": "staple",
+          "riceDish": false,
+          "riceIncluded": false,
+          "nutrition": {
+            "energyKcal": 435,
+            "proteinDg": 96,
+            "fatDg": 177,
+            "carbDg": 599
+          },
+          "nutritionBasis": {
+            "source": "照片与典型份量估算",
+            "portionAssumption": "蒸烧麦4只(烧麦皮32g + 熟糯米饭112g + 猪肉丁24g + 猪油8g + 调料4g，4只成品总净重约180g)",
+            "estimated": true,
+            "note": "依据标牌6元并结合同食堂窗口1.5元/个单价推导为标准4只出餐，采用重油糯米肉丁特色配方估算；非食堂实测配方"
+          }
+        },
+        {
+          "dishId": "dish-egg-soup",
+          "name": "鸡蛋汤",
+          "kind": "single",
+          "category": "soup",
+          "riceDish": false,
+          "riceIncluded": false,
+          "nutrition": {
+            "energyKcal": 108,
+            "proteinDg": 67,
+            "fatDg": 69,
+            "carbDg": 49
+          },
+          "nutritionBasis": {
+            "source": "照片与典型份量估算",
+            "portionAssumption": "鲜鸡蛋去壳50g + 芝麻香油2.5g + 玉米淀粉4g + 沸水高汤约240g + 食盐葱花4g(单碗带汤总重约300g)",
+            "estimated": true,
+            "note": "依据标牌3元标准大碗鸡蛋汤推导，含1枚全蛋花与香油淀粉勾薄芡；carbDg严格按无偏未舍入累加值4.945g逢半进一取整为49dg；非食堂实测配方"
+          }
+        },
+        {
+          "dishId": "dish-cx-xilanhua",
+          "name": "清炒西蓝花",
+          "kind": "single",
+          "category": "vegetable",
+          "riceDish": false,
+          "riceIncluded": false,
+          "nutrition": {
+            "energyKcal": 54,
+            "proteinDg": 18,
+            "fatDg": 38,
+            "carbDg": 43
+          },
+          "nutritionBasis": {
+            "source": "照片与典型份量估算",
+            "portionAssumption": "生西兰花65g + 烹调大豆油3.5g + 蒜碎食盐调味1.5g(单份成品净重约70g)",
+            "estimated": true,
+            "note": "依据川湘小厨台面实拍照片(图03-B4/图04-B4)推导之典型炒蔬菜配伍；非窗口单独售卖实测菜品"
+          }
+        },
+        {
+          "dishId": "dish-cx-shousibaocai",
+          "name": "手撕包菜",
+          "kind": "single",
+          "category": "vegetable",
+          "riceDish": false,
+          "riceIncluded": false,
+          "nutrition": {
+            "energyKcal": 43,
+            "proteinDg": 10,
+            "fatDg": 36,
+            "carbDg": 22
+          },
+          "nutritionBasis": {
+            "source": "照片与典型份量估算",
+            "portionAssumption": "生卷心菜65g + 烹调大豆油3.5g + 干椒食盐调味1.5g(单份成品净重约70g)",
+            "estimated": true,
+            "note": "依据川湘小厨台面实拍照片(图03-B6/图04-B6/图02-B2等)推导之典型炒蔬菜配伍；非窗口单独售卖实测菜品"
+          }
+        },
+        {
+          "dishId": "dish-cx-rice",
+          "name": "米饭（标准小份200g）",
+          "kind": "single",
+          "category": "staple",
+          "riceDish": true,
+          "riceIncluded": false,
+          "nutrition": {
+            "energyKcal": 236,
+            "proteinDg": 52,
+            "fatDg": 6,
+            "carbDg": 518
+          },
+          "nutritionBasis": {
+            "source": "照片与典型份量估算",
+            "portionAssumption": "本次估算按200g熟米饭（非本窗口实测份量；依据西一食堂立柱规格标牌的小份口径采用）",
+            "estimated": true,
+            "note": "成分表基准：中国疾控中心食物成分表 01-2-401；米饭单份仅计一次，免费续饭量不默认计入，实际吃多少可按记录入口修改。"
+          }
+        },
+        {
+          "dishId": "dish-cx-culiu-muxu",
+          "name": "醋溜木须（主菜组件）",
+          "kind": "single",
+          "category": "protein",
+          "riceDish": false,
+          "riceIncluded": false,
+          "nutrition": {
+            "energyKcal": 229,
+            "proteinDg": 157,
+            "fatDg": 140,
+            "carbDg": 105
+          },
+          "nutritionBasis": {
+            "source": "照片与典型份量估算",
+            "portionAssumption": "醋溜木须单份主荤配料：鲜鸡蛋50g + 生猪瘦肉40g + 水发黑木耳25g + 黄瓜25g + 烹调大豆油7g + 白砂糖4g + 生抽/调味老抽酱油6g + 淀粉/裹糊2g",
+            "estimated": true,
+            "note": "依据门头标牌【11元档】及实拍照片视觉特征推导的主菜组件（可能对应照片菜品对照表序号16 (图06-M2/图07-M1/图01-M0)）；未单独标价，不作单菜单卖报价"
+          }
+        },
+        {
+          "dishId": "dish-cx-aoerliang-jiding",
+          "name": "奥尔良鸡丁（主菜组件）",
+          "kind": "single",
+          "category": "protein",
+          "riceDish": false,
+          "riceIncluded": false,
+          "nutrition": {
+            "energyKcal": 239,
+            "proteinDg": 136,
+            "fatDg": 165,
+            "carbDg": 95
+          },
+          "nutritionBasis": {
+            "source": "照片与典型份量估算",
+            "portionAssumption": "奥尔良鸡丁单份主荤配料：生去骨带皮鸡腿肉80g + 青椒20g + 胡萝卜20g + 烹调大豆油6g + 白砂糖4g + 淀粉/裹糊3g + 生抽/调味老抽酱油5g",
+            "estimated": true,
+            "note": "依据门头标牌【11元档】及实拍照片视觉特征推导的主菜组件（门头标牌11元档第6款；典型奥尔良烤风味炒鸡肉丁）；未单独标价，不作单菜单卖报价"
+          }
+        },
+        {
+          "dishId": "dish-cx-hupi-jitui",
+          "name": "虎皮鸡腿（主菜组件）",
+          "kind": "single",
+          "category": "protein",
+          "riceDish": false,
+          "riceIncluded": false,
+          "nutrition": {
+            "energyKcal": 294,
+            "proteinDg": 293,
+            "fatDg": 172,
+            "carbDg": 33
+          },
+          "nutritionBasis": {
+            "source": "照片与典型份量估算",
+            "portionAssumption": "虎皮鸡腿单份主荤配料：熟卤鸡腿肉115g + 烹调大豆油5g + 烧味/红烧卤汁10g + 白砂糖2g",
+            "estimated": true,
+            "note": "依据门头标牌【11元档】及实拍照片视觉特征推导的主菜组件（可能对应照片菜品对照表序号10卤禽腿备选；整只大鸡腿油炸起皱后红烧透焖）；未单独标价，不作单菜单卖报价"
+          }
+        },
+        {
+          "dishId": "dish-chuanxiang-set-culiu-muxu",
+          "name": "醋溜木须套餐",
+          "kind": "combo",
+          "category": "protein",
+          "riceDish": false,
+          "riceIncluded": true,
+          "nutrition": {
+            "energyKcal": 561,
+            "proteinDg": 237,
+            "fatDg": 219,
+            "carbDg": 688
+          },
+          "nutritionBasis": {
+            "source": "照片与典型份量估算",
+            "portionAssumption": "主菜醋溜木须（鲜鸡蛋50g + 生猪瘦肉40g + 水发黑木耳25g + 黄瓜25g + 烹调大豆油7g + 白砂糖4g + 生抽/调味老抽酱油6g + 淀粉/裹糊2g） + 清炒西蓝花70g + 手撕包菜70g + 熟白米饭200g",
+            "estimated": true,
+            "note": "依据川湘小厨门头标牌【11元档】明确格式'指定主菜+任选两素+米'构建之完整套餐；两素采用台面清晰可见之清炒西蓝花与手撕包菜为透明典型搭配假设，非店员确认组合；米饭按立柱小份200g计一次，不含无限续饭；非后厨实测化验值；T05C01接入：保留 T03g01 中心值，按组件整数合计与本值差异≤2 单位属估算舍入，App 只显示核心返回的该中心值，不在前端另算组件合计。"
+          },
+          "components": [
+            {
+              "dishId": "dish-cx-culiu-muxu",
+              "count": 1
+            },
+            {
+              "dishId": "dish-cx-xilanhua",
+              "count": 1
+            },
+            {
+              "dishId": "dish-cx-shousibaocai",
+              "count": 1
+            },
+            {
+              "dishId": "dish-cx-rice",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "dishId": "dish-chuanxiang-set-aoerliang-jiding",
+          "name": "奥尔良鸡丁套餐",
+          "kind": "combo",
+          "category": "protein",
+          "riceDish": false,
+          "riceIncluded": true,
+          "nutrition": {
+            "energyKcal": 571,
+            "proteinDg": 216,
+            "fatDg": 244,
+            "carbDg": 678
+          },
+          "nutritionBasis": {
+            "source": "照片与典型份量估算",
+            "portionAssumption": "主菜奥尔良鸡丁（生去骨带皮鸡腿肉80g + 青椒20g + 胡萝卜20g + 烹调大豆油6g + 白砂糖4g + 淀粉/裹糊3g + 生抽/调味老抽酱油5g） + 清炒西蓝花70g + 手撕包菜70g + 熟白米饭200g",
+            "estimated": true,
+            "note": "依据川湘小厨门头标牌【11元档】明确格式'指定主菜+任选两素+米'构建之完整套餐；两素采用台面清晰可见之清炒西蓝花与手撕包菜为透明典型搭配假设，非店员确认组合；米饭按立柱小份200g计一次，不含无限续饭；非后厨实测化验值；T05C01接入：保留 T03g01 中心值，按组件整数合计与本值差异≤2 单位属估算舍入，App 只显示核心返回的该中心值，不在前端另算组件合计。"
+          },
+          "components": [
+            {
+              "dishId": "dish-cx-aoerliang-jiding",
+              "count": 1
+            },
+            {
+              "dishId": "dish-cx-xilanhua",
+              "count": 1
+            },
+            {
+              "dishId": "dish-cx-shousibaocai",
+              "count": 1
+            },
+            {
+              "dishId": "dish-cx-rice",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "dishId": "dish-chuanxiang-set-hupi-jitui",
+          "name": "虎皮鸡腿套餐",
+          "kind": "combo",
+          "category": "protein",
+          "riceDish": false,
+          "riceIncluded": true,
+          "nutrition": {
+            "energyKcal": 626,
+            "proteinDg": 373,
+            "fatDg": 251,
+            "carbDg": 616
+          },
+          "nutritionBasis": {
+            "source": "照片与典型份量估算",
+            "portionAssumption": "主菜虎皮鸡腿（熟卤鸡腿肉115g + 烹调大豆油5g + 烧味/红烧卤汁10g + 白砂糖2g） + 清炒西蓝花70g + 手撕包菜70g + 熟白米饭200g",
+            "estimated": true,
+            "note": "依据川湘小厨门头标牌【11元档】明确格式'指定主菜+任选两素+米'构建之完整套餐；两素采用台面清晰可见之清炒西蓝花与手撕包菜为透明典型搭配假设，非店员确认组合；米饭按立柱小份200g计一次，不含无限续饭；非后厨实测化验值；T05C01接入：保留 T03g01 中心值，按组件整数合计与本值差异≤2 单位属估算舍入，App 只显示核心返回的该中心值，不在前端另算组件合计。"
+          },
+          "components": [
+            {
+              "dishId": "dish-cx-hupi-jitui",
+              "count": 1
+            },
+            {
+              "dishId": "dish-cx-xilanhua",
+              "count": 1
+            },
+            {
+              "dishId": "dish-cx-shousibaocai",
+              "count": 1
+            },
+            {
+              "dishId": "dish-cx-rice",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "offers": [
+        {
+          "offerId": "offer-wuhan-hotdry-noodles",
+          "dishId": "dish-wuhan-hotdry-noodles",
+          "windowId": "w-wuhan-hotdry-noodles",
+          "mealWindows": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "portionCode": "full",
+          "portionRatioNum": 1,
+          "portionRatioDen": 1,
+          "priceCents": 800,
+          "priceBasis": "unitPrice"
+        },
+        {
+          "offerId": "offer-southern-wonton-small",
+          "dishId": "dish-southern-wonton-small",
+          "windowId": "w-wuhan-hotdry-noodles",
+          "mealWindows": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "portionCode": "full",
+          "portionRatioNum": 1,
+          "portionRatioDen": 1,
+          "priceCents": 500,
+          "priceBasis": "unitPrice"
+        },
+        {
+          "offerId": "offer-southern-wonton-large",
+          "dishId": "dish-southern-wonton-large",
+          "windowId": "w-wuhan-hotdry-noodles",
+          "mealWindows": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "portionCode": "full",
+          "portionRatioNum": 1,
+          "portionRatioDen": 1,
+          "priceCents": 800,
+          "priceBasis": "unitPrice"
+        },
+        {
+          "offerId": "offer-shaomai",
+          "dishId": "dish-shaomai",
+          "windowId": "w-wuhan-hotdry-noodles",
+          "mealWindows": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "portionCode": "full",
+          "portionRatioNum": 1,
+          "portionRatioDen": 1,
+          "priceCents": 600,
+          "priceBasis": "unitPrice"
+        },
+        {
+          "offerId": "offer-egg-soup",
+          "dishId": "dish-egg-soup",
+          "windowId": "w-wuhan-hotdry-noodles",
+          "mealWindows": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ],
+          "portionCode": "full",
+          "portionRatioNum": 1,
+          "portionRatioDen": 1,
+          "priceCents": 300,
+          "priceBasis": "unitPrice"
+        },
+        {
+          "offerId": "offer-chuanxiang-set-culiu-muxu",
+          "dishId": "dish-chuanxiang-set-culiu-muxu",
+          "windowId": "w-chuanxiang-xiaochu",
+          "mealWindows": [
+            "lunch",
+            "dinner"
+          ],
+          "portionCode": "full",
+          "portionRatioNum": 1,
+          "portionRatioDen": 1,
+          "priceCents": 1100,
+          "priceBasis": "comboTotal"
+        },
+        {
+          "offerId": "offer-chuanxiang-set-aoerliang-jiding",
+          "dishId": "dish-chuanxiang-set-aoerliang-jiding",
+          "windowId": "w-chuanxiang-xiaochu",
+          "mealWindows": [
+            "lunch",
+            "dinner"
+          ],
+          "portionCode": "full",
+          "portionRatioNum": 1,
+          "portionRatioDen": 1,
+          "priceCents": 1100,
+          "priceBasis": "comboTotal"
+        },
+        {
+          "offerId": "offer-chuanxiang-set-hupi-jitui",
+          "dishId": "dish-chuanxiang-set-hupi-jitui",
+          "windowId": "w-chuanxiang-xiaochu",
+          "mealWindows": [
+            "lunch",
+            "dinner"
+          ],
+          "portionCode": "full",
+          "portionRatioNum": 1,
+          "portionRatioDen": 1,
+          "priceCents": 1100,
+          "priceBasis": "comboTotal"
+        }
+      ],
+      "comboRules": [],
+      "catalogHash": "sha256:5c102952231e30740a1dd30f366931f21b5c02de0ca9ead5c62b4a983ba6d088"
+    },
+    "plannerConfig": {
+      "algorithm": "greedy",
+      "strategies": [
+        "primary"
+      ],
+      "budgetCents": 1800,
+      "maxItemsPerMeal": 3,
+      "limits": {
+        "maxMealCandidatesPerMeal": 256,
+        "maxDpStates": 10,
+        "maxSearchNodes": 50000,
+        "wallClockMs": null
+      }
+    },
+    "planningMeals": [
+      "lunch"
+    ],
+    "state": {
+      "soldOut": [],
+      "windowLocks": [],
+      "itemLocks": [],
+      "endedMeals": [],
+      "activeLogs": []
+    }
+  },
+  "targets": {
+    "daily": {
+      "energyKcal": 2633,
+      "proteinDg": 840,
+      "fatDg": 790,
+      "carbDg": 3965
+    },
+    "mealReference": {
+      "breakfast": {
+        "energyKcal": 790,
+        "proteinDg": 252,
+        "fatDg": 237,
+        "carbDg": 1190
+      },
+      "lunch": {
+        "energyKcal": 1053,
+        "proteinDg": 336,
+        "fatDg": 316,
+        "carbDg": 1586
+      },
+      "dinner": {
+        "energyKcal": 790,
+        "proteinDg": 252,
+        "fatDg": 237,
+        "carbDg": 1190
+      }
+    },
+    "source": {
+      "formula": "mifflin-st-jeor",
+      "formulaLabel": "估算静息能量消耗（REE）",
+      "reeMkcal": 1698750,
+      "tdeeMkcal": 2633063,
+      "deficitMkcal": 0,
+      "activityFactorPermille": 1550,
+      "goal": "maintain"
+    }
+  },
+  "candidates": [
+    {
+      "id": "c1",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-egg-soup"
+      ],
+      "nutrition": {
+        "energyKcal": 108,
+        "proteinDg": 67,
+        "fatDg": 69,
+        "carbDg": 49
+      },
+      "priceCents": 300,
+      "overBudget": false,
+      "mealDeviationBp": 8622,
+      "deviationBp": 9449,
+      "categoryCoverage": 1,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:5f11305caa094b6f54d9782b21111101c6a2f0e1faaeea2d5094385f168d06ed"
+    },
+    {
+      "id": "c2",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-shaomai"
+      ],
+      "nutrition": {
+        "energyKcal": 435,
+        "proteinDg": 96,
+        "fatDg": 177,
+        "carbDg": 599
+      },
+      "priceCents": 600,
+      "overBudget": false,
+      "mealDeviationBp": 5909,
+      "deviationBp": 8363,
+      "categoryCoverage": 1,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:86a2875d581d27c768050ec69ca65a67edd0026d719a73397d4859782721886a"
+    },
+    {
+      "id": "c3",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-southern-wonton-large"
+      ],
+      "nutrition": {
+        "energyKcal": 416,
+        "proteinDg": 185,
+        "fatDg": 205,
+        "carbDg": 402
+      },
+      "priceCents": 800,
+      "overBudget": false,
+      "mealDeviationBp": 5380,
+      "deviationBp": 8152,
+      "categoryCoverage": 1,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:34693950007abff169b366b12da74313217e487591b756cd45cf529067fff7d7"
+    },
+    {
+      "id": "c4",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-southern-wonton-small"
+      ],
+      "nutrition": {
+        "energyKcal": 263,
+        "proteinDg": 116,
+        "fatDg": 131,
+        "carbDg": 251
+      },
+      "priceCents": 500,
+      "overBudget": false,
+      "mealDeviationBp": 7081,
+      "deviationBp": 8832,
+      "categoryCoverage": 1,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:e1d3dc3e8163803bb89cf030376b9b62db08bdc00a4eeeee682a8f360d7c1fda"
+    },
+    {
+      "id": "c5",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "nutrition": {
+        "energyKcal": 506,
+        "proteinDg": 137,
+        "fatDg": 163,
+        "carbDg": 756
+      },
+      "priceCents": 800,
+      "overBudget": false,
+      "mealDeviationBp": 5298,
+      "deviationBp": 8119,
+      "categoryCoverage": 1,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:c7ab3e028ea9d7a878a8569bae7391f85869a5a2361570b73860cb066c212fe5"
+    },
+    {
+      "id": "c6",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-shaomai"
+      ],
+      "nutrition": {
+        "energyKcal": 543,
+        "proteinDg": 163,
+        "fatDg": 246,
+        "carbDg": 648
+      },
+      "priceCents": 900,
+      "overBudget": false,
+      "mealDeviationBp": 4531,
+      "deviationBp": 7812,
+      "categoryCoverage": 2,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:96930d98ce39b9cffd7a3eb2361fcb129e8b3ca14d1e652cb97c0ea6476c8600"
+    },
+    {
+      "id": "c7",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-southern-wonton-large"
+      ],
+      "nutrition": {
+        "energyKcal": 524,
+        "proteinDg": 252,
+        "fatDg": 274,
+        "carbDg": 451
+      },
+      "priceCents": 1100,
+      "overBudget": false,
+      "mealDeviationBp": 4002,
+      "deviationBp": 7601,
+      "categoryCoverage": 2,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:c1a082e686c381543dccd24fa3e8c43059db983967dc4585e1a47270fd2a4461"
+    },
+    {
+      "id": "c8",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-southern-wonton-small"
+      ],
+      "nutrition": {
+        "energyKcal": 371,
+        "proteinDg": 183,
+        "fatDg": 200,
+        "carbDg": 300
+      },
+      "priceCents": 800,
+      "overBudget": false,
+      "mealDeviationBp": 5702,
+      "deviationBp": 8281,
+      "categoryCoverage": 2,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:f9eeef53a731819d6c97391cd540d38c618de85343656fc0caf64ef6027c41da"
+    },
+    {
+      "id": "c9",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "nutrition": {
+        "energyKcal": 614,
+        "proteinDg": 204,
+        "fatDg": 232,
+        "carbDg": 805
+      },
+      "priceCents": 1100,
+      "overBudget": false,
+      "mealDeviationBp": 3920,
+      "deviationBp": 7568,
+      "categoryCoverage": 2,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:94f434038aa2f31c90800d34d8732476d3b3c2b6ba9601da8e31e4942675f051"
+    },
+    {
+      "id": "c10",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-shaomai",
+        "offer-southern-wonton-large"
+      ],
+      "nutrition": {
+        "energyKcal": 851,
+        "proteinDg": 281,
+        "fatDg": 382,
+        "carbDg": 1001
+      },
+      "priceCents": 1400,
+      "overBudget": false,
+      "mealDeviationBp": 2333,
+      "deviationBp": 6516,
+      "categoryCoverage": 1,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:119647a333c15e36b6901858f95dbb27b6ad4c3714724cc1ee05f2e4fd70939f"
+    },
+    {
+      "id": "c11",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-shaomai",
+        "offer-southern-wonton-small"
+      ],
+      "nutrition": {
+        "energyKcal": 698,
+        "proteinDg": 212,
+        "fatDg": 308,
+        "carbDg": 850
+      },
+      "priceCents": 1100,
+      "overBudget": false,
+      "mealDeviationBp": 2989,
+      "deviationBp": 7195,
+      "categoryCoverage": 1,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:5358c59319b4e3df4f3dea626149f922a2c9302e7dda30426eae1a465792ce10"
+    },
+    {
+      "id": "c12",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-shaomai",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "nutrition": {
+        "energyKcal": 941,
+        "proteinDg": 233,
+        "fatDg": 340,
+        "carbDg": 1355
+      },
+      "priceCents": 1400,
+      "overBudget": false,
+      "mealDeviationBp": 1586,
+      "deviationBp": 6484,
+      "categoryCoverage": 1,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:42ed7b021fb32a365606576d75b42979cf434696e81d925b0059e767b63216fe"
+    },
+    {
+      "id": "c13",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-southern-wonton-large",
+        "offer-southern-wonton-small"
+      ],
+      "nutrition": {
+        "energyKcal": 679,
+        "proteinDg": 301,
+        "fatDg": 336,
+        "carbDg": 653
+      },
+      "priceCents": 1300,
+      "overBudget": false,
+      "mealDeviationBp": 2777,
+      "deviationBp": 6984,
+      "categoryCoverage": 1,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:54872aaeaf5e18f798bcf98cf7ce55e4e0704667785c3606780df10dd6c8b228"
+    },
+    {
+      "id": "c14",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-southern-wonton-large",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "nutrition": {
+        "energyKcal": 922,
+        "proteinDg": 322,
+        "fatDg": 368,
+        "carbDg": 1158
+      },
+      "priceCents": 1600,
+      "overBudget": false,
+      "mealDeviationBp": 1501,
+      "deviationBp": 6272,
+      "categoryCoverage": 1,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:7c390431e8eb2b7ede60dd3a9aef8853e142e492116ea15e4c214563ed95fe7f"
+    },
+    {
+      "id": "c15",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-southern-wonton-small",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "nutrition": {
+        "energyKcal": 769,
+        "proteinDg": 253,
+        "fatDg": 294,
+        "carbDg": 1007
+      },
+      "priceCents": 1300,
+      "overBudget": false,
+      "mealDeviationBp": 2379,
+      "deviationBp": 6952,
+      "categoryCoverage": 1,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:bec7ede310ce703ea553334a45912e2555a9c033bde22f4b52d6f70d4bf0a019"
+    },
+    {
+      "id": "c16",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-shaomai",
+        "offer-southern-wonton-large"
+      ],
+      "nutrition": {
+        "energyKcal": 959,
+        "proteinDg": 348,
+        "fatDg": 451,
+        "carbDg": 1050
+      },
+      "priceCents": 1700,
+      "overBudget": false,
+      "mealDeviationBp": 2225,
+      "deviationBp": 5964,
+      "categoryCoverage": 2,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:89e46e9d1deb7264f478933d5a7b80767300cc3a02e13e17d936cd3bafa75fa9"
+    },
+    {
+      "id": "c17",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-shaomai",
+        "offer-southern-wonton-small"
+      ],
+      "nutrition": {
+        "energyKcal": 806,
+        "proteinDg": 279,
+        "fatDg": 377,
+        "carbDg": 899
+      },
+      "priceCents": 1400,
+      "overBudget": false,
+      "mealDeviationBp": 2576,
+      "deviationBp": 6645,
+      "categoryCoverage": 2,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:06c4ff9892ccfef8db07f7602740bb66146c7d39f15121ec0a72587b891510ed"
+    },
+    {
+      "id": "c18",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-shaomai",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "nutrition": {
+        "energyKcal": 1049,
+        "proteinDg": 300,
+        "fatDg": 409,
+        "carbDg": 1404
+      },
+      "priceCents": 1700,
+      "overBudget": false,
+      "mealDeviationBp": 1300,
+      "deviationBp": 5932,
+      "categoryCoverage": 2,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:e5697aa0f45c9646edcc8a7061471b82cfb1589bb2f06d9a812d933bf311b01d"
+    },
+    {
+      "id": "c19",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-southern-wonton-large",
+        "offer-southern-wonton-small"
+      ],
+      "nutrition": {
+        "energyKcal": 787,
+        "proteinDg": 368,
+        "fatDg": 405,
+        "carbDg": 702
+      },
+      "priceCents": 1600,
+      "overBudget": false,
+      "mealDeviationBp": 2967,
+      "deviationBp": 6433,
+      "categoryCoverage": 2,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:f4837891c693b422225e649ee9f8ffcc7bf2144db36b13d70efd9c1c82d05be0"
+    },
+    {
+      "id": "c20",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-southern-wonton-large",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "nutrition": {
+        "energyKcal": 1030,
+        "proteinDg": 389,
+        "fatDg": 437,
+        "carbDg": 1207
+      },
+      "priceCents": 1900,
+      "overBudget": true,
+      "mealDeviationBp": 2003,
+      "deviationBp": 5720,
+      "categoryCoverage": 2,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:a2bdfea6b70a46768f5ede62ab4070072fecfb0a9c0d14d7483cdd270cd0aa3f"
+    },
+    {
+      "id": "c21",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-southern-wonton-small",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "nutrition": {
+        "energyKcal": 877,
+        "proteinDg": 320,
+        "fatDg": 363,
+        "carbDg": 1056
+      },
+      "priceCents": 1600,
+      "overBudget": false,
+      "mealDeviationBp": 1744,
+      "deviationBp": 6400,
+      "categoryCoverage": 2,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:09ad20f9a32aa98d28abc44ce68a80cc254495fd42cbb92e71d9c335403d04fb"
+    },
+    {
+      "id": "c22",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-shaomai",
+        "offer-southern-wonton-large",
+        "offer-southern-wonton-small"
+      ],
+      "nutrition": {
+        "energyKcal": 1114,
+        "proteinDg": 397,
+        "fatDg": 513,
+        "carbDg": 1252
+      },
+      "priceCents": 1900,
+      "overBudget": true,
+      "mealDeviationBp": 2684,
+      "deviationBp": 5348,
+      "categoryCoverage": 1,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:9478ce08388d4d775fc522bb4fec55d2a187671fc734bbfd67a02bdd69790a2e"
+    },
+    {
+      "id": "c23",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-shaomai",
+        "offer-southern-wonton-large",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "nutrition": {
+        "energyKcal": 1357,
+        "proteinDg": 418,
+        "fatDg": 545,
+        "carbDg": 1757
+      },
+      "priceCents": 2200,
+      "overBudget": true,
+      "mealDeviationBp": 3414,
+      "deviationBp": 4635,
+      "categoryCoverage": 1,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:21cfd40ff9b43787e78cde19d64b1cfe3ad813fc05c695a3f6adfd12a18a3dc1"
+    },
+    {
+      "id": "c24",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-shaomai",
+        "offer-southern-wonton-small",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "nutrition": {
+        "energyKcal": 1204,
+        "proteinDg": 349,
+        "fatDg": 471,
+        "carbDg": 1606
+      },
+      "priceCents": 1900,
+      "overBudget": true,
+      "mealDeviationBp": 1713,
+      "deviationBp": 5314,
+      "categoryCoverage": 1,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:3b8482f20e87b325115f3601589fcc006341afce8c296014c7728ea7df0fc763"
+    },
+    {
+      "id": "c25",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-southern-wonton-large",
+        "offer-southern-wonton-small",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "nutrition": {
+        "energyKcal": 1185,
+        "proteinDg": 438,
+        "fatDg": 499,
+        "carbDg": 1409
+      },
+      "priceCents": 2100,
+      "overBudget": true,
+      "mealDeviationBp": 2799,
+      "deviationBp": 5104,
+      "categoryCoverage": 1,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:8c4d0a19cc33748d9696caa9aed25d12747e617e0fe9bc76fdc7f5587d9006e1"
+    },
+    {
+      "id": "c26",
+      "windowId": "w-chuanxiang-xiaochu",
+      "offerIds": [
+        "offer-chuanxiang-set-aoerliang-jiding"
+      ],
+      "nutrition": {
+        "energyKcal": 571,
+        "proteinDg": 216,
+        "fatDg": 244,
+        "carbDg": 678
+      },
+      "priceCents": 1100,
+      "overBudget": false,
+      "mealDeviationBp": 4038,
+      "deviationBp": 7616,
+      "categoryCoverage": 3,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:386a3d8c6bccec1ec72be66628e156c429580c7b0f46ff28a6c57cebe29559ba"
+    },
+    {
+      "id": "c27",
+      "windowId": "w-chuanxiang-xiaochu",
+      "offerIds": [
+        "offer-chuanxiang-set-culiu-muxu"
+      ],
+      "nutrition": {
+        "energyKcal": 561,
+        "proteinDg": 237,
+        "fatDg": 219,
+        "carbDg": 688
+      },
+      "priceCents": 1100,
+      "overBudget": false,
+      "mealDeviationBp": 4088,
+      "deviationBp": 7635,
+      "categoryCoverage": 3,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:8a34dc8de161de341b13e22a9932e2a56b10a6c9e25301d0bdb02670721ed60d"
+    },
+    {
+      "id": "c28",
+      "windowId": "w-chuanxiang-xiaochu",
+      "offerIds": [
+        "offer-chuanxiang-set-hupi-jitui"
+      ],
+      "nutrition": {
+        "energyKcal": 626,
+        "proteinDg": 373,
+        "fatDg": 251,
+        "carbDg": 616
+      },
+      "priceCents": 1100,
+      "overBudget": false,
+      "mealDeviationBp": 3332,
+      "deviationBp": 7114,
+      "categoryCoverage": 3,
+      "repeatedDishCount": 0,
+      "unknownCategoryCount": 0,
+      "planKey": "plan:3762d9031428fea05fe874d0de22415e801283986303f6b1bd6a7a0b16c03235"
+    }
+  ],
+  "greedyFrames": [
+    {
+      "step": 1,
+      "phase": "seed",
+      "narration": "从单点候选中选午餐营养偏差最小的一项，偏差相同取较低价。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c5",
+        "offerIds": [
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c5",
+        "offerIds": [
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 800,
+        "energyKcal": 506,
+        "deviationBp": 8119
+      },
+      "windowId": "w-wuhan-hotdry-noodles",
+      "capMode": "uncapped"
+    },
+    {
+      "step": 2,
+      "phase": "extend",
+      "narration": "保留已选菜品，只增加一项。从能严格降低午餐偏差的合法扩展中选最优。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c14",
+        "offerIds": [
+          "offer-southern-wonton-large",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c9",
+        "c12",
+        "c14",
+        "c15"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c14",
+        "offerIds": [
+          "offer-southern-wonton-large",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1600,
+        "energyKcal": 922,
+        "deviationBp": 6272
+      },
+      "windowId": "w-wuhan-hotdry-noodles",
+      "capMode": "uncapped",
+      "previousCandidateId": "c5"
+    },
+    {
+      "step": 3,
+      "phase": "stop",
+      "narration": "没有同时满足本轮约束并严格降低午餐偏差的扩展，保留当前组合。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c14",
+        "offerIds": [
+          "offer-southern-wonton-large",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c20",
+        "c23",
+        "c25"
+      ],
+      "pruned": [
+        "c20",
+        "c23",
+        "c25"
+      ],
+      "currentBest": {
+        "candidateId": "c14",
+        "offerIds": [
+          "offer-southern-wonton-large",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1600,
+        "energyKcal": 922,
+        "deviationBp": 6272
+      },
+      "windowId": "w-wuhan-hotdry-noodles",
+      "capMode": "uncapped",
+      "previousCandidateId": "c14"
+    },
+    {
+      "step": 4,
+      "phase": "seed",
+      "narration": "从单点候选中选午餐营养偏差最小的一项，偏差相同取较低价。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c28",
+        "offerIds": [
+          "offer-chuanxiang-set-hupi-jitui"
+        ]
+      },
+      "stateTable": [
+        "c26",
+        "c27",
+        "c28"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c28",
+        "offerIds": [
+          "offer-chuanxiang-set-hupi-jitui"
+        ],
+        "priceCents": 1100,
+        "energyKcal": 626,
+        "deviationBp": 7114
+      },
+      "windowId": "w-chuanxiang-xiaochu",
+      "capMode": "uncapped"
+    },
+    {
+      "step": 5,
+      "phase": "stop",
+      "narration": "没有同时满足本轮约束并严格降低午餐偏差的扩展，保留当前组合。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c28",
+        "offerIds": [
+          "offer-chuanxiang-set-hupi-jitui"
+        ]
+      },
+      "stateTable": [],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c28",
+        "offerIds": [
+          "offer-chuanxiang-set-hupi-jitui"
+        ],
+        "priceCents": 1100,
+        "energyKcal": 626,
+        "deviationBp": 7114
+      },
+      "windowId": "w-chuanxiang-xiaochu",
+      "capMode": "uncapped",
+      "previousCandidateId": "c28"
+    },
+    {
+      "step": 6,
+      "phase": "seed",
+      "narration": "从单点候选中选午餐营养偏差最小的一项，偏差相同取较低价。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c5",
+        "offerIds": [
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c5",
+        "offerIds": [
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 800,
+        "energyKcal": 506,
+        "deviationBp": 8119
+      },
+      "windowId": "w-wuhan-hotdry-noodles",
+      "capMode": "budgeted"
+    },
+    {
+      "step": 7,
+      "phase": "extend",
+      "narration": "保留已选菜品，只增加一项。从能严格降低午餐偏差的合法扩展中选最优。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c14",
+        "offerIds": [
+          "offer-southern-wonton-large",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c9",
+        "c12",
+        "c14",
+        "c15"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c14",
+        "offerIds": [
+          "offer-southern-wonton-large",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1600,
+        "energyKcal": 922,
+        "deviationBp": 6272
+      },
+      "windowId": "w-wuhan-hotdry-noodles",
+      "capMode": "budgeted",
+      "previousCandidateId": "c5"
+    },
+    {
+      "step": 8,
+      "phase": "stop",
+      "narration": "没有同时满足本轮约束并严格降低午餐偏差的扩展，保留当前组合。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c14",
+        "offerIds": [
+          "offer-southern-wonton-large",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c20",
+        "c23",
+        "c25"
+      ],
+      "pruned": [
+        "c20",
+        "c23",
+        "c25"
+      ],
+      "currentBest": {
+        "candidateId": "c14",
+        "offerIds": [
+          "offer-southern-wonton-large",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1600,
+        "energyKcal": 922,
+        "deviationBp": 6272
+      },
+      "windowId": "w-wuhan-hotdry-noodles",
+      "capMode": "budgeted",
+      "previousCandidateId": "c14"
+    },
+    {
+      "step": 9,
+      "phase": "seed",
+      "narration": "从单点候选中选午餐营养偏差最小的一项，偏差相同取较低价。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c28",
+        "offerIds": [
+          "offer-chuanxiang-set-hupi-jitui"
+        ]
+      },
+      "stateTable": [
+        "c26",
+        "c27",
+        "c28"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c28",
+        "offerIds": [
+          "offer-chuanxiang-set-hupi-jitui"
+        ],
+        "priceCents": 1100,
+        "energyKcal": 626,
+        "deviationBp": 7114
+      },
+      "windowId": "w-chuanxiang-xiaochu",
+      "capMode": "budgeted"
+    },
+    {
+      "step": 10,
+      "phase": "stop",
+      "narration": "没有同时满足本轮约束并严格降低午餐偏差的扩展，保留当前组合。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c28",
+        "offerIds": [
+          "offer-chuanxiang-set-hupi-jitui"
+        ]
+      },
+      "stateTable": [],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c28",
+        "offerIds": [
+          "offer-chuanxiang-set-hupi-jitui"
+        ],
+        "priceCents": 1100,
+        "energyKcal": 626,
+        "deviationBp": 7114
+      },
+      "windowId": "w-chuanxiang-xiaochu",
+      "capMode": "budgeted",
+      "previousCandidateId": "c28"
+    },
+    {
+      "step": 11,
+      "phase": "result",
+      "narration": "比较两轮各窗口留下的方案。先看是否在预算内，再按全天营养偏差和主推荐规则排序。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c14",
+        "offerIds": [
+          "offer-southern-wonton-large",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c14",
+        "c28"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c14",
+        "offerIds": [
+          "offer-southern-wonton-large",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1600,
+        "energyKcal": 922,
+        "deviationBp": 6272
+      },
+      "budgetCents": 1800,
+      "localScore": "mealDeviationBp",
+      "finalScore": "deviationBp"
+    }
+  ],
+  "dpV1VsV2Frames": [
+    {
+      "step": 1,
+      "phase": "root",
+      "narration": "由空前缀接上午餐候选。每个候选产生一个包含营养、价格和多样性指标的终端状态。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": null,
+        "offerIds": []
+      },
+      "stateTable": [],
+      "pruned": [],
+      "currentBest": null
+    },
+    {
+      "step": 2,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c1",
+        "offerIds": [
+          "offer-egg-soup"
+        ]
+      },
+      "stateTable": [
+        "c1"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c1",
+        "offerIds": [
+          "offer-egg-soup"
+        ],
+        "priceCents": 300,
+        "energyKcal": 108,
+        "deviationBp": 9449
+      },
+      "v1": {
+        "visitedStateIds": [],
+        "cumulativeVisits": 0
+      },
+      "v2": {
+        "slot": 90,
+        "visitedStateIds": [],
+        "cumulativeVisits": 0
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 3,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c2",
+        "offerIds": [
+          "offer-shaomai"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c2",
+        "offerIds": [
+          "offer-shaomai"
+        ],
+        "priceCents": 600,
+        "energyKcal": 435,
+        "deviationBp": 8363
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1"
+        ],
+        "cumulativeVisits": 1
+      },
+      "v2": {
+        "slot": 83,
+        "visitedStateIds": [],
+        "cumulativeVisits": 0
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 4,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c3",
+        "offerIds": [
+          "offer-southern-wonton-large"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c3",
+        "offerIds": [
+          "offer-southern-wonton-large"
+        ],
+        "priceCents": 800,
+        "energyKcal": 416,
+        "deviationBp": 8152
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2"
+        ],
+        "cumulativeVisits": 3
+      },
+      "v2": {
+        "slot": 1,
+        "visitedStateIds": [],
+        "cumulativeVisits": 0
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 5,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c4",
+        "offerIds": [
+          "offer-southern-wonton-small"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c3",
+        "offerIds": [
+          "offer-southern-wonton-large"
+        ],
+        "priceCents": 800,
+        "energyKcal": 416,
+        "deviationBp": 8152
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "cumulativeVisits": 6
+      },
+      "v2": {
+        "slot": 93,
+        "visitedStateIds": [],
+        "cumulativeVisits": 0
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 6,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c5",
+        "offerIds": [
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c5",
+        "offerIds": [
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 800,
+        "energyKcal": 506,
+        "deviationBp": 8119
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ],
+        "cumulativeVisits": 10
+      },
+      "v2": {
+        "slot": 153,
+        "visitedStateIds": [],
+        "cumulativeVisits": 0
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 7,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c6",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c6",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai"
+        ],
+        "priceCents": 900,
+        "energyKcal": 543,
+        "deviationBp": 7812
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5"
+        ],
+        "cumulativeVisits": 15
+      },
+      "v2": {
+        "slot": 252,
+        "visitedStateIds": [],
+        "cumulativeVisits": 0
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 8,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c7",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-southern-wonton-large"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c7",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-southern-wonton-large"
+        ],
+        "priceCents": 1100,
+        "energyKcal": 524,
+        "deviationBp": 7601
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6"
+        ],
+        "cumulativeVisits": 21
+      },
+      "v2": {
+        "slot": 75,
+        "visitedStateIds": [],
+        "cumulativeVisits": 0
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 9,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c8",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-southern-wonton-small"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c7",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-southern-wonton-large"
+        ],
+        "priceCents": 1100,
+        "energyKcal": 524,
+        "deviationBp": 7601
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7"
+        ],
+        "cumulativeVisits": 28
+      },
+      "v2": {
+        "slot": 224,
+        "visitedStateIds": [],
+        "cumulativeVisits": 0
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 10,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c9",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c9",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1100,
+        "energyKcal": 614,
+        "deviationBp": 7568
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c8"
+        ],
+        "cumulativeVisits": 36
+      },
+      "v2": {
+        "slot": 223,
+        "visitedStateIds": [],
+        "cumulativeVisits": 0
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 11,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c10",
+        "offerIds": [
+          "offer-shaomai",
+          "offer-southern-wonton-large"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c10",
+        "offerIds": [
+          "offer-shaomai",
+          "offer-southern-wonton-large"
+        ],
+        "priceCents": 1400,
+        "energyKcal": 851,
+        "deviationBp": 6516
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c8",
+          "c9"
+        ],
+        "cumulativeVisits": 45
+      },
+      "v2": {
+        "slot": 133,
+        "visitedStateIds": [],
+        "cumulativeVisits": 0
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 12,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c11",
+        "offerIds": [
+          "offer-shaomai",
+          "offer-southern-wonton-small"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c10",
+        "offerIds": [
+          "offer-shaomai",
+          "offer-southern-wonton-large"
+        ],
+        "priceCents": 1400,
+        "energyKcal": 851,
+        "deviationBp": 6516
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c8",
+          "c9",
+          "c10"
+        ],
+        "cumulativeVisits": 55
+      },
+      "v2": {
+        "slot": 70,
+        "visitedStateIds": [],
+        "cumulativeVisits": 0
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 13,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c12",
+        "offerIds": [
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11",
+        "c12"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c12",
+        "offerIds": [
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1400,
+        "energyKcal": 941,
+        "deviationBp": 6484
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c8",
+          "c9",
+          "c10",
+          "c11"
+        ],
+        "cumulativeVisits": 66
+      },
+      "v2": {
+        "slot": 161,
+        "visitedStateIds": [],
+        "cumulativeVisits": 0
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 14,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c13",
+        "offerIds": [
+          "offer-southern-wonton-large",
+          "offer-southern-wonton-small"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11",
+        "c12",
+        "c13"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c12",
+        "offerIds": [
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1400,
+        "energyKcal": 941,
+        "deviationBp": 6484
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c8",
+          "c9",
+          "c10",
+          "c11",
+          "c12"
+        ],
+        "cumulativeVisits": 78
+      },
+      "v2": {
+        "slot": 13,
+        "visitedStateIds": [],
+        "cumulativeVisits": 0
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 15,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c14",
+        "offerIds": [
+          "offer-southern-wonton-large",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c14",
+        "offerIds": [
+          "offer-southern-wonton-large",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1600,
+        "energyKcal": 922,
+        "deviationBp": 6272
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c8",
+          "c9",
+          "c10",
+          "c11",
+          "c12",
+          "c13"
+        ],
+        "cumulativeVisits": 91
+      },
+      "v2": {
+        "slot": 49,
+        "visitedStateIds": [],
+        "cumulativeVisits": 0
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 16,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c15",
+        "offerIds": [
+          "offer-southern-wonton-small",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14",
+        "c15"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c14",
+        "offerIds": [
+          "offer-southern-wonton-large",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1600,
+        "energyKcal": 922,
+        "deviationBp": 6272
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c8",
+          "c9",
+          "c10",
+          "c11",
+          "c12",
+          "c13",
+          "c14"
+        ],
+        "cumulativeVisits": 105
+      },
+      "v2": {
+        "slot": 53,
+        "visitedStateIds": [],
+        "cumulativeVisits": 0
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 17,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c16",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-southern-wonton-large"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14",
+        "c15",
+        "c16"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c16",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-southern-wonton-large"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 959,
+        "deviationBp": 5964
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c8",
+          "c9",
+          "c10",
+          "c11",
+          "c12",
+          "c13",
+          "c14",
+          "c15"
+        ],
+        "cumulativeVisits": 120
+      },
+      "v2": {
+        "slot": 197,
+        "visitedStateIds": [],
+        "cumulativeVisits": 0
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 18,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c17",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-southern-wonton-small"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14",
+        "c15",
+        "c16",
+        "c17"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c16",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-southern-wonton-large"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 959,
+        "deviationBp": 5964
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c8",
+          "c9",
+          "c10",
+          "c11",
+          "c12",
+          "c13",
+          "c14",
+          "c15",
+          "c16"
+        ],
+        "cumulativeVisits": 136
+      },
+      "v2": {
+        "slot": 228,
+        "visitedStateIds": [],
+        "cumulativeVisits": 0
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 19,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14",
+        "c15",
+        "c16",
+        "c17",
+        "c18"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c8",
+          "c9",
+          "c10",
+          "c11",
+          "c12",
+          "c13",
+          "c14",
+          "c15",
+          "c16",
+          "c17"
+        ],
+        "cumulativeVisits": 153
+      },
+      "v2": {
+        "slot": 61,
+        "visitedStateIds": [],
+        "cumulativeVisits": 0
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 20,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c19",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-southern-wonton-large",
+          "offer-southern-wonton-small"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14",
+        "c15",
+        "c16",
+        "c17",
+        "c18",
+        "c19"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c8",
+          "c9",
+          "c10",
+          "c11",
+          "c12",
+          "c13",
+          "c14",
+          "c15",
+          "c16",
+          "c17",
+          "c18"
+        ],
+        "cumulativeVisits": 171
+      },
+      "v2": {
+        "slot": 27,
+        "visitedStateIds": [],
+        "cumulativeVisits": 0
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 21,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c20",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-southern-wonton-large",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14",
+        "c15",
+        "c16",
+        "c17",
+        "c18",
+        "c19",
+        "c20"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c8",
+          "c9",
+          "c10",
+          "c11",
+          "c12",
+          "c13",
+          "c14",
+          "c15",
+          "c16",
+          "c17",
+          "c18",
+          "c19"
+        ],
+        "cumulativeVisits": 190
+      },
+      "v2": {
+        "slot": 178,
+        "visitedStateIds": [],
+        "cumulativeVisits": 0
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 22,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c21",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-southern-wonton-small",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14",
+        "c15",
+        "c16",
+        "c17",
+        "c18",
+        "c19",
+        "c20",
+        "c21"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c8",
+          "c9",
+          "c10",
+          "c11",
+          "c12",
+          "c13",
+          "c14",
+          "c15",
+          "c16",
+          "c17",
+          "c18",
+          "c19",
+          "c20"
+        ],
+        "cumulativeVisits": 210
+      },
+      "v2": {
+        "slot": 28,
+        "visitedStateIds": [],
+        "cumulativeVisits": 0
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 23,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c22",
+        "offerIds": [
+          "offer-shaomai",
+          "offer-southern-wonton-large",
+          "offer-southern-wonton-small"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14",
+        "c15",
+        "c16",
+        "c17",
+        "c18",
+        "c19",
+        "c20",
+        "c21",
+        "c22"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c8",
+          "c9",
+          "c10",
+          "c11",
+          "c12",
+          "c13",
+          "c14",
+          "c15",
+          "c16",
+          "c17",
+          "c18",
+          "c19",
+          "c20",
+          "c21"
+        ],
+        "cumulativeVisits": 231
+      },
+      "v2": {
+        "slot": 93,
+        "visitedStateIds": [
+          "c4"
+        ],
+        "cumulativeVisits": 1
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 24,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c23",
+        "offerIds": [
+          "offer-shaomai",
+          "offer-southern-wonton-large",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14",
+        "c15",
+        "c16",
+        "c17",
+        "c18",
+        "c19",
+        "c20",
+        "c21",
+        "c22",
+        "c23"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c8",
+          "c9",
+          "c10",
+          "c11",
+          "c12",
+          "c13",
+          "c14",
+          "c15",
+          "c16",
+          "c17",
+          "c18",
+          "c19",
+          "c20",
+          "c21",
+          "c22"
+        ],
+        "cumulativeVisits": 253
+      },
+      "v2": {
+        "slot": 167,
+        "visitedStateIds": [],
+        "cumulativeVisits": 1
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 25,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c24",
+        "offerIds": [
+          "offer-shaomai",
+          "offer-southern-wonton-small",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14",
+        "c15",
+        "c16",
+        "c17",
+        "c18",
+        "c19",
+        "c20",
+        "c21",
+        "c22",
+        "c23",
+        "c24"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c8",
+          "c9",
+          "c10",
+          "c11",
+          "c12",
+          "c13",
+          "c14",
+          "c15",
+          "c16",
+          "c17",
+          "c18",
+          "c19",
+          "c20",
+          "c21",
+          "c22",
+          "c23"
+        ],
+        "cumulativeVisits": 276
+      },
+      "v2": {
+        "slot": 110,
+        "visitedStateIds": [],
+        "cumulativeVisits": 1
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 26,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c25",
+        "offerIds": [
+          "offer-southern-wonton-large",
+          "offer-southern-wonton-small",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14",
+        "c15",
+        "c16",
+        "c17",
+        "c18",
+        "c19",
+        "c20",
+        "c21",
+        "c22",
+        "c23",
+        "c24",
+        "c25"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c8",
+          "c9",
+          "c10",
+          "c11",
+          "c12",
+          "c13",
+          "c14",
+          "c15",
+          "c16",
+          "c17",
+          "c18",
+          "c19",
+          "c20",
+          "c21",
+          "c22",
+          "c23",
+          "c24"
+        ],
+        "cumulativeVisits": 300
+      },
+      "v2": {
+        "slot": 30,
+        "visitedStateIds": [],
+        "cumulativeVisits": 1
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 27,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c26",
+        "offerIds": [
+          "offer-chuanxiang-set-aoerliang-jiding"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14",
+        "c15",
+        "c16",
+        "c17",
+        "c18",
+        "c19",
+        "c20",
+        "c21",
+        "c22",
+        "c23",
+        "c24",
+        "c25",
+        "c26"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c8",
+          "c9",
+          "c10",
+          "c11",
+          "c12",
+          "c13",
+          "c14",
+          "c15",
+          "c16",
+          "c17",
+          "c18",
+          "c19",
+          "c20",
+          "c21",
+          "c22",
+          "c23",
+          "c24",
+          "c25"
+        ],
+        "cumulativeVisits": 325
+      },
+      "v2": {
+        "slot": 183,
+        "visitedStateIds": [],
+        "cumulativeVisits": 1
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 28,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c27",
+        "offerIds": [
+          "offer-chuanxiang-set-culiu-muxu"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14",
+        "c15",
+        "c16",
+        "c17",
+        "c18",
+        "c19",
+        "c20",
+        "c21",
+        "c22",
+        "c23",
+        "c24",
+        "c25",
+        "c26",
+        "c27"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c8",
+          "c9",
+          "c10",
+          "c11",
+          "c12",
+          "c13",
+          "c14",
+          "c15",
+          "c16",
+          "c17",
+          "c18",
+          "c19",
+          "c20",
+          "c21",
+          "c22",
+          "c23",
+          "c24",
+          "c25",
+          "c26"
+        ],
+        "cumulativeVisits": 351
+      },
+      "v2": {
+        "slot": 222,
+        "visitedStateIds": [],
+        "cumulativeVisits": 1
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 29,
+      "phase": "exact-dominance",
+      "narration": "精确支配检查未找到更优的同营养状态，保留该转移。左侧扫描全表，右侧只检查哈希槽链。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c28",
+        "offerIds": [
+          "offer-chuanxiang-set-hupi-jitui"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14",
+        "c15",
+        "c16",
+        "c17",
+        "c18",
+        "c19",
+        "c20",
+        "c21",
+        "c22",
+        "c23",
+        "c24",
+        "c25",
+        "c26",
+        "c27",
+        "c28"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "v1": {
+        "visitedStateIds": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c8",
+          "c9",
+          "c10",
+          "c11",
+          "c12",
+          "c13",
+          "c14",
+          "c15",
+          "c16",
+          "c17",
+          "c18",
+          "c19",
+          "c20",
+          "c21",
+          "c22",
+          "c23",
+          "c24",
+          "c25",
+          "c26",
+          "c27"
+        ],
+        "cumulativeVisits": 378
+      },
+      "v2": {
+        "slot": 205,
+        "visitedStateIds": [],
+        "cumulativeVisits": 1
+      },
+      "dominatedBy": null
+    },
+    {
+      "step": 30,
+      "phase": "quantize-merge",
+      "narration": "状态超限后按 20 kcal、50 dg 三项宏量营养素分桶。同桶保留启发式得分较低的代表。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c27",
+        "offerIds": [
+          "offer-chuanxiang-set-culiu-muxu"
+        ]
+      },
+      "stateTable": [
+        "c26",
+        "c27"
+      ],
+      "pruned": [
+        "c27"
+      ],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "bucketKey": [
+        28,
+        4,
+        4,
+        13
+      ],
+      "bucketVisits": [
+        111
+      ],
+      "representativeId": "c26",
+      "ranks": {
+        "c26": 403820,
+        "c27": 408820
+      }
+    },
+    {
+      "step": 31,
+      "phase": "state-cap",
+      "narration": "按前缀启发式分排序，留下上限以内的桶代表。截断后的结果可能是近似解。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": null,
+        "offerIds": []
+      },
+      "stateTable": [
+        "c18",
+        "c14",
+        "c12",
+        "c24",
+        "c21",
+        "c20",
+        "c16",
+        "c10",
+        "c15",
+        "c17"
+      ],
+      "pruned": [
+        "c22",
+        "c13",
+        "c25",
+        "c19",
+        "c11",
+        "c28",
+        "c23",
+        "c9",
+        "c7",
+        "c26",
+        "c6",
+        "c5",
+        "c3",
+        "c8",
+        "c2",
+        "c4",
+        "c1"
+      ],
+      "currentBest": null,
+      "bucketCount": 27,
+      "exactStateCount": 28,
+      "maxDpStates": 10
+    },
+    {
+      "step": 32,
+      "phase": "budget-witness",
+      "narration": "另把预算内的最低价组合送入终端比较，保留至少一份可负担方案。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c1",
+        "offerIds": [
+          "offer-egg-soup"
+        ]
+      },
+      "stateTable": [
+        "c18",
+        "c14",
+        "c12",
+        "c24",
+        "c21",
+        "c20",
+        "c16",
+        "c10",
+        "c15",
+        "c17"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c1",
+        "offerIds": [
+          "offer-egg-soup"
+        ],
+        "priceCents": 300,
+        "energyKcal": 108,
+        "deviationBp": 9449
+      }
+    },
+    {
+      "step": 33,
+      "phase": "result",
+      "narration": "对保留状态应用主推荐规则，从预算内方案中选全天营养偏差最低的组合。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c18",
+        "c14",
+        "c12",
+        "c24",
+        "c21",
+        "c20",
+        "c16",
+        "c10",
+        "c15",
+        "c17",
+        "c1"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "comparisons": {
+        "v1LinearVisits": 378,
+        "v2ChainVisits": 1
+      }
+    }
+  ],
+  "bnbFrames": [
+    {
+      "step": 1,
+      "phase": "root",
+      "narration": "同一批合法单餐候选按窗口和已选报价组织为讲解树。真实核心以餐次为层，单餐时直接访问终端候选。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": null,
+        "offerIds": []
+      },
+      "stateTable": [],
+      "pruned": [],
+      "currentBest": null
+    },
+    {
+      "step": 2,
+      "phase": "expand",
+      "narration": "展开当前分支，先探索最接近午餐参考目标的子分支。",
+      "highlight": {
+        "nodeId": "n1",
+        "candidateId": null,
+        "offerIds": []
+      },
+      "stateTable": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14",
+        "c15",
+        "c16",
+        "c17",
+        "c18",
+        "c19",
+        "c20",
+        "c21",
+        "c22",
+        "c23",
+        "c24",
+        "c25"
+      ],
+      "pruned": [],
+      "currentBest": null,
+      "nodeId": "n1",
+      "offerIds": [],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            108,
+            1357
+          ],
+          "proteinDg": [
+            67,
+            438
+          ],
+          "fatDg": [
+            69,
+            545
+          ],
+          "carbDg": [
+            49,
+            1757
+          ]
+        },
+        "priceLowerBoundCents": 300,
+        "deviationLowerBoundBp": 4575
+      }
+    },
+    {
+      "step": 3,
+      "phase": "expand",
+      "narration": "展开当前分支，先探索最接近午餐参考目标的子分支。",
+      "highlight": {
+        "nodeId": "n2",
+        "candidateId": null,
+        "offerIds": [
+          "offer-egg-soup"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c16",
+        "c17",
+        "c18",
+        "c19",
+        "c20",
+        "c21"
+      ],
+      "pruned": [],
+      "currentBest": null,
+      "nodeId": "n2",
+      "offerIds": [
+        "offer-egg-soup"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            108,
+            1049
+          ],
+          "proteinDg": [
+            67,
+            389
+          ],
+          "fatDg": [
+            69,
+            451
+          ],
+          "carbDg": [
+            49,
+            1404
+          ]
+        },
+        "priceLowerBoundCents": 300,
+        "deviationLowerBoundBp": 5534
+      }
+    },
+    {
+      "step": 4,
+      "phase": "evaluate",
+      "narration": "完整候选优于当前记录，更新最优解。",
+      "highlight": {
+        "nodeId": "n2",
+        "candidateId": "c1",
+        "offerIds": [
+          "offer-egg-soup"
+        ]
+      },
+      "stateTable": [
+        "c1",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c16",
+        "c17",
+        "c18",
+        "c19",
+        "c20",
+        "c21"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c1",
+        "offerIds": [
+          "offer-egg-soup"
+        ],
+        "priceCents": 300,
+        "energyKcal": 108,
+        "deviationBp": 9449
+      },
+      "nodeId": "n2",
+      "offerIds": [
+        "offer-egg-soup"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            108,
+            1049
+          ],
+          "proteinDg": [
+            67,
+            389
+          ],
+          "fatDg": [
+            69,
+            451
+          ],
+          "carbDg": [
+            49,
+            1404
+          ]
+        },
+        "priceLowerBoundCents": 300,
+        "deviationLowerBoundBp": 5534
+      }
+    },
+    {
+      "step": 5,
+      "phase": "expand",
+      "narration": "展开当前分支，先探索最接近午餐参考目标的子分支。",
+      "highlight": {
+        "nodeId": "n3",
+        "candidateId": null,
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai"
+        ]
+      },
+      "stateTable": [
+        "c6",
+        "c16",
+        "c17",
+        "c18"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c1",
+        "offerIds": [
+          "offer-egg-soup"
+        ],
+        "priceCents": 300,
+        "energyKcal": 108,
+        "deviationBp": 9449
+      },
+      "nodeId": "n3",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-shaomai"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            543,
+            1049
+          ],
+          "proteinDg": [
+            163,
+            348
+          ],
+          "fatDg": [
+            246,
+            451
+          ],
+          "carbDg": [
+            648,
+            1404
+          ]
+        },
+        "priceLowerBoundCents": 900,
+        "deviationLowerBoundBp": 5656
+      }
+    },
+    {
+      "step": 6,
+      "phase": "evaluate",
+      "narration": "完整候选优于当前记录，更新最优解。",
+      "highlight": {
+        "nodeId": "n3",
+        "candidateId": "c6",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai"
+        ]
+      },
+      "stateTable": [
+        "c6",
+        "c16",
+        "c17",
+        "c18"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c6",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai"
+        ],
+        "priceCents": 900,
+        "energyKcal": 543,
+        "deviationBp": 7812
+      },
+      "nodeId": "n3",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-shaomai"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            543,
+            1049
+          ],
+          "proteinDg": [
+            163,
+            348
+          ],
+          "fatDg": [
+            246,
+            451
+          ],
+          "carbDg": [
+            648,
+            1404
+          ]
+        },
+        "priceLowerBoundCents": 900,
+        "deviationLowerBoundBp": 5656
+      }
+    },
+    {
+      "step": 7,
+      "phase": "evaluate",
+      "narration": "完整候选优于当前记录，更新最优解。",
+      "highlight": {
+        "nodeId": "n6",
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c18"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n6",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-shaomai",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            1049,
+            1049
+          ],
+          "proteinDg": [
+            300,
+            300
+          ],
+          "fatDg": [
+            409,
+            409
+          ],
+          "carbDg": [
+            1404,
+            1404
+          ]
+        },
+        "priceLowerBoundCents": 1700,
+        "deviationLowerBoundBp": 5932
+      }
+    },
+    {
+      "step": 8,
+      "phase": "evaluate",
+      "narration": "完整候选按主推荐规则比较，保留原最优解。",
+      "highlight": {
+        "nodeId": "n4",
+        "candidateId": "c16",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-southern-wonton-large"
+        ]
+      },
+      "stateTable": [
+        "c16"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n4",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-shaomai",
+        "offer-southern-wonton-large"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            959,
+            959
+          ],
+          "proteinDg": [
+            348,
+            348
+          ],
+          "fatDg": [
+            451,
+            451
+          ],
+          "carbDg": [
+            1050,
+            1050
+          ]
+        },
+        "priceLowerBoundCents": 1700,
+        "deviationLowerBoundBp": 5964
+      }
+    },
+    {
+      "step": 9,
+      "phase": "evaluate",
+      "narration": "完整候选按主推荐规则比较，保留原最优解。",
+      "highlight": {
+        "nodeId": "n5",
+        "candidateId": "c17",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-southern-wonton-small"
+        ]
+      },
+      "stateTable": [
+        "c17"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n5",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-shaomai",
+        "offer-southern-wonton-small"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            806,
+            806
+          ],
+          "proteinDg": [
+            279,
+            279
+          ],
+          "fatDg": [
+            377,
+            377
+          ],
+          "carbDg": [
+            899,
+            899
+          ]
+        },
+        "priceLowerBoundCents": 1400,
+        "deviationLowerBoundBp": 6645
+      }
+    },
+    {
+      "step": 10,
+      "phase": "prune",
+      "narration": "把全天目标夹进子树的营养区间，算得的乐观偏差仍严格劣于当前最优，可剪掉整支。",
+      "highlight": {
+        "nodeId": "n10",
+        "candidateId": null,
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-southern-wonton-small"
+        ]
+      },
+      "stateTable": [
+        "c8",
+        "c21"
+      ],
+      "pruned": [
+        "c8",
+        "c21"
+      ],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n10",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-southern-wonton-small"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            371,
+            877
+          ],
+          "proteinDg": [
+            183,
+            320
+          ],
+          "fatDg": [
+            200,
+            363
+          ],
+          "carbDg": [
+            300,
+            1056
+          ]
+        },
+        "priceLowerBoundCents": 800,
+        "deviationLowerBoundBp": 6400
+      },
+      "pruneReason": "deviationBound"
+    },
+    {
+      "step": 11,
+      "phase": "expand",
+      "narration": "展开当前分支，先探索最接近午餐参考目标的子分支。",
+      "highlight": {
+        "nodeId": "n7",
+        "candidateId": null,
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-southern-wonton-large"
+        ]
+      },
+      "stateTable": [
+        "c7",
+        "c19",
+        "c20"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n7",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-southern-wonton-large"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            524,
+            1030
+          ],
+          "proteinDg": [
+            252,
+            389
+          ],
+          "fatDg": [
+            274,
+            437
+          ],
+          "carbDg": [
+            451,
+            1207
+          ]
+        },
+        "priceLowerBoundCents": 1100,
+        "deviationLowerBoundBp": 5720
+      }
+    },
+    {
+      "step": 12,
+      "phase": "evaluate",
+      "narration": "完整候选按主推荐规则比较，保留原最优解。",
+      "highlight": {
+        "nodeId": "n7",
+        "candidateId": "c7",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-southern-wonton-large"
+        ]
+      },
+      "stateTable": [
+        "c7",
+        "c19",
+        "c20"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n7",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-southern-wonton-large"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            524,
+            1030
+          ],
+          "proteinDg": [
+            252,
+            389
+          ],
+          "fatDg": [
+            274,
+            437
+          ],
+          "carbDg": [
+            451,
+            1207
+          ]
+        },
+        "priceLowerBoundCents": 1100,
+        "deviationLowerBoundBp": 5720
+      }
+    },
+    {
+      "step": 13,
+      "phase": "evaluate",
+      "narration": "完整候选按主推荐规则比较，保留原最优解。",
+      "highlight": {
+        "nodeId": "n9",
+        "candidateId": "c20",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-southern-wonton-large",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c20"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n9",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-southern-wonton-large",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            1030,
+            1030
+          ],
+          "proteinDg": [
+            389,
+            389
+          ],
+          "fatDg": [
+            437,
+            437
+          ],
+          "carbDg": [
+            1207,
+            1207
+          ]
+        },
+        "priceLowerBoundCents": 1900,
+        "deviationLowerBoundBp": 5720
+      }
+    },
+    {
+      "step": 14,
+      "phase": "evaluate",
+      "narration": "完整候选按主推荐规则比较，保留原最优解。",
+      "highlight": {
+        "nodeId": "n8",
+        "candidateId": "c19",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-southern-wonton-large",
+          "offer-southern-wonton-small"
+        ]
+      },
+      "stateTable": [
+        "c19"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n8",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-southern-wonton-large",
+        "offer-southern-wonton-small"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            787,
+            787
+          ],
+          "proteinDg": [
+            368,
+            368
+          ],
+          "fatDg": [
+            405,
+            405
+          ],
+          "carbDg": [
+            702,
+            702
+          ]
+        },
+        "priceLowerBoundCents": 1600,
+        "deviationLowerBoundBp": 6433
+      }
+    },
+    {
+      "step": 15,
+      "phase": "evaluate",
+      "narration": "完整候选按主推荐规则比较，保留原最优解。",
+      "highlight": {
+        "nodeId": "n12",
+        "candidateId": "c9",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c9"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n12",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            614,
+            614
+          ],
+          "proteinDg": [
+            204,
+            204
+          ],
+          "fatDg": [
+            232,
+            232
+          ],
+          "carbDg": [
+            805,
+            805
+          ]
+        },
+        "priceLowerBoundCents": 1100,
+        "deviationLowerBoundBp": 7568
+      }
+    },
+    {
+      "step": 16,
+      "phase": "expand",
+      "narration": "展开当前分支，先探索最接近午餐参考目标的子分支。",
+      "highlight": {
+        "nodeId": "n20",
+        "candidateId": null,
+        "offerIds": [
+          "offer-southern-wonton-large"
+        ]
+      },
+      "stateTable": [
+        "c3",
+        "c13",
+        "c14",
+        "c25"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n20",
+      "offerIds": [
+        "offer-southern-wonton-large"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            416,
+            1185
+          ],
+          "proteinDg": [
+            185,
+            438
+          ],
+          "fatDg": [
+            205,
+            499
+          ],
+          "carbDg": [
+            402,
+            1409
+          ]
+        },
+        "priceLowerBoundCents": 800,
+        "deviationLowerBoundBp": 5104
+      }
+    },
+    {
+      "step": 17,
+      "phase": "evaluate",
+      "narration": "完整候选按主推荐规则比较，保留原最优解。",
+      "highlight": {
+        "nodeId": "n20",
+        "candidateId": "c3",
+        "offerIds": [
+          "offer-southern-wonton-large"
+        ]
+      },
+      "stateTable": [
+        "c3",
+        "c13",
+        "c14",
+        "c25"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n20",
+      "offerIds": [
+        "offer-southern-wonton-large"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            416,
+            1185
+          ],
+          "proteinDg": [
+            185,
+            438
+          ],
+          "fatDg": [
+            205,
+            499
+          ],
+          "carbDg": [
+            402,
+            1409
+          ]
+        },
+        "priceLowerBoundCents": 800,
+        "deviationLowerBoundBp": 5104
+      }
+    },
+    {
+      "step": 18,
+      "phase": "evaluate",
+      "narration": "完整候选按主推荐规则比较，保留原最优解。",
+      "highlight": {
+        "nodeId": "n23",
+        "candidateId": "c14",
+        "offerIds": [
+          "offer-southern-wonton-large",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c14"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n23",
+      "offerIds": [
+        "offer-southern-wonton-large",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            922,
+            922
+          ],
+          "proteinDg": [
+            322,
+            322
+          ],
+          "fatDg": [
+            368,
+            368
+          ],
+          "carbDg": [
+            1158,
+            1158
+          ]
+        },
+        "priceLowerBoundCents": 1600,
+        "deviationLowerBoundBp": 6272
+      }
+    },
+    {
+      "step": 19,
+      "phase": "expand",
+      "narration": "展开当前分支，先探索最接近午餐参考目标的子分支。",
+      "highlight": {
+        "nodeId": "n21",
+        "candidateId": null,
+        "offerIds": [
+          "offer-southern-wonton-large",
+          "offer-southern-wonton-small"
+        ]
+      },
+      "stateTable": [
+        "c13",
+        "c25"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n21",
+      "offerIds": [
+        "offer-southern-wonton-large",
+        "offer-southern-wonton-small"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            679,
+            1185
+          ],
+          "proteinDg": [
+            301,
+            438
+          ],
+          "fatDg": [
+            336,
+            499
+          ],
+          "carbDg": [
+            653,
+            1409
+          ]
+        },
+        "priceLowerBoundCents": 1300,
+        "deviationLowerBoundBp": 5104
+      }
+    },
+    {
+      "step": 20,
+      "phase": "evaluate",
+      "narration": "完整候选按主推荐规则比较，保留原最优解。",
+      "highlight": {
+        "nodeId": "n21",
+        "candidateId": "c13",
+        "offerIds": [
+          "offer-southern-wonton-large",
+          "offer-southern-wonton-small"
+        ]
+      },
+      "stateTable": [
+        "c13",
+        "c25"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n21",
+      "offerIds": [
+        "offer-southern-wonton-large",
+        "offer-southern-wonton-small"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            679,
+            1185
+          ],
+          "proteinDg": [
+            301,
+            438
+          ],
+          "fatDg": [
+            336,
+            499
+          ],
+          "carbDg": [
+            653,
+            1409
+          ]
+        },
+        "priceLowerBoundCents": 1300,
+        "deviationLowerBoundBp": 5104
+      }
+    },
+    {
+      "step": 21,
+      "phase": "evaluate",
+      "narration": "完整候选按主推荐规则比较，保留原最优解。",
+      "highlight": {
+        "nodeId": "n22",
+        "candidateId": "c25",
+        "offerIds": [
+          "offer-southern-wonton-large",
+          "offer-southern-wonton-small",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c25"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n22",
+      "offerIds": [
+        "offer-southern-wonton-large",
+        "offer-southern-wonton-small",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            1185,
+            1185
+          ],
+          "proteinDg": [
+            438,
+            438
+          ],
+          "fatDg": [
+            499,
+            499
+          ],
+          "carbDg": [
+            1409,
+            1409
+          ]
+        },
+        "priceLowerBoundCents": 2100,
+        "deviationLowerBoundBp": 5104
+      }
+    },
+    {
+      "step": 22,
+      "phase": "expand",
+      "narration": "展开当前分支，先探索最接近午餐参考目标的子分支。",
+      "highlight": {
+        "nodeId": "n13",
+        "candidateId": null,
+        "offerIds": [
+          "offer-shaomai"
+        ]
+      },
+      "stateTable": [
+        "c2",
+        "c10",
+        "c11",
+        "c12",
+        "c22",
+        "c23",
+        "c24"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n13",
+      "offerIds": [
+        "offer-shaomai"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            435,
+            1357
+          ],
+          "proteinDg": [
+            96,
+            418
+          ],
+          "fatDg": [
+            177,
+            545
+          ],
+          "carbDg": [
+            599,
+            1757
+          ]
+        },
+        "priceLowerBoundCents": 600,
+        "deviationLowerBoundBp": 4635
+      }
+    },
+    {
+      "step": 23,
+      "phase": "evaluate",
+      "narration": "完整候选按主推荐规则比较，保留原最优解。",
+      "highlight": {
+        "nodeId": "n13",
+        "candidateId": "c2",
+        "offerIds": [
+          "offer-shaomai"
+        ]
+      },
+      "stateTable": [
+        "c2",
+        "c10",
+        "c11",
+        "c12",
+        "c22",
+        "c23",
+        "c24"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n13",
+      "offerIds": [
+        "offer-shaomai"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            435,
+            1357
+          ],
+          "proteinDg": [
+            96,
+            418
+          ],
+          "fatDg": [
+            177,
+            545
+          ],
+          "carbDg": [
+            599,
+            1757
+          ]
+        },
+        "priceLowerBoundCents": 600,
+        "deviationLowerBoundBp": 4635
+      }
+    },
+    {
+      "step": 24,
+      "phase": "evaluate",
+      "narration": "完整候选按主推荐规则比较，保留原最优解。",
+      "highlight": {
+        "nodeId": "n19",
+        "candidateId": "c12",
+        "offerIds": [
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c12"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n19",
+      "offerIds": [
+        "offer-shaomai",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            941,
+            941
+          ],
+          "proteinDg": [
+            233,
+            233
+          ],
+          "fatDg": [
+            340,
+            340
+          ],
+          "carbDg": [
+            1355,
+            1355
+          ]
+        },
+        "priceLowerBoundCents": 1400,
+        "deviationLowerBoundBp": 6484
+      }
+    },
+    {
+      "step": 25,
+      "phase": "expand",
+      "narration": "展开当前分支，先探索最接近午餐参考目标的子分支。",
+      "highlight": {
+        "nodeId": "n17",
+        "candidateId": null,
+        "offerIds": [
+          "offer-shaomai",
+          "offer-southern-wonton-small"
+        ]
+      },
+      "stateTable": [
+        "c11",
+        "c24"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n17",
+      "offerIds": [
+        "offer-shaomai",
+        "offer-southern-wonton-small"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            698,
+            1204
+          ],
+          "proteinDg": [
+            212,
+            349
+          ],
+          "fatDg": [
+            308,
+            471
+          ],
+          "carbDg": [
+            850,
+            1606
+          ]
+        },
+        "priceLowerBoundCents": 1100,
+        "deviationLowerBoundBp": 5314
+      }
+    },
+    {
+      "step": 26,
+      "phase": "evaluate",
+      "narration": "完整候选按主推荐规则比较，保留原最优解。",
+      "highlight": {
+        "nodeId": "n17",
+        "candidateId": "c11",
+        "offerIds": [
+          "offer-shaomai",
+          "offer-southern-wonton-small"
+        ]
+      },
+      "stateTable": [
+        "c11",
+        "c24"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n17",
+      "offerIds": [
+        "offer-shaomai",
+        "offer-southern-wonton-small"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            698,
+            1204
+          ],
+          "proteinDg": [
+            212,
+            349
+          ],
+          "fatDg": [
+            308,
+            471
+          ],
+          "carbDg": [
+            850,
+            1606
+          ]
+        },
+        "priceLowerBoundCents": 1100,
+        "deviationLowerBoundBp": 5314
+      }
+    },
+    {
+      "step": 27,
+      "phase": "evaluate",
+      "narration": "完整候选按主推荐规则比较，保留原最优解。",
+      "highlight": {
+        "nodeId": "n18",
+        "candidateId": "c24",
+        "offerIds": [
+          "offer-shaomai",
+          "offer-southern-wonton-small",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c24"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n18",
+      "offerIds": [
+        "offer-shaomai",
+        "offer-southern-wonton-small",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            1204,
+            1204
+          ],
+          "proteinDg": [
+            349,
+            349
+          ],
+          "fatDg": [
+            471,
+            471
+          ],
+          "carbDg": [
+            1606,
+            1606
+          ]
+        },
+        "priceLowerBoundCents": 1900,
+        "deviationLowerBoundBp": 5314
+      }
+    },
+    {
+      "step": 28,
+      "phase": "expand",
+      "narration": "展开当前分支，先探索最接近午餐参考目标的子分支。",
+      "highlight": {
+        "nodeId": "n14",
+        "candidateId": null,
+        "offerIds": [
+          "offer-shaomai",
+          "offer-southern-wonton-large"
+        ]
+      },
+      "stateTable": [
+        "c10",
+        "c22",
+        "c23"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n14",
+      "offerIds": [
+        "offer-shaomai",
+        "offer-southern-wonton-large"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            851,
+            1357
+          ],
+          "proteinDg": [
+            281,
+            418
+          ],
+          "fatDg": [
+            382,
+            545
+          ],
+          "carbDg": [
+            1001,
+            1757
+          ]
+        },
+        "priceLowerBoundCents": 1400,
+        "deviationLowerBoundBp": 4635
+      }
+    },
+    {
+      "step": 29,
+      "phase": "evaluate",
+      "narration": "完整候选按主推荐规则比较，保留原最优解。",
+      "highlight": {
+        "nodeId": "n14",
+        "candidateId": "c10",
+        "offerIds": [
+          "offer-shaomai",
+          "offer-southern-wonton-large"
+        ]
+      },
+      "stateTable": [
+        "c10",
+        "c22",
+        "c23"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n14",
+      "offerIds": [
+        "offer-shaomai",
+        "offer-southern-wonton-large"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            851,
+            1357
+          ],
+          "proteinDg": [
+            281,
+            418
+          ],
+          "fatDg": [
+            382,
+            545
+          ],
+          "carbDg": [
+            1001,
+            1757
+          ]
+        },
+        "priceLowerBoundCents": 1400,
+        "deviationLowerBoundBp": 4635
+      }
+    },
+    {
+      "step": 30,
+      "phase": "evaluate",
+      "narration": "完整候选按主推荐规则比较，保留原最优解。",
+      "highlight": {
+        "nodeId": "n15",
+        "candidateId": "c22",
+        "offerIds": [
+          "offer-shaomai",
+          "offer-southern-wonton-large",
+          "offer-southern-wonton-small"
+        ]
+      },
+      "stateTable": [
+        "c22"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n15",
+      "offerIds": [
+        "offer-shaomai",
+        "offer-southern-wonton-large",
+        "offer-southern-wonton-small"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            1114,
+            1114
+          ],
+          "proteinDg": [
+            397,
+            397
+          ],
+          "fatDg": [
+            513,
+            513
+          ],
+          "carbDg": [
+            1252,
+            1252
+          ]
+        },
+        "priceLowerBoundCents": 1900,
+        "deviationLowerBoundBp": 5348
+      }
+    },
+    {
+      "step": 31,
+      "phase": "evaluate",
+      "narration": "完整候选按主推荐规则比较，保留原最优解。",
+      "highlight": {
+        "nodeId": "n16",
+        "candidateId": "c23",
+        "offerIds": [
+          "offer-shaomai",
+          "offer-southern-wonton-large",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c23"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n16",
+      "offerIds": [
+        "offer-shaomai",
+        "offer-southern-wonton-large",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            1357,
+            1357
+          ],
+          "proteinDg": [
+            418,
+            418
+          ],
+          "fatDg": [
+            545,
+            545
+          ],
+          "carbDg": [
+            1757,
+            1757
+          ]
+        },
+        "priceLowerBoundCents": 2200,
+        "deviationLowerBoundBp": 4635
+      }
+    },
+    {
+      "step": 32,
+      "phase": "prune",
+      "narration": "把全天目标夹进子树的营养区间，算得的乐观偏差仍严格劣于当前最优，可剪掉整支。",
+      "highlight": {
+        "nodeId": "n24",
+        "candidateId": null,
+        "offerIds": [
+          "offer-southern-wonton-small"
+        ]
+      },
+      "stateTable": [
+        "c4",
+        "c15"
+      ],
+      "pruned": [
+        "c4",
+        "c15"
+      ],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n24",
+      "offerIds": [
+        "offer-southern-wonton-small"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            263,
+            769
+          ],
+          "proteinDg": [
+            116,
+            253
+          ],
+          "fatDg": [
+            131,
+            294
+          ],
+          "carbDg": [
+            251,
+            1007
+          ]
+        },
+        "priceLowerBoundCents": 500,
+        "deviationLowerBoundBp": 6952
+      },
+      "pruneReason": "deviationBound"
+    },
+    {
+      "step": 33,
+      "phase": "evaluate",
+      "narration": "完整候选按主推荐规则比较，保留原最优解。",
+      "highlight": {
+        "nodeId": "n26",
+        "candidateId": "c5",
+        "offerIds": [
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c5"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n26",
+      "offerIds": [
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            506,
+            506
+          ],
+          "proteinDg": [
+            137,
+            137
+          ],
+          "fatDg": [
+            163,
+            163
+          ],
+          "carbDg": [
+            756,
+            756
+          ]
+        },
+        "priceLowerBoundCents": 800,
+        "deviationLowerBoundBp": 8119
+      }
+    },
+    {
+      "step": 34,
+      "phase": "prune",
+      "narration": "把全天目标夹进子树的营养区间，算得的乐观偏差仍严格劣于当前最优，可剪掉整支。",
+      "highlight": {
+        "nodeId": "n27",
+        "candidateId": null,
+        "offerIds": []
+      },
+      "stateTable": [
+        "c26",
+        "c27",
+        "c28"
+      ],
+      "pruned": [
+        "c26",
+        "c27",
+        "c28"
+      ],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      },
+      "nodeId": "n27",
+      "offerIds": [],
+      "bounds": {
+        "range": {
+          "energyKcal": [
+            561,
+            626
+          ],
+          "proteinDg": [
+            216,
+            373
+          ],
+          "fatDg": [
+            219,
+            251
+          ],
+          "carbDg": [
+            616,
+            688
+          ]
+        },
+        "priceLowerBoundCents": 1100,
+        "deviationLowerBoundBp": 7068
+      },
+      "pruneReason": "deviationBound"
+    },
+    {
+      "step": 35,
+      "phase": "result",
+      "narration": "保留当前最优方案。平局分支继续比较，以保留多样性、金额和方案键的决胜机会。",
+      "highlight": {
+        "nodeId": null,
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ]
+      },
+      "stateTable": [
+        "c18"
+      ],
+      "pruned": [],
+      "currentBest": {
+        "candidateId": "c18",
+        "offerIds": [
+          "offer-egg-soup",
+          "offer-shaomai",
+          "offer-wuhan-hotdry-noodles"
+        ],
+        "priceCents": 1700,
+        "energyKcal": 1049,
+        "deviationBp": 5932
+      }
+    }
+  ],
+  "bnbTree": [
+    {
+      "id": "n1",
+      "parentId": null,
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [],
+      "candidateId": null,
+      "children": [
+        "n2",
+        "n13",
+        "n20",
+        "n24",
+        "n26"
+      ]
+    },
+    {
+      "id": "n2",
+      "parentId": "n1",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-egg-soup"
+      ],
+      "candidateId": "c1",
+      "children": [
+        "n3",
+        "n7",
+        "n10",
+        "n12"
+      ]
+    },
+    {
+      "id": "n3",
+      "parentId": "n2",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-shaomai"
+      ],
+      "candidateId": "c6",
+      "children": [
+        "n4",
+        "n5",
+        "n6"
+      ]
+    },
+    {
+      "id": "n4",
+      "parentId": "n3",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-shaomai",
+        "offer-southern-wonton-large"
+      ],
+      "candidateId": "c16",
+      "children": []
+    },
+    {
+      "id": "n5",
+      "parentId": "n3",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-shaomai",
+        "offer-southern-wonton-small"
+      ],
+      "candidateId": "c17",
+      "children": []
+    },
+    {
+      "id": "n6",
+      "parentId": "n3",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-shaomai",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "candidateId": "c18",
+      "children": []
+    },
+    {
+      "id": "n7",
+      "parentId": "n2",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-southern-wonton-large"
+      ],
+      "candidateId": "c7",
+      "children": [
+        "n8",
+        "n9"
+      ]
+    },
+    {
+      "id": "n8",
+      "parentId": "n7",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-southern-wonton-large",
+        "offer-southern-wonton-small"
+      ],
+      "candidateId": "c19",
+      "children": []
+    },
+    {
+      "id": "n9",
+      "parentId": "n7",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-southern-wonton-large",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "candidateId": "c20",
+      "children": []
+    },
+    {
+      "id": "n10",
+      "parentId": "n2",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-southern-wonton-small"
+      ],
+      "candidateId": "c8",
+      "children": [
+        "n11"
+      ]
+    },
+    {
+      "id": "n11",
+      "parentId": "n10",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-southern-wonton-small",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "candidateId": "c21",
+      "children": []
+    },
+    {
+      "id": "n12",
+      "parentId": "n2",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-egg-soup",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "candidateId": "c9",
+      "children": []
+    },
+    {
+      "id": "n13",
+      "parentId": "n1",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-shaomai"
+      ],
+      "candidateId": "c2",
+      "children": [
+        "n14",
+        "n17",
+        "n19"
+      ]
+    },
+    {
+      "id": "n14",
+      "parentId": "n13",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-shaomai",
+        "offer-southern-wonton-large"
+      ],
+      "candidateId": "c10",
+      "children": [
+        "n15",
+        "n16"
+      ]
+    },
+    {
+      "id": "n15",
+      "parentId": "n14",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-shaomai",
+        "offer-southern-wonton-large",
+        "offer-southern-wonton-small"
+      ],
+      "candidateId": "c22",
+      "children": []
+    },
+    {
+      "id": "n16",
+      "parentId": "n14",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-shaomai",
+        "offer-southern-wonton-large",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "candidateId": "c23",
+      "children": []
+    },
+    {
+      "id": "n17",
+      "parentId": "n13",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-shaomai",
+        "offer-southern-wonton-small"
+      ],
+      "candidateId": "c11",
+      "children": [
+        "n18"
+      ]
+    },
+    {
+      "id": "n18",
+      "parentId": "n17",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-shaomai",
+        "offer-southern-wonton-small",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "candidateId": "c24",
+      "children": []
+    },
+    {
+      "id": "n19",
+      "parentId": "n13",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-shaomai",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "candidateId": "c12",
+      "children": []
+    },
+    {
+      "id": "n20",
+      "parentId": "n1",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-southern-wonton-large"
+      ],
+      "candidateId": "c3",
+      "children": [
+        "n21",
+        "n23"
+      ]
+    },
+    {
+      "id": "n21",
+      "parentId": "n20",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-southern-wonton-large",
+        "offer-southern-wonton-small"
+      ],
+      "candidateId": "c13",
+      "children": [
+        "n22"
+      ]
+    },
+    {
+      "id": "n22",
+      "parentId": "n21",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-southern-wonton-large",
+        "offer-southern-wonton-small",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "candidateId": "c25",
+      "children": []
+    },
+    {
+      "id": "n23",
+      "parentId": "n20",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-southern-wonton-large",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "candidateId": "c14",
+      "children": []
+    },
+    {
+      "id": "n24",
+      "parentId": "n1",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-southern-wonton-small"
+      ],
+      "candidateId": "c4",
+      "children": [
+        "n25"
+      ]
+    },
+    {
+      "id": "n25",
+      "parentId": "n24",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-southern-wonton-small",
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "candidateId": "c15",
+      "children": []
+    },
+    {
+      "id": "n26",
+      "parentId": "n1",
+      "windowId": "w-wuhan-hotdry-noodles",
+      "offerIds": [
+        "offer-wuhan-hotdry-noodles"
+      ],
+      "candidateId": "c5",
+      "children": []
+    },
+    {
+      "id": "n27",
+      "parentId": null,
+      "windowId": "w-chuanxiang-xiaochu",
+      "offerIds": [],
+      "candidateId": null,
+      "children": [
+        "n28",
+        "n29",
+        "n30"
+      ]
+    },
+    {
+      "id": "n28",
+      "parentId": "n27",
+      "windowId": "w-chuanxiang-xiaochu",
+      "offerIds": [
+        "offer-chuanxiang-set-aoerliang-jiding"
+      ],
+      "candidateId": "c26",
+      "children": []
+    },
+    {
+      "id": "n29",
+      "parentId": "n27",
+      "windowId": "w-chuanxiang-xiaochu",
+      "offerIds": [
+        "offer-chuanxiang-set-culiu-muxu"
+      ],
+      "candidateId": "c27",
+      "children": []
+    },
+    {
+      "id": "n30",
+      "parentId": "n27",
+      "windowId": "w-chuanxiang-xiaochu",
+      "offerIds": [
+        "offer-chuanxiang-set-hupi-jitui"
+      ],
+      "candidateId": "c28",
+      "children": []
+    }
+  ],
+  "coreGroundTruth": {
+    "greedy": {
+      "contractVersion": "1.0",
+      "requestId": "deck-animation-lunch",
+      "ok": true,
+      "error": null,
+      "result": {
+        "status": "OkPartial",
+        "businessDate": "2026-12-04",
+        "tzOffsetMinutes": 480,
+        "mealOutcomes": [
+          {
+            "meal": "lunch",
+            "windowId": "w-wuhan-hotdry-noodles",
+            "status": "planned",
+            "itemCount": 2,
+            "candidateCount": 5,
+            "nutritionComplete": true,
+            "priceComplete": true
+          }
+        ],
+        "inputDigests": {
+          "menuVersion": "west1-phase4-lunch-subset",
+          "catalogHash": "sha256:5c102952231e30740a1dd30f366931f21b5c02de0ca9ead5c62b4a983ba6d088",
+          "nutritionConfigHash": "sha256:c93d2d91b13e54466e89d7d41ec50b1d93b6566cdee699af0cb81154a72dd288",
+          "profileRevision": 1
+        },
+        "targets": {
+          "daily": {
+            "energyKcal": 2633,
+            "proteinDg": 840,
+            "fatDg": 790,
+            "carbDg": 3965
+          },
+          "mealReference": {
+            "breakfast": {
+              "energyKcal": 790,
+              "proteinDg": 252,
+              "fatDg": 237,
+              "carbDg": 1190
+            },
+            "lunch": {
+              "energyKcal": 1053,
+              "proteinDg": 336,
+              "fatDg": 316,
+              "carbDg": 1586
+            },
+            "dinner": {
+              "energyKcal": 790,
+              "proteinDg": 252,
+              "fatDg": 237,
+              "carbDg": 1190
+            }
+          }
+        },
+        "strategyOutcome": [
+          {
+            "strategy": "primary",
+            "applied": true,
+            "planKey": "plan:7c390431e8eb2b7ede60dd3a9aef8853e142e492116ea15e4c214563ed95fe7f",
+            "status": "OkPartial"
+          }
+        ],
+        "plans": [
+          {
+            "planKey": "plan:7c390431e8eb2b7ede60dd3a9aef8853e142e492116ea15e4c214563ed95fe7f",
+            "strategy": "primary",
+            "offeredAs": [
+              "primary"
+            ],
+            "meals": [
+              {
+                "meal": "lunch",
+                "windowId": "w-wuhan-hotdry-noodles",
+                "items": [
+                  {
+                    "offerId": "offer-southern-wonton-large",
+                    "dishId": "dish-southern-wonton-large",
+                    "portionCode": "full",
+                    "quantity": 1,
+                    "priceCents": 800,
+                    "nutrition": {
+                      "energyKcal": 416,
+                      "proteinDg": 185,
+                      "fatDg": 205,
+                      "carbDg": 402
+                    },
+                    "locked": false
+                  },
+                  {
+                    "offerId": "offer-wuhan-hotdry-noodles",
+                    "dishId": "dish-wuhan-hotdry-noodles",
+                    "portionCode": "full",
+                    "quantity": 1,
+                    "priceCents": 800,
+                    "nutrition": {
+                      "energyKcal": 506,
+                      "proteinDg": 137,
+                      "fatDg": 163,
+                      "carbDg": 756
+                    },
+                    "locked": false
+                  }
+                ],
+                "nutrition": {
+                  "knownSums": {
+                    "energyKcal": 922,
+                    "proteinDg": 322,
+                    "fatDg": 368,
+                    "carbDg": 1158
+                  },
+                  "incompleteNutrients": [],
+                  "unknownItemRefs": []
+                },
+                "nutritionReferenceTarget": {
+                  "energyKcal": 1053,
+                  "proteinDg": 336,
+                  "fatDg": 316,
+                  "carbDg": 1586
+                },
+                "windowLocked": false
+              }
+            ],
+            "score": {
+              "nutritionCompleteness": "complete",
+              "comparisonBasis": "known_sums",
+              "nutritionDeviationBp": 6272,
+              "nutritionTier": 6,
+              "preferenceScore": 0,
+              "priceCents": 1600,
+              "diversity": {
+                "categoryCoverage": 1,
+                "repeatedDishCount": 0,
+                "unknownCategoryItemCount": 0
+              }
+            },
+            "budget": {
+              "budgetCents": 1800,
+              "remainingBudgetKnownCents": 1800,
+              "plannedTotalCents": 1600,
+              "plannedTotalKnownCents": 1600,
+              "priceIncomplete": false,
+              "overBudget": false,
+              "withinBudgetKnownAmounts": true,
+              "overageCents": 0,
+              "checkBasis": "known_only"
+            },
+            "flags": [
+              "ESTIMATED_DATA"
+            ]
+          }
+        ],
+        "intakeSummary": {
+          "consumedMeals": [],
+          "itemCount": 0,
+          "knownSums": {
+            "energyKcal": 0,
+            "proteinDg": 0,
+            "fatDg": 0,
+            "carbDg": 0
+          },
+          "priceComplete": true,
+          "knownPriceCents": 0,
+          "unknownItemCount": 0
+        },
+        "budgetSummary": {
+          "budgetCents": 1800,
+          "spentKnownCents": 0,
+          "remainingBudgetKnownCents": 1800,
+          "plannedTotalKnownCents": 1600,
+          "accountingComplete": true,
+          "overBudget": false,
+          "checkBasis": "known_only"
+        },
+        "distinctPlanCount": 1,
+        "fewerThanThreeReason": "INSUFFICIENT_DISTINCT_PLANS",
+        "diagnostics": [],
+        "search": {
+          "algorithm": "greedy",
+          "searchComplete": false,
+          "candidatesEnumerated": {
+            "lunch": 28
+          },
+          "nodesEvaluated": 34,
+          "statesEvaluated": null,
+          "capsHit": [],
+          "approximations": [
+            {
+              "kind": "APPROXIMATE_CANDIDATES",
+              "scope": "allMeals",
+              "detail": "greedy per-meal local selection without full-day exhaustive search"
+            }
+          ]
+        }
+      }
+    },
+    "dp": {
+      "contractVersion": "1.0",
+      "requestId": "deck-animation-lunch",
+      "ok": true,
+      "error": null,
+      "result": {
+        "status": "OkPartial",
+        "businessDate": "2026-12-04",
+        "tzOffsetMinutes": 480,
+        "mealOutcomes": [
+          {
+            "meal": "lunch",
+            "windowId": "w-wuhan-hotdry-noodles",
+            "status": "planned",
+            "itemCount": 3,
+            "candidateCount": 5,
+            "nutritionComplete": true,
+            "priceComplete": true
+          }
+        ],
+        "inputDigests": {
+          "menuVersion": "west1-phase4-lunch-subset",
+          "catalogHash": "sha256:5c102952231e30740a1dd30f366931f21b5c02de0ca9ead5c62b4a983ba6d088",
+          "nutritionConfigHash": "sha256:c93d2d91b13e54466e89d7d41ec50b1d93b6566cdee699af0cb81154a72dd288",
+          "profileRevision": 1
+        },
+        "targets": {
+          "daily": {
+            "energyKcal": 2633,
+            "proteinDg": 840,
+            "fatDg": 790,
+            "carbDg": 3965
+          },
+          "mealReference": {
+            "breakfast": {
+              "energyKcal": 790,
+              "proteinDg": 252,
+              "fatDg": 237,
+              "carbDg": 1190
+            },
+            "lunch": {
+              "energyKcal": 1053,
+              "proteinDg": 336,
+              "fatDg": 316,
+              "carbDg": 1586
+            },
+            "dinner": {
+              "energyKcal": 790,
+              "proteinDg": 252,
+              "fatDg": 237,
+              "carbDg": 1190
+            }
+          }
+        },
+        "strategyOutcome": [
+          {
+            "strategy": "primary",
+            "applied": true,
+            "planKey": "plan:e5697aa0f45c9646edcc8a7061471b82cfb1589bb2f06d9a812d933bf311b01d",
+            "status": "OkPartial"
+          }
+        ],
+        "plans": [
+          {
+            "planKey": "plan:e5697aa0f45c9646edcc8a7061471b82cfb1589bb2f06d9a812d933bf311b01d",
+            "strategy": "primary",
+            "offeredAs": [
+              "primary"
+            ],
+            "meals": [
+              {
+                "meal": "lunch",
+                "windowId": "w-wuhan-hotdry-noodles",
+                "items": [
+                  {
+                    "offerId": "offer-egg-soup",
+                    "dishId": "dish-egg-soup",
+                    "portionCode": "full",
+                    "quantity": 1,
+                    "priceCents": 300,
+                    "nutrition": {
+                      "energyKcal": 108,
+                      "proteinDg": 67,
+                      "fatDg": 69,
+                      "carbDg": 49
+                    },
+                    "locked": false
+                  },
+                  {
+                    "offerId": "offer-shaomai",
+                    "dishId": "dish-shaomai",
+                    "portionCode": "full",
+                    "quantity": 1,
+                    "priceCents": 600,
+                    "nutrition": {
+                      "energyKcal": 435,
+                      "proteinDg": 96,
+                      "fatDg": 177,
+                      "carbDg": 599
+                    },
+                    "locked": false
+                  },
+                  {
+                    "offerId": "offer-wuhan-hotdry-noodles",
+                    "dishId": "dish-wuhan-hotdry-noodles",
+                    "portionCode": "full",
+                    "quantity": 1,
+                    "priceCents": 800,
+                    "nutrition": {
+                      "energyKcal": 506,
+                      "proteinDg": 137,
+                      "fatDg": 163,
+                      "carbDg": 756
+                    },
+                    "locked": false
+                  }
+                ],
+                "nutrition": {
+                  "knownSums": {
+                    "energyKcal": 1049,
+                    "proteinDg": 300,
+                    "fatDg": 409,
+                    "carbDg": 1404
+                  },
+                  "incompleteNutrients": [],
+                  "unknownItemRefs": []
+                },
+                "nutritionReferenceTarget": {
+                  "energyKcal": 1053,
+                  "proteinDg": 336,
+                  "fatDg": 316,
+                  "carbDg": 1586
+                },
+                "windowLocked": false
+              }
+            ],
+            "score": {
+              "nutritionCompleteness": "complete",
+              "comparisonBasis": "known_sums",
+              "nutritionDeviationBp": 5932,
+              "nutritionTier": 5,
+              "preferenceScore": 0,
+              "priceCents": 1700,
+              "diversity": {
+                "categoryCoverage": 2,
+                "repeatedDishCount": 0,
+                "unknownCategoryItemCount": 0
+              }
+            },
+            "budget": {
+              "budgetCents": 1800,
+              "remainingBudgetKnownCents": 1800,
+              "plannedTotalCents": 1700,
+              "plannedTotalKnownCents": 1700,
+              "priceIncomplete": false,
+              "overBudget": false,
+              "withinBudgetKnownAmounts": true,
+              "overageCents": 0,
+              "checkBasis": "known_only"
+            },
+            "flags": [
+              "ESTIMATED_DATA",
+              "APPROXIMATE_DISCRETIZATION",
+              "SEARCH_LIMIT_REACHED"
+            ]
+          }
+        ],
+        "intakeSummary": {
+          "consumedMeals": [],
+          "itemCount": 0,
+          "knownSums": {
+            "energyKcal": 0,
+            "proteinDg": 0,
+            "fatDg": 0,
+            "carbDg": 0
+          },
+          "priceComplete": true,
+          "knownPriceCents": 0,
+          "unknownItemCount": 0
+        },
+        "budgetSummary": {
+          "budgetCents": 1800,
+          "spentKnownCents": 0,
+          "remainingBudgetKnownCents": 1800,
+          "plannedTotalKnownCents": 1700,
+          "accountingComplete": true,
+          "overBudget": false,
+          "checkBasis": "known_only"
+        },
+        "distinctPlanCount": 1,
+        "fewerThanThreeReason": "INSUFFICIENT_DISTINCT_PLANS",
+        "diagnostics": [
+          {
+            "code": "SEARCH_LIMIT_REACHED",
+            "reason": "search_limit_reached"
+          }
+        ],
+        "search": {
+          "algorithm": "dp",
+          "searchComplete": false,
+          "candidatesEnumerated": {
+            "lunch": 28
+          },
+          "nodesEvaluated": null,
+          "statesEvaluated": 28,
+          "capsHit": [
+            {
+              "limit": "maxDpStates",
+              "limitValue": 10,
+              "observed": 28,
+              "meal": "lunch"
+            }
+          ],
+          "approximations": [
+            {
+              "kind": "APPROXIMATE_DISCRETIZATION",
+              "scope": "lunch",
+              "value": 20,
+              "limit": 10,
+              "detail": "DP state space quantized (step=20kcal/50dg) and capped at maxDpStates"
+            }
+          ]
+        }
+      }
+    },
+    "branchAndBound": {
+      "contractVersion": "1.0",
+      "requestId": "deck-animation-lunch",
+      "ok": true,
+      "error": null,
+      "result": {
+        "status": "OkPartial",
+        "businessDate": "2026-12-04",
+        "tzOffsetMinutes": 480,
+        "mealOutcomes": [
+          {
+            "meal": "lunch",
+            "windowId": "w-wuhan-hotdry-noodles",
+            "status": "planned",
+            "itemCount": 3,
+            "candidateCount": 5,
+            "nutritionComplete": true,
+            "priceComplete": true
+          }
+        ],
+        "inputDigests": {
+          "menuVersion": "west1-phase4-lunch-subset",
+          "catalogHash": "sha256:5c102952231e30740a1dd30f366931f21b5c02de0ca9ead5c62b4a983ba6d088",
+          "nutritionConfigHash": "sha256:c93d2d91b13e54466e89d7d41ec50b1d93b6566cdee699af0cb81154a72dd288",
+          "profileRevision": 1
+        },
+        "targets": {
+          "daily": {
+            "energyKcal": 2633,
+            "proteinDg": 840,
+            "fatDg": 790,
+            "carbDg": 3965
+          },
+          "mealReference": {
+            "breakfast": {
+              "energyKcal": 790,
+              "proteinDg": 252,
+              "fatDg": 237,
+              "carbDg": 1190
+            },
+            "lunch": {
+              "energyKcal": 1053,
+              "proteinDg": 336,
+              "fatDg": 316,
+              "carbDg": 1586
+            },
+            "dinner": {
+              "energyKcal": 790,
+              "proteinDg": 252,
+              "fatDg": 237,
+              "carbDg": 1190
+            }
+          }
+        },
+        "strategyOutcome": [
+          {
+            "strategy": "primary",
+            "applied": true,
+            "planKey": "plan:e5697aa0f45c9646edcc8a7061471b82cfb1589bb2f06d9a812d933bf311b01d",
+            "status": "OkPartial"
+          }
+        ],
+        "plans": [
+          {
+            "planKey": "plan:e5697aa0f45c9646edcc8a7061471b82cfb1589bb2f06d9a812d933bf311b01d",
+            "strategy": "primary",
+            "offeredAs": [
+              "primary"
+            ],
+            "meals": [
+              {
+                "meal": "lunch",
+                "windowId": "w-wuhan-hotdry-noodles",
+                "items": [
+                  {
+                    "offerId": "offer-egg-soup",
+                    "dishId": "dish-egg-soup",
+                    "portionCode": "full",
+                    "quantity": 1,
+                    "priceCents": 300,
+                    "nutrition": {
+                      "energyKcal": 108,
+                      "proteinDg": 67,
+                      "fatDg": 69,
+                      "carbDg": 49
+                    },
+                    "locked": false
+                  },
+                  {
+                    "offerId": "offer-shaomai",
+                    "dishId": "dish-shaomai",
+                    "portionCode": "full",
+                    "quantity": 1,
+                    "priceCents": 600,
+                    "nutrition": {
+                      "energyKcal": 435,
+                      "proteinDg": 96,
+                      "fatDg": 177,
+                      "carbDg": 599
+                    },
+                    "locked": false
+                  },
+                  {
+                    "offerId": "offer-wuhan-hotdry-noodles",
+                    "dishId": "dish-wuhan-hotdry-noodles",
+                    "portionCode": "full",
+                    "quantity": 1,
+                    "priceCents": 800,
+                    "nutrition": {
+                      "energyKcal": 506,
+                      "proteinDg": 137,
+                      "fatDg": 163,
+                      "carbDg": 756
+                    },
+                    "locked": false
+                  }
+                ],
+                "nutrition": {
+                  "knownSums": {
+                    "energyKcal": 1049,
+                    "proteinDg": 300,
+                    "fatDg": 409,
+                    "carbDg": 1404
+                  },
+                  "incompleteNutrients": [],
+                  "unknownItemRefs": []
+                },
+                "nutritionReferenceTarget": {
+                  "energyKcal": 1053,
+                  "proteinDg": 336,
+                  "fatDg": 316,
+                  "carbDg": 1586
+                },
+                "windowLocked": false
+              }
+            ],
+            "score": {
+              "nutritionCompleteness": "complete",
+              "comparisonBasis": "known_sums",
+              "nutritionDeviationBp": 5932,
+              "nutritionTier": 5,
+              "preferenceScore": 0,
+              "priceCents": 1700,
+              "diversity": {
+                "categoryCoverage": 2,
+                "repeatedDishCount": 0,
+                "unknownCategoryItemCount": 0
+              }
+            },
+            "budget": {
+              "budgetCents": 1800,
+              "remainingBudgetKnownCents": 1800,
+              "plannedTotalCents": 1700,
+              "plannedTotalKnownCents": 1700,
+              "priceIncomplete": false,
+              "overBudget": false,
+              "withinBudgetKnownAmounts": true,
+              "overageCents": 0,
+              "checkBasis": "known_only"
+            },
+            "flags": [
+              "ESTIMATED_DATA"
+            ]
+          }
+        ],
+        "intakeSummary": {
+          "consumedMeals": [],
+          "itemCount": 0,
+          "knownSums": {
+            "energyKcal": 0,
+            "proteinDg": 0,
+            "fatDg": 0,
+            "carbDg": 0
+          },
+          "priceComplete": true,
+          "knownPriceCents": 0,
+          "unknownItemCount": 0
+        },
+        "budgetSummary": {
+          "budgetCents": 1800,
+          "spentKnownCents": 0,
+          "remainingBudgetKnownCents": 1800,
+          "plannedTotalKnownCents": 1700,
+          "accountingComplete": true,
+          "overBudget": false,
+          "checkBasis": "known_only"
+        },
+        "distinctPlanCount": 1,
+        "fewerThanThreeReason": "INSUFFICIENT_DISTINCT_PLANS",
+        "diagnostics": [],
+        "search": {
+          "algorithm": "branchAndBound",
+          "searchComplete": true,
+          "candidatesEnumerated": {
+            "lunch": 28
+          },
+          "nodesEvaluated": 28,
+          "statesEvaluated": null,
+          "capsHit": [],
+          "approximations": []
+        }
+      }
+    }
+  }
+}

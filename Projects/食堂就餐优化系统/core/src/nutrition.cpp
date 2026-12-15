@@ -115,7 +115,8 @@ struct ManualTargetInput {
   Str sourceType;
   Str sourceNote;
   bool hasSourceNote;
-  i64 derivedFieldCount;
+  Str derivedFields[8];
+  usize derivedFieldCount;
 };
 
 // 人群画像输入：身高 mm、体重 g 全整数；体脂率（‰）只校验范围不参与计算（预留字段）。
@@ -163,6 +164,8 @@ struct ManualReport {
   bool applied;
   Str reason;
   bool hasReason;
+  Str derivedFields[8];
+  usize derivedFieldCount;
 };
 
 // 营养目标总结果：targets 仅在 Ok 时给出；reference 供过轻维持人群仅参考；
@@ -253,6 +256,10 @@ bool ParseBand(ExecContext& ctx, const JsonValue* band, const char* path, MacroB
   }
   if (!ReadInt(ctx, carb->child->next, path, 0, 10000, &out->carbMaxBp)) {
     return false;
+  }
+  if (out->proteinMinBp > out->proteinMaxBp || out->fatMinBp > out->fatMaxBp ||
+      out->carbMinBp > out->carbMaxBp) {
+    return ctx.Fail("INVALID_INPUT", path, "宏量区间下限不得大于上限");
   }
 
   const JsonValue* floor = RequireMember(ctx, band, "carbFloorGPerDay", SubKey(buffer, sizeof(buffer), path, "carbFloorGPerDay"));
@@ -378,6 +385,9 @@ bool ParseConfig(ExecContext& ctx, const JsonValue* config, NutritionConfig* out
       return false;
     }
   }
+  if (p.sharePermilleBreakfast + p.sharePermilleLunch + p.sharePermilleDinner != 1000) {
+    return ctx.Fail("INVALID_INPUT", sharePath, "mealSharePermille 三餐之和必须等于 1000");
+  }
 
   const JsonValue* population = RequireMember(ctx, config, "population", SubKey(buffer, sizeof(buffer), path, "population"));
   if (!RequireObjectType(ctx, population, SubKey(buffer, sizeof(buffer), path, "population"))) {
@@ -395,6 +405,9 @@ bool ParseConfig(ExecContext& ctx, const JsonValue* config, NutritionConfig* out
   }
   if (!ReadInt(ctx, ageMax, SubKey(buffer, sizeof(buffer), populationPath, "ageMaxYears"), 0, 150, &out->ageMaxYears)) {
     return false;
+  }
+  if (out->ageMinYears > out->ageMaxYears) {
+    return ctx.Fail("INVALID_INPUT", populationPath, "ageMinYears 不得大于 ageMaxYears");
   }
 
   const JsonValue* thresholds = RequireMember(ctx, config, "macroThresholds", SubKey(buffer, sizeof(buffer), path, "macroThresholds"));
@@ -495,14 +508,23 @@ bool ParseManualTargets(ExecContext& ctx, const JsonValue* manual, const char* p
   } else if (sourceNote != nullptr && sourceNote->kind != JsonKind::Null) {
     return ctx.Fail("INVALID_INPUT", SubKey(buffer, sizeof(buffer), path, "sourceNote"), "sourceNote 必须是字符串或 null");
   }
+  out->derivedFieldCount = 0;
   const JsonValue* derived = JsonFind(manual, "derivedFields");
-  if (derived != nullptr) {
+  if (derived != nullptr && derived->kind != JsonKind::Null) {
     if (!RequireArrayType(ctx, derived, SubKey(buffer, sizeof(buffer), path, "derivedFields"))) {
       return false;
     }
-    out->derivedFieldCount = static_cast<i64>(derived->count);
-  } else {
-    out->derivedFieldCount = 0;
+    if (derived->count > 8) {
+      return ctx.Fail("INVALID_INPUT", SubKey(buffer, sizeof(buffer), path, "derivedFields"),
+                      "derivedFields 元素数不得超过 8");
+    }
+    for (const JsonValue* item = derived->child; item != nullptr; item = item->next) {
+      if (item->kind != JsonKind::String) {
+        return ctx.Fail("INVALID_INPUT", SubKey(buffer, sizeof(buffer), path, "derivedFields"),
+                        "derivedFields 元素必须是字符串");
+      }
+      out->derivedFields[out->derivedFieldCount++] = item->text;
+    }
   }
   return true;
 }
@@ -765,6 +787,10 @@ ManualReport BuildManualReport(const ManualTargetInput& manual) {
   report.withinTolerance = false;
   report.applied = false;
   report.hasReason = false;
+  report.derivedFieldCount = manual.derivedFieldCount;
+  for (usize i = 0; i < manual.derivedFieldCount; ++i) {
+    report.derivedFields[i] = manual.derivedFields[i];
+  }
   if (manual.hasProtein && manual.hasFat && manual.hasCarb) {
     const i64 macroTenths =
         4 * manual.proteinDg + 9 * manual.fatDg + 4 * manual.carbDg;
@@ -1247,6 +1273,9 @@ void WriteOutcome(JsonOut& out, const TargetOutcome& outcome, const ProfileInput
     }
     out.WriteKey("derivedFields");
     out.BeginArray();
+    for (usize i = 0; i < manual.derivedFieldCount; ++i) {
+      out.WriteString(manual.derivedFields[i]);
+    }
     out.EndArray();
     out.EndObject();
   } else {
@@ -1283,6 +1312,11 @@ bool WriteNutritionTargetResult(ExecContext& ctx, const JsonValue* request, Text
   ProfileInput profile;
   if (!ParseProfile(ctx, profileValue, &profile)) {
     return false;
+  }
+  if (!config.derivedFieldsAllowed && profile.manual.present &&
+      profile.manual.derivedFieldCount > 0) {
+    return ctx.Fail("INVALID_INPUT", "$.profile.goal.manualTargets.derivedFields",
+                    "当前 nutritionConfig 禁止手动目标包含 derivedFields");
   }
 
   TargetOutcome outcome;
@@ -1348,6 +1382,11 @@ bool ComputeTargetForPlanning(ExecContext& ctx, const JsonValue* request,
   ProfileInput profile;
   if (!ParseProfile(ctx, profileValue, &profile)) {
     return false;
+  }
+  if (!config.derivedFieldsAllowed && profile.manual.present &&
+      profile.manual.derivedFieldCount > 0) {
+    return ctx.Fail("INVALID_INPUT", "$.profile.goal.manualTargets.derivedFields",
+                    "当前 nutritionConfig 禁止手动目标包含 derivedFields");
   }
 
   TargetOutcome outcome;

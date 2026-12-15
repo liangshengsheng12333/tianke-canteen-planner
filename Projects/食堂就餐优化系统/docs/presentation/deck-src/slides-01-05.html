@@ -1,0 +1,759 @@
+<section class="slide slide--minimal active visible" data-slide="01" id="slide-01" aria-label="第 01 页：西一食堂午餐搭配问题">
+    <div class="slide-shell">
+        <header class="slide-topbar">
+            <div class="topbar-left">
+                <span class="topbar-index">01 / 15</span>
+                <span class="topbar-section" data-editable="s01-academic">C++ 课程设计｜申请优秀答辩</span>
+                <span class="topbar-tag mono">C++17 / WASM 离线双核</span>
+            </div>
+        </header>
+
+        <div class="slide-body s01-body">
+            <div class="s01-left">
+                <div class="s01-identity" data-enter="slide-left" data-enter-delay="20">
+                    <div class="s01-logo-wrap apple-glass">
+                        <img id="s01LogoImg" alt="天科食客系统标识">
+                    </div>
+                    <div class="s01-identity-copy">
+                        <div class="s01-project-row">
+                            <span class="s01-project-name" data-editable="s01-title">天科食客</span>
+                            <span class="tag tone-v2 mono s01-ver-tag">v2.0</span>
+                        </div>
+                        <span class="s01-project-sub">校园食堂饮食预算与营养搭配系统</span>
+                    </div>
+                </div>
+
+                <h1 class="statement statement--lg s01-question" data-enter="mask-up" data-enter-delay="90" data-editable="s01-question">
+                    西一食堂午餐搭配问题
+                </h1>
+
+                <p class="body-text body-text--lg s01-source-line" data-enter="1" data-enter-delay="180" data-editable="s01-subtitle">
+                    预算 <span class="s01-hl-budget">18 元</span>、目标 <span class="s01-hl-kcal">1,053 大卡</span>，如何从西一食堂（<span id="s01MenuScaleText">6 窗口 · 62 份真实报价</span>）搭配午餐？菜价取自西一真实菜单，营养按典型份量估算，下面用三套 C++17 算法逐步求解。
+                </p>
+
+                <div class="s01-anchors" data-enter="scale-in" data-enter-delay="240" aria-label="问题核心约束">
+                    <div class="s01-anchor-item">
+                        <span class="s01-anchor-val mono text-apple-warm">¥18</span>
+                        <span class="s01-anchor-lbl">午餐预算上限</span>
+                    </div>
+                    <span class="s01-anchor-sep" aria-hidden="true"></span>
+                    <div class="s01-anchor-item">
+                        <span class="s01-anchor-val mono text-apple-hero">1,053 大卡</span>
+                        <span class="s01-anchor-lbl">标准男生午餐目标</span>
+                    </div>
+                    <span class="s01-anchor-sep" aria-hidden="true"></span>
+                    <div class="s01-anchor-item">
+                        <span class="s01-anchor-val mono" id="s01OfferAnchor">62 份</span>
+                        <span class="s01-anchor-lbl">西一真实菜价</span>
+                    </div>
+                </div>
+
+                <div class="s01-hint-row" data-enter="2" data-enter-delay="310">
+                    <span class="evidence-hint">热量目标推导与西一菜单基线 <kbd>D</kbd></span>
+                </div>
+            </div>
+
+            <div class="s01-stage" id="s01HeroStage" data-enter="zoom-hero" data-enter-delay="60" aria-label="西一食堂真实午餐候选价签舞台">
+                <img id="s01HeroImg" class="s01-hero-photo" alt="西一食堂明亮实景氛围" hidden>
+
+                <div class="s01-hero-fallback" id="s01HeroFallback" aria-hidden="true">
+                    <svg class="s01-fallback-svg" viewBox="0 0 760 660" preserveAspectRatio="xMidYMid slice">
+                        <defs>
+                            <linearGradient id="s01WarmGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#1E293B"></stop>
+                                <stop offset="55%" stop-color="#0F172A"></stop>
+                                <stop offset="100%" stop-color="#172554"></stop>
+                            </linearGradient>
+                            <radialGradient id="s01AmberSpot" cx="0.65" cy="0.38" r="0.62">
+                                <stop offset="0%" stop-color="#D97706" stop-opacity="0.22"></stop>
+                                <stop offset="100%" stop-color="#D97706" stop-opacity="0"></stop>
+                            </radialGradient>
+                            <radialGradient id="s01BlueSpot" cx="0.28" cy="0.72" r="0.58">
+                                <stop offset="0%" stop-color="#2563EB" stop-opacity="0.26"></stop>
+                                <stop offset="100%" stop-color="#2563EB" stop-opacity="0"></stop>
+                            </radialGradient>
+                        </defs>
+                        <rect x="0" y="0" width="760" height="660" fill="url(#s01WarmGrad)"></rect>
+                        <rect x="0" y="0" width="760" height="660" fill="url(#s01AmberSpot)"></rect>
+                        <rect x="0" y="0" width="760" height="660" fill="url(#s01BlueSpot)"></rect>
+                        <rect x="52" y="52" width="656" height="556" rx="22" fill="none" stroke="rgba(226,232,240,0.14)" stroke-width="1.5"></rect>
+                        <line x1="52" y1="128" x2="708" y2="128" stroke="rgba(226,232,240,0.12)" stroke-width="1"></line>
+                        <circle cx="380" cy="348" r="196" fill="rgba(255,255,255,0.03)" stroke="rgba(148,163,184,0.18)" stroke-width="1.5"></circle>
+                        <circle cx="380" cy="348" r="132" fill="rgba(37,99,235,0.08)" stroke="rgba(96,165,250,0.28)" stroke-width="1.5" stroke-dasharray="6 6"></circle>
+                        <circle cx="380" cy="348" r="64" fill="rgba(217,119,6,0.12)" stroke="rgba(251,191,36,0.38)" stroke-width="1.5"></circle>
+                        <text x="80" y="98" fill="rgba(226,232,240,0.72)" font-size="22" font-weight="700" font-family="var(--font-mono)">WEST-1 CANTEEN // LUNCH CANDIDATES</text>
+                        <text x="380" y="340" text-anchor="middle" fill="#F8FAFC" font-size="30" font-weight="800" font-family="var(--font-mono)">≤ ¥18</text>
+                        <text x="380" y="376" text-anchor="middle" fill="#93C5FD" font-size="22" font-weight="700" font-family="var(--font-mono)">1,053 大卡</text>
+                    </svg>
+                </div>
+
+                <div class="s01-stage-scrim" aria-hidden="true"></div>
+
+                <div class="s01-stage-badge">西一午餐真实价签 · 悬停或点击试算预算与热量</div>
+
+                <div class="s01-tag-cloud" id="s01TagCloud" aria-label="西一食堂真实午餐候选价签">
+                    <button type="button" class="s01-dish-chip s01-chip-1 apple-glass" data-enter="scale-in" data-enter-delay="180" data-dish-key="reganmian">
+                        <div class="s01-chip-top">
+                            <span class="s01-chip-name">热干面</span>
+                            <span class="s01-chip-price mono">¥8</span>
+                        </div>
+                        <div class="s01-chip-meta">
+                            <span>武汉热干面</span>
+                            <span class="mono">506 大卡</span>
+                        </div>
+                    </button>
+
+                    <button type="button" class="s01-dish-chip s01-chip-2 apple-glass" data-enter="scale-in" data-enter-delay="250" data-dish-key="wonton">
+                        <div class="s01-chip-top">
+                            <span class="s01-chip-name">南方小馄饨（大份）</span>
+                            <span class="s01-chip-price mono">¥8</span>
+                        </div>
+                        <div class="s01-chip-meta">
+                            <span>武汉热干面</span>
+                            <span class="mono">416 大卡</span>
+                        </div>
+                    </button>
+
+                    <button type="button" class="s01-dish-chip s01-chip-3 apple-glass" data-enter="scale-in" data-enter-delay="320" data-dish-key="chicken">
+                        <div class="s01-chip-top">
+                            <span class="s01-chip-name">虎皮鸡腿套餐</span>
+                            <span class="s01-chip-price mono">¥11</span>
+                        </div>
+                        <div class="s01-chip-meta">
+                            <span>川湘小厨</span>
+                            <span class="mono">626 大卡</span>
+                        </div>
+                    </button>
+
+                    <button type="button" class="s01-dish-chip s01-chip-4 apple-glass" data-enter="scale-in" data-enter-delay="390" data-dish-key="shaomai">
+                        <div class="s01-chip-top">
+                            <span class="s01-chip-name">烧麦</span>
+                            <span class="s01-chip-price mono">¥6</span>
+                        </div>
+                        <div class="s01-chip-meta">
+                            <span>武汉热干面</span>
+                            <span class="mono">435 大卡</span>
+                        </div>
+                    </button>
+
+                    <button type="button" class="s01-dish-chip s01-chip-5 apple-glass" data-enter="scale-in" data-enter-delay="460" data-dish-key="eggsoup">
+                        <div class="s01-chip-top">
+                            <span class="s01-chip-name">鸡蛋汤</span>
+                            <span class="s01-chip-price mono">¥3</span>
+                        </div>
+                        <div class="s01-chip-meta">
+                            <span>武汉热干面</span>
+                            <span class="mono">108 大卡</span>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="s01-stage-prompt" id="s01StagePrompt" aria-live="polite">
+                    <span class="s01-prompt-tag" id="s01PromptTag">预算试算</span>
+                    <span class="s01-prompt-text" id="s01PromptText">点击任一价签，查看剩余预算与热量缺口（上限 18 元，目标 1,053 大卡）。</span>
+                </div>
+            </div>
+        </div>
+
+        <footer class="slide-foot">
+            <div class="slide-foot__left">
+                <span class="slide-foot__bar" aria-hidden="true"></span>
+                <span data-editable="s01-presenter">汇报人：任潇宇 · 软件工程 · 2026.12</span>
+            </div>
+            <div class="slide-foot__right mono">2026 · ACADEMIC DEFENSE</div>
+        </footer>
+
+        <div data-evidence data-evidence-title="封面问题来源与菜单基线">
+            <div class="evidence-panel">
+                <h4>1. 午餐目标 1,053 kcal 与 ¥18 预算来源</h4>
+                <dl class="evidence-kv">
+                    <dt>数据文件</dt><dd>docs/presentation/algo-animation-data.json</dd>
+                    <dt>用户画像</dt><dd>男性 · 20 岁 · 1750 mm · 70.0 kg · 中等活动 (1550‰) · 维持体重</dd>
+                    <dt>Mifflin-St Jeor</dt><dd>REE = 1,698.75 kcal → TDEE = 2,633 kcal / 日</dd>
+                    <dt>三餐分配</dt><dd>早 30% (790 kcal) / 午 40% (1,053 kcal) / 晚 30% (790 kcal)</dd>
+                    <dt>午餐宏量目标</dt><dd>热量 1,053 kcal · 蛋白 336 dg · 脂肪 316 dg · 碳水 1,586 dg</dd>
+                    <dt>预算与子集规模</dt><dd>budgetCents = 1800 (¥18) · 2 窗口 / 8 份真实报价 / 28 个合法单餐候选</dd>
+                </dl>
+            </div>
+            <div class="evidence-panel">
+                <h4>2. 西院西一食堂全量菜单基线</h4>
+                <p>系统内置西院西一食堂菜单：共 6 个营业窗口、91 道菜品、62 份有效报价（菜价取自西一真实菜单，营养按照片与典型份量估算），覆盖早餐、午餐与晚餐三个时段，供全天三餐规划与小程序重算使用。</p>
+                <p class="evidence-src">来源：west1Catalog 与 algo-animation-data.json（本页仅展示食堂实景氛围与待选价签，不提前展示最优解，完整结论见第 15 页）。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="slide slide--minimal" data-slide="02" id="slide-02" aria-label="第 02 页：v2.0 核心改动总览">
+    <div class="slide-shell">
+        <header class="slide-topbar">
+            <div class="topbar-left">
+                <span class="topbar-index">02 / 15</span>
+                <span class="topbar-section">总 · 核心成果与汇报路线</span>
+                <span class="topbar-tag mono">00:25–00:50 · 三大核心维度</span>
+            </div>
+        </header>
+
+        <div class="slide-head">
+            <div>
+                <h2 data-enter="mask-up" data-editable="s02-title">v2.0 核心改动总览</h2>
+            </div>
+            <span class="evidence-hint">完整实测口径与自动化门禁 <kbd>D</kbd></span>
+        </div>
+
+        <div class="slide-body s02-body">
+            <div class="three-col s02-grid">
+                <!-- Route 1 -->
+                <article class="apple-bento s02-card" data-enter="scale-in" data-enter-delay="70">
+                    <div class="s02-card-head">
+                        <span class="tag tone-v2">一 · 三套规划算法重做</span>
+                    </div>
+                    <div class="hero-stat hero-stat--md tone-v2 s02-hero">
+                        <div class="hero-stat__value text-apple-hero" id="s02KpiSpeed">36.6×</div>
+                        <div class="hero-stat__note s02-sub-metric" id="s02SpeedSub">常规档提速 36.6 倍 · 压力 s512 档达 <strong class="mono text-v2">110.4×</strong></div>
+                    </div>
+                    <p class="body-text s02-desc">先生成单窗口合规单餐，再组合全天三餐；动态规划查重改用 256 槽哈希桶链，替代旧版全表线性扫描。</p>
+                    <button type="button" class="btn btn-cobalt s02-jump-btn" id="s02JumpAlgo" data-jump-slide="2">
+                        <span>看三大算法</span>
+                        <span aria-hidden="true">→</span>
+                    </button>
+                </article>
+
+                <!-- Route 2 -->
+                <article class="apple-bento s02-card" data-enter="scale-in" data-enter-delay="150">
+                    <div class="s02-card-head">
+                        <span class="tag tone-ok">二 · 底层提速与内存控制</span>
+                    </div>
+                    <div class="hero-stat hero-stat--md tone-ok s02-hero">
+                        <div class="hero-stat__value text-apple-emerald" id="s02KpiMem">−25.3%</div>
+                        <div class="hero-stat__note s02-sub-metric">
+                            <span id="s02MemSub">峰值 158 → 118 页（10.35 → 7.73 MB）</span>
+                            <span class="tag tone-ok s02-zero-tag">指定测试尾段内存增长均为 0 B</span>
+                        </div>
+                    </div>
+
+                    <figure class="s02-plateau-fig apple-glass" id="s02PlateauFig" aria-label="120 轮内存水位阶梯对比：旧版平顶 158 页 vs 新版平顶 118 页，指定测试尾段内存增长均为 0 B">
+                        <svg class="s02-plateau-svg" viewBox="0 0 460 132" role="img" aria-label="旧版 158 页平顶与新版 118 页平顶阶梯对比图">
+                            <!-- Grid baseline -->
+                            <line x1="12" y1="118" x2="448" y2="118" stroke="var(--grid-line)" stroke-width="1.5"></line>
+                            <!-- v1 real step-plateau: 17p -> 18p -> 67p -> flat 158p plateau -->
+                            <path data-draw data-draw-dur="820" data-draw-delay="180"
+                                  d="M 14 104 L 74 104 L 82 103 L 146 103 L 158 76 L 222 76 L 236 32 L 442 32"
+                                  fill="none" stroke="var(--c-cut)" stroke-width="2.8" stroke-dasharray="7 5" opacity="0.88"></path>
+                            <!-- v2 real step-plateau: 17p -> 18p -> 65p -> flat 118p plateau -->
+                            <path data-draw data-draw-dur="880" data-draw-delay="280"
+                                  d="M 14 104 L 74 104 L 82 103 L 146 103 L 158 78 L 222 78 L 236 64 L 442 64"
+                                  fill="none" stroke="var(--c-ok)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                            <!-- End anchor dot on v2 flat top -->
+                            <circle cx="442" cy="64" r="5" fill="var(--c-ok)"></circle>
+                            <!-- -40 pages bracket -->
+                            <line data-draw data-draw-dur="320" data-draw-delay="860" x1="350" y1="32" x2="350" y2="64" stroke="var(--ink-primary)" stroke-width="2"></line>
+                            <line x1="343" y1="32" x2="357" y2="32" stroke="var(--ink-primary)" stroke-width="2"></line>
+                            <line x1="343" y1="64" x2="357" y2="64" stroke="var(--ink-primary)" stroke-width="2"></line>
+                            <!-- Projection-legible SVG labels (>= 20px, zero overlap) -->
+                            <text x="14" y="48" fill="var(--c-ok)" font-size="20" font-weight="800" font-family="var(--font-sans)">尾段均 0 B</text>
+                            <text x="234" y="22" fill="var(--c-cut)" font-size="20" font-weight="700" font-family="var(--font-mono)">v1: 158 页平顶</text>
+                            <text x="362" y="55" fill="var(--ink-primary)" font-size="20" font-weight="800" font-family="var(--font-mono)">−40 页</text>
+                            <text x="234" y="96" fill="var(--c-ok)" font-size="20" font-weight="800" font-family="var(--font-mono)">v2: 118 页平顶</text>
+                        </svg>
+                    </figure>
+
+                    <p class="body-text s02-desc">原地复用栈缓冲并减少临时拷贝，连续运行 120 轮后内存水位保持平稳。</p>
+                    <button type="button" class="btn s02-jump-btn" id="s02JumpEng" data-jump-slide="9">
+                        <span>看底层提速与内存</span>
+                        <span aria-hidden="true">→</span>
+                    </button>
+                </article>
+
+                <!-- Route 3 -->
+                <article class="apple-bento s02-card" data-enter="scale-in" data-enter-delay="230">
+                    <div class="s02-card-head">
+                        <span class="tag tone-warn">三 · 小程序与离线运行</span>
+                    </div>
+                    <div class="hero-stat hero-stat--md tone-warn s02-hero">
+                        <div class="hero-stat__value text-apple-warm" id="s02KpiLatency">&lt; 70 ms</div>
+                        <div class="hero-stat__note s02-sub-metric">既有基准同档 <strong class="mono text-warn">s256</strong> 均 &lt; 70 ms</div>
+                    </div>
+                    <p class="body-text s02-desc">同一套 C++17 核心同时接入网页与微信小程序（119 KB 离线包），支持浅深双主题与离线本地重算。</p>
+                    <button type="button" class="btn s02-jump-btn" id="s02JumpProd" data-jump-slide="11">
+                        <span>看小程序落地</span>
+                        <span aria-hidden="true">→</span>
+                    </button>
+                </article>
+            </div>
+
+            <nav class="s02-rail" data-enter="1" data-enter-delay="320" aria-label="15 页答辩路线快捷跳转">
+                <button type="button" class="s02-rail-stop apple-glass s02-jump-btn" data-jump-slide="0">
+                    <span class="mono s02-rail-num">01–02</span>
+                    <span class="s02-rail-name">问题与总览</span>
+                </button>
+                <span class="s02-rail-arrow mono" aria-hidden="true">→</span>
+                <button type="button" class="s02-rail-stop apple-glass s02-rail-stop--v2 s02-jump-btn" data-jump-slide="2">
+                    <span class="mono s02-rail-num">03–09</span>
+                    <span class="s02-rail-name">算法与提速</span>
+                </button>
+                <span class="s02-rail-arrow mono" aria-hidden="true">→</span>
+                <button type="button" class="s02-rail-stop apple-glass s02-rail-stop--ok s02-jump-btn" data-jump-slide="9">
+                    <span class="mono s02-rail-num">10–11</span>
+                    <span class="s02-rail-name">内存与验证</span>
+                </button>
+                <span class="s02-rail-arrow mono" aria-hidden="true">→</span>
+                <button type="button" class="s02-rail-stop apple-glass s02-jump-btn" data-jump-slide="11">
+                    <span class="mono s02-rail-num">12–15</span>
+                    <span class="s02-rail-name">落地与结论</span>
+                </button>
+            </nav>
+        </div>
+
+        <footer class="slide-foot">
+            <div class="slide-foot__left">
+                <span class="slide-foot__bar" aria-hidden="true"></span>
+                <span>第 15 页汇总核对各项指标并给出 18 元最优午餐</span>
+            </div>
+            <div class="slide-foot__right mono">15 SLIDES · 09:30 ROUTE</div>
+        </footer>
+
+        <div data-evidence data-evidence-title="三项核心指标的完整实测口径">
+            <div class="evidence-panel">
+                <h4>1. 加速比与耗时实测口径</h4>
+                <table>
+                    <thead>
+                        <tr><th>口径</th><th>条件</th><th>v1 中位耗时</th><th>v2 中位耗时</th><th>倍率 / 说明</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>常规西一 DP</td><td>¥35 · s32 · n=5</td><td>323.917 ms</td><td>8.843 ms</td><td>36.6×</td></tr>
+                        <tr><td>阶梯压力 s512</td><td>¥50 · s512 · n=1</td><td>15,835.642 ms</td><td>143.494 ms</td><td>110.4×</td></tr>
+                        <tr><td>小程序同档 s256</td><td>¥35 / ¥45 / ¥50</td><td>5,063.375 ms (¥50)</td><td>55.5 / 55.3 / 67.9 ms</td><td>既有基准同档 s256 均 &lt; 70 ms</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="evidence-panel">
+                <h4>2. 120 轮内存稳态与工程质量门禁</h4>
+                <dl class="evidence-kv">
+                    <dt>内存峰值水位</dt><dd>v1: 158 页 (10.35 MB) → v2: 118 页 (7.73 MB)，降幅 −25.3% (−40 页)</dd>
+                    <dt>120 轮尾段增长</dt><dd>v1: 0 B · v2: 0 B（指定测试尾段内存增长均为 0 B，两版在 DP #5→#20 尾段均走平）</dd>
+                    <dt>自动化门禁</dt><dd id="s02EvidenceGate">0 warnings · 263/263 C++ 单测 · TS 0 errors across 38 files · 20/20 小程序回归</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="slide" data-slide="03" id="slide-03" aria-label="第 03 页：两层饮食规划建模">
+    <div class="slide-shell">
+        <header class="slide-topbar">
+            <div class="topbar-left">
+                <span class="topbar-index">03 / 15</span>
+                <span class="topbar-section">分一 · 算法设计（两层建模）</span>
+                <span class="topbar-tag mono">00:50–01:20 · Layer-1 → Layer-2</span>
+            </div>
+        </header>
+
+        <div class="slide-head">
+            <div>
+                <h2 data-enter="mask-up" data-editable="s03-title">两层饮食规划建模</h2>
+                <p class="slide-lead">先在单窗口内筛出合规单餐（每餐 ≤ 256 个候选），再组合早、午、晚全天三餐。</p>
+            </div>
+            <span class="evidence-hint">源码锚点、字段规格与旧版架构图 <kbd>D</kbd></span>
+        </div>
+
+        <div class="slide-body s03-body">
+            <!-- 3-Stage Apple Bento Pipeline with Animated SVG Connectors -->
+            <div class="s03-pipeline" id="s03Pipeline" aria-label="两层建模核心数据流">
+                <!-- Stage 1: Real Menu -->
+                <article class="apple-bento s03-stage-card" id="s03StageMenu" data-enter="slide-left" data-enter-delay="60">
+                    <div class="s03-stage-top">
+                        <span class="tag tone-neutral">起点 · 真实菜单</span>
+                        <span class="s03-stage-num mono text-apple-hero" id="s03InputCount">62 条</span>
+                    </div>
+                    <h3 class="s03-stage-title">西一食堂在售报价</h3>
+                    <p class="s03-stage-desc">点击任意窗口，查看菜品如何进入两层规划流程：</p>
+                    <div class="s03-win-pills" id="s03WinPills" aria-label="选择西一食堂窗口"></div>
+                </article>
+
+                <!-- Animated SVG Pipe 1 -->
+                <div class="s03-flow-pipe" aria-hidden="true">
+                    <svg class="s03-pipe-svg" viewBox="0 0 116 140" preserveAspectRatio="xMidYMid meet">
+                        <defs>
+                            <linearGradient id="s03PipeGrad1" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="var(--c-v2)" stop-opacity="0.35"></stop>
+                                <stop offset="100%" stop-color="var(--c-v2)" stop-opacity="1"></stop>
+                            </linearGradient>
+                        </defs>
+                        <path d="M 8 70 L 96 70" fill="none" stroke="var(--grid-line)" stroke-width="4" stroke-linecap="round"></path>
+                        <path data-draw data-draw-dur="640" data-draw-delay="220" d="M 8 70 L 96 70" fill="none" stroke="url(#s03PipeGrad1)" stroke-width="4" stroke-linecap="round"></path>
+                        <path id="s03Pulse1" class="s03-pipe-pulse" d="M 8 70 L 96 70" fill="none" stroke="var(--c-v2)" stroke-width="6" stroke-linecap="round" stroke-dasharray="28 110" stroke-dashoffset="28" opacity="0"></path>
+                        <polygon points="92,60 110,70 92,80" fill="var(--c-v2)"></polygon>
+                        <text x="58" y="44" text-anchor="middle" fill="var(--ink-secondary)" font-size="20" font-weight="700" font-family="var(--font-sans)">筛在售菜</text>
+                        <text x="58" y="108" text-anchor="middle" fill="var(--c-v2)" font-size="20" font-weight="700" font-family="var(--font-mono)">STEP 1</text>
+                    </svg>
+                </div>
+
+                <!-- Stage 2: Step 1 Single Meal -->
+                <article class="apple-bento s03-stage-card s03-stage-card--l1" data-enter="scale-in" data-enter-delay="140">
+                    <div class="s03-stage-top">
+                        <span class="tag tone-v2">第一步 · 筛合规单餐</span>
+                        <span class="s03-stage-num mono text-apple-hero">≤ 256 / 餐</span>
+                    </div>
+                    <h3 class="s03-stage-title">生成单窗口合规单餐</h3>
+                    <ul class="s03-rule-list">
+                        <li><strong>同窗点餐</strong>：单顿饭只在同一窗口内组合，不跨窗口排队</li>
+                        <li><strong>份数受控</strong>：每餐限制 1–3 道菜，避免无效组合与计算量膨胀</li>
+                        <li><strong>冲突拦截</strong>：菜品售罄或必选条件冲突时，直接返回明确错误<span class="s03-sub-code mono">（LockConflict）</span></li>
+                    </ul>
+                    <div class="s03-tech-footnote mono">底层模块：Layer-1 单餐候选枚举</div>
+                </article>
+
+                <!-- Animated SVG Pipe 2 -->
+                <div class="s03-flow-pipe" aria-hidden="true">
+                    <svg class="s03-pipe-svg" viewBox="0 0 116 140" preserveAspectRatio="xMidYMid meet">
+                        <defs>
+                            <linearGradient id="s03PipeGrad2" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="var(--c-v2)" stop-opacity="0.7"></stop>
+                                <stop offset="100%" stop-color="var(--c-ok)" stop-opacity="1"></stop>
+                            </linearGradient>
+                        </defs>
+                        <path d="M 8 70 L 96 70" fill="none" stroke="var(--grid-line)" stroke-width="4" stroke-linecap="round"></path>
+                        <path data-draw data-draw-dur="640" data-draw-delay="360" d="M 8 70 L 96 70" fill="none" stroke="url(#s03PipeGrad2)" stroke-width="4" stroke-linecap="round"></path>
+                        <path id="s03Pulse2" class="s03-pipe-pulse" d="M 8 70 L 96 70" fill="none" stroke="var(--c-ok)" stroke-width="6" stroke-linecap="round" stroke-dasharray="28 110" stroke-dashoffset="28" opacity="0"></path>
+                        <polygon points="92,60 110,70 92,80" fill="var(--c-ok)"></polygon>
+                        <text x="58" y="44" text-anchor="middle" fill="var(--ink-secondary)" font-size="20" font-weight="700" font-family="var(--font-sans)">计入已吃</text>
+                        <text x="58" y="108" text-anchor="middle" fill="var(--c-ok)" font-size="20" font-weight="700" font-family="var(--font-mono)">STEP 2</text>
+                    </svg>
+                </div>
+
+                <!-- Stage 3: Step 2 Full Day -->
+                <article class="apple-bento s03-stage-card s03-stage-card--l2" data-enter="slide-right" data-enter-delay="220">
+                    <div class="s03-stage-top">
+                        <span class="tag tone-ok">第二步 · 组合全天三餐</span>
+                        <span class="s03-stage-num mono text-apple-emerald" style="white-space:nowrap">早·午·晚</span>
+                    </div>
+                    <h3 class="s03-stage-title">统筹早、午、晚三餐</h3>
+                    <ul class="s03-rule-list">
+                        <li><strong>严控总预算</strong>：三餐合计花费不超过全天预算上限</li>
+                        <li><strong>贴合营养目标</strong>：同时兼顾热量、蛋白、脂肪与碳水四项指标</li>
+                        <li><strong>减少重样</strong>：对重复窗口与重复菜品施加惩罚，三套算法共用输入</li>
+                    </ul>
+                    <div class="s03-tech-footnote mono">底层模块：Layer-2 全天三餐联合求解</div>
+                </article>
+            </div>
+
+            <!-- Live Single-Line Pipeline Trace -->
+            <div class="s03-trace-bar apple-glass" data-enter="1" data-enter-delay="300" id="s03TraceBar" aria-live="polite">
+                <span class="tag tone-v2" id="s03TraceWin">武汉热干面</span>
+                <span class="s03-trace-text" id="s03TraceSummary">共 5 份报价 · ¥3 – ¥8 · 108 – 506 大卡</span>
+                <span class="s03-trace-sep" aria-hidden="true">|</span>
+                <span class="s03-trace-sample" id="s03TraceSample">示例路径：热干面（¥8 / 506 大卡）→ 第一步合规单餐 → 第二步全天三餐</span>
+            </div>
+        </div>
+
+        <footer class="slide-foot">
+            <div class="slide-foot__left">
+                <span class="slide-foot__bar" aria-hidden="true"></span>
+                <span>第一步生成的单餐候选，统一输入后续三套求解算法</span>
+            </div>
+            <div class="slide-foot__right mono">STEP 1 → STEP 2 · 62 OFFERS</div>
+        </footer>
+
+        <div data-evidence data-evidence-title="两层建模源码锚点、字段细则与西一菜单明细">
+            <div class="evidence-panel">
+                <h4>1. 核心源码锚点与约束参数</h4>
+                <dl class="evidence-kv">
+                    <dt>Layer-1 单餐枚举</dt><dd>core/src/planner.cpp:907（按窗口生成合法单餐，上限 maxMealCandidatesPerMeal = 256）</dd>
+                    <dt>Layer-2 全天评估</dt><dd>core/src/planner.cpp:1211（累加 activeLogs 今日已吃，计算预算、营养四维偏差与重样度）</dd>
+                    <dt>主调度入口</dt><dd>core/src/planner.cpp:4235（RunPlan 统一路由至 Greedy / DP / Branch &amp; Bound）</dd>
+                    <dt>边界校验</dt><dd>maxItemsPerMeal = 3 · 售罄自动过滤 · 必选窗口/菜品冲突显式返回 LockConflict</dd>
+                </dl>
+            </div>
+            <div class="evidence-panel">
+                <h4>2. 当前选中窗口报价明细（<span id="s03EvWinName">武汉热干面</span>）</h4>
+                <table>
+                    <thead>
+                        <tr><th>菜品名称</th><th>供餐时段</th><th>热量</th><th>价格</th></tr>
+                    </thead>
+                    <tbody id="s03EvOffersTbody"></tbody>
+                </table>
+            </div>
+            <div class="evidence-panel">
+                <h4>3. 旧版 v1.0 架构参考图（随明暗主题切换）</h4>
+                <div class="s03-ev-arch-box">
+                    <img id="s03ArchImg" alt="旧版 v1.0 架构参考图">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="slide slide--engine" data-slide="04" id="slide-04" aria-label="第 04 页：算法一 · 贪心选择">
+    <div class="slide-shell">
+        <header class="slide-topbar">
+            <div class="topbar-left">
+                <span class="topbar-index">04 / 15</span>
+                <span class="topbar-section">分一 · 算法一：贪心选择</span>
+                <span class="topbar-tag mono">真实菜单子集 · 同构推演 · 终解经核心核对</span>
+            </div>
+        </header>
+
+        <div class="slide-head">
+            <div>
+                <h2 data-enter="mask-up" data-editable="s04-title">算法一 · 贪心选择</h2>
+            </div>
+            <span class="evidence-hint">完整 11 帧轨迹与 bp 指标说明 <kbd>D</kbd></span>
+        </div>
+
+        <div class="slide-body s04-body">
+            <!-- Director Controls -->
+            <div class="engine-controls s04-controls" data-enter="1" data-enter-delay="60">
+                <button type="button" class="btn btn-cobalt btn-lg" id="s04KeyframeBtn">下一关键帧（#2 加选大份小馄饨）</button>
+                <button type="button" class="btn" id="s04PrevBtn">上一步</button>
+                <button type="button" class="btn" id="s04NextBtn">下一步</button>
+                <button type="button" class="btn" id="s04ResetBtn">重置</button>
+
+                <div class="s04-kf-rail" id="s04KfRail" aria-label="贪心关键帧跳转">
+                    <button type="button" class="s04-kf-dot mono is-active" data-step-idx="0">#1 起步</button>
+                    <button type="button" class="s04-kf-dot mono" data-step-idx="1">#2 扩选</button>
+                    <button type="button" class="s04-kf-dot mono" data-step-idx="2">#3 止步</button>
+                    <button type="button" class="s04-kf-dot mono" data-step-idx="10">#11 终解</button>
+                </div>
+
+                <div class="s04-status-group">
+                    <span class="engine-step-label" id="s04StepCounter">第 1 / 11 帧</span>
+                    <span class="tag tone-v2" id="s04PhaseBadge">选定首菜</span>
+                </div>
+            </div>
+
+            <!-- Main Engine Stage -->
+            <div class="engine-stage s04-stage" data-enter="scale-in" data-enter-delay="120">
+                <!-- Left: 8 Real Offers (Incremental DOM updates only) -->
+                <div class="s04-left">
+                    <div class="s04-section-bar">
+                        <span class="label">西一午餐 8 份真实候选菜</span>
+                        <span class="label text-v2" id="s04WinScope">当前窗口：武汉热干面</span>
+                    </div>
+                    <div class="s04-offers-grid" id="s04OffersGrid" aria-label="西一午餐 8 份真实报价卡片"></div>
+                </div>
+
+                <!-- Right: Current Selection, Elastic Bars & Early-Stop Verdict -->
+                <div class="s04-right">
+                    <div class="s04-path-panel apple-bento" id="s04PathPanel">
+                        <div class="s04-section-bar">
+                            <span class="label">当前已选组合</span>
+                            <span class="tag tone-warn mono" id="s04BudgetTag">预算 ≤ ¥18 · 目标 1,053 大卡</span>
+                        </div>
+
+                        <div class="s04-path-row">
+                            <div class="s04-path-title" id="s04PathDishes">热干面</div>
+                            <span class="tag tone-neutral mono s04-cand-badge" id="s04CandBadge">c5</span>
+                        </div>
+
+                        <div class="s04-metrics-row">
+                            <div class="s04-metric-box">
+                                <span class="s04-metric-lbl">当前花费</span>
+                                <span class="s04-metric-val mono text-v2" id="s04MetricPrice">¥8</span>
+                            </div>
+                            <div class="s04-metric-box">
+                                <span class="s04-metric-lbl">当前热量</span>
+                                <span class="s04-metric-val mono" id="s04MetricKcal">506 大卡</span>
+                            </div>
+                            <div class="s04-metric-box">
+                                <span class="s04-metric-lbl">营养偏差</span>
+                                <span class="s04-metric-val mono" id="s04MetricDev">8,119</span>
+                            </div>
+                        </div>
+
+                        <!-- Elastic Progress Gauges -->
+                        <div class="s04-gauges" id="s04Gauges">
+                            <div class="s04-gauge-row">
+                                <div class="s04-gauge-top">
+                                    <span class="s04-gauge-lbl">预算进度（上限 ¥18）</span>
+                                    <span class="s04-gauge-val mono" id="s04BudgetGaugeVal">¥8 / ¥18 · 剩余 ¥10</span>
+                                </div>
+                                <div class="s04-gauge-track">
+                                    <div class="s04-gauge-fill s04-gauge-fill--budget" id="s04BudgetBar" style="width: 44.4%;"></div>
+                                </div>
+                            </div>
+                            <div class="s04-gauge-row">
+                                <div class="s04-gauge-top">
+                                    <span class="s04-gauge-lbl">热量进度（目标 1,053 大卡）</span>
+                                    <span class="s04-gauge-val mono" id="s04KcalGaugeVal">506 / 1,053 大卡（48%）</span>
+                                </div>
+                                <div class="s04-gauge-track">
+                                    <div class="s04-gauge-fill s04-gauge-fill--kcal" id="s04KcalBar" style="width: 48.1%;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="s04-delta-line" id="s04DeltaLine">营养偏差（bp）越低越贴近目标 · 先选单品偏差最小的热干面起步</div>
+                    </div>
+
+                    <div class="s04-verdict-box apple-glass" id="s04VerdictBox">
+                        <div class="s04-verdict-head">
+                            <span class="label" id="s04VerdictTitle">当前步骤说明</span>
+                            <span class="tag tone-warn" id="s04TrapTag" hidden>无更优加菜方案，提前终止</span>
+                        </div>
+                        <p class="engine-caption s04-narration" id="s04NarrationText"></p>
+                        <div class="s04-rep-summary" id="s04RepSummary">已记录的窗口代表：当前窗口仍在扩展中</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="slide-foot">
+            <div class="slide-foot__left">
+                <span class="slide-foot__bar" aria-hidden="true"></span>
+                <span>贪心方案停在 16 元（922 大卡），无法回退重选，错过了 17 元更优组合</span>
+            </div>
+            <div class="slide-foot__right mono">GREEDY · 11 STEPS</div>
+        </footer>
+
+        <div data-evidence data-evidence-title="贪心算法 11 帧全轨迹、bp 指标定义与候选代表">
+            <div class="evidence-panel">
+                <h4>1. 贪心机制与营养偏差（bp）定义</h4>
+                <p>贪心求解器在每个窗口内依次执行无预算上限与有预算上限两轮局部扩菜，每步只加入使营养偏差降幅最大的一道菜。当继续加菜无法降低偏差或会超出 18 元预算时，算法就地终止，因此无法回退重选「热干面 + 烧麦 + 鸡蛋汤」。</p>
+                <p><strong>营养偏差（bp，万分比基点）</strong>：综合衡量热量、蛋白、脂肪、碳水四项指标与目标的加权相对偏离，数值越低表示越贴近营养目标（例如贪心方案 c14 为 6,272 bp，动态规划方案 c18 为 5,932 bp，减少 340 bp）。</p>
+            </div>
+            <div class="evidence-panel">
+                <h4>2. 全部 11 帧轨迹明细</h4>
+                <table>
+                    <thead>
+                        <tr><th>帧</th><th>阶段</th><th>模式</th><th>当前最优</th><th>价格 / 热量 / 偏差</th></tr>
+                    </thead>
+                    <tbody id="s04EvFramesTbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="slide slide--engine" data-slide="05" id="slide-05" aria-label="第 05 页：算法二 · 动态规划与哈希查重">
+    <div class="slide-shell">
+        <header class="slide-topbar">
+            <div class="topbar-left">
+                <span class="topbar-index">05 / 15</span>
+                <span class="topbar-section">分一 · 算法二：动态规划与哈希查重</span>
+                <span class="topbar-tag mono">真实菜单子集 · 同构推演 · 终解经核心核对</span>
+            </div>
+        </header>
+
+        <div class="slide-head">
+            <div>
+                <h2 data-enter="mask-up" data-editable="s05-title">算法二 · 动态规划与哈希查重</h2>
+            </div>
+            <span class="evidence-hint">精确桶链与近似分桶源码对照 <kbd>D</kbd></span>
+        </div>
+
+        <div class="slide-body s05-body">
+            <!-- Director Controls -->
+            <div class="engine-controls s05-controls" data-enter="1" data-enter-delay="60">
+                <button type="button" class="btn btn-cobalt btn-lg" id="s05KeyframeBtn">下一关键帧（#13 烧麦 + 热干面）</button>
+                <button type="button" class="btn" id="s05PrevBtn">上一步</button>
+                <button type="button" class="btn" id="s05NextBtn">下一步</button>
+                <button type="button" class="btn" id="s05ResetBtn">重置</button>
+
+                <div class="s05-kf-rail" id="s05KfRail" aria-label="动态规划关键帧跳转">
+                    <button type="button" class="s05-kf-dot mono" data-step-idx="12">#13</button>
+                    <button type="button" class="s05-kf-dot mono" data-step-idx="18">#19</button>
+                    <button type="button" class="s05-kf-dot mono" data-step-idx="22">#23★</button>
+                    <button type="button" class="s05-kf-dot mono" data-step-idx="28">#29</button>
+                    <button type="button" class="s05-kf-dot mono" data-step-idx="29">#30</button>
+                    <button type="button" class="s05-kf-dot mono" data-step-idx="30">#31</button>
+                    <button type="button" class="s05-kf-dot mono" data-step-idx="32">#33</button>
+                </div>
+
+                <div class="s05-status-group">
+                    <span class="engine-step-label" id="s05StepCounter">第 1 / 33 帧</span>
+                    <span class="tag tone-v2" id="s05PhaseBadge">初始空表</span>
+                </div>
+            </div>
+
+            <!-- Split Engine Stage: Left 256-Bucket Chain Visual Stage, Right 378 vs 1 Showdown -->
+            <div class="engine-stage s05-stage" data-enter="scale-in" data-enter-delay="120">
+                <!-- Left Main Visual Stage -->
+                <div class="s05-svg-stage apple-bento">
+                    <div class="s05-stage-header">
+                        <span class="s05-stage-title">256 槽哈希桶链查重（聚焦 <strong class="mono text-v2">93 号槽</strong>）</span>
+                        <span class="tag tone-neutral mono" id="s05StructTag">tableCap=256 · heads[93] · planner.cpp:2241</span>
+                    </div>
+
+                    <div class="s05-svg-wrap" id="s05SvgWrap">
+                        <svg id="s05HashSvg" class="s05-hash-svg" viewBox="0 0 1140 520" preserveAspectRatio="xMidYMid meet" role="img" aria-label="旧版线性扫描与新版 256 槽哈希桶链 33 步同构推演对比图"></svg>
+                    </div>
+                </div>
+
+                <!-- Right Live Comparison & Narration -->
+                <div class="s05-side">
+                    <div class="s05-showdown">
+                        <div class="s05-counter-block s05-counter-block--v1 apple-glass">
+                            <div class="s05-counter-top">
+                                <span class="s05-counter-lbl">旧版 · 线性扫描</span>
+                                <span class="s05-counter-num mono text-cut" id="s05V1Visits">0</span>
+                            </div>
+                            <div class="s05-bar-track">
+                                <div class="s05-bar-fill s05-bar-fill--v1" id="s05V1Bar" style="width: 0%;"></div>
+                            </div>
+                            <div class="s05-counter-sub" id="s05V1Sub">初始状态，尚未开始扫描</div>
+                        </div>
+
+                        <div class="s05-counter-block s05-counter-block--v2 apple-glass" id="s05V2Box">
+                            <div class="s05-counter-top">
+                                <span class="s05-counter-lbl">新版 · 哈希桶链</span>
+                                <span class="s05-counter-num mono text-apple-hero" id="s05V2Visits">0</span>
+                            </div>
+                            <div class="s05-bar-track">
+                                <div class="s05-bar-fill s05-bar-fill--v2" id="s05V2Bar" style="width: 0%;"></div>
+                            </div>
+                            <div class="s05-counter-sub" id="s05V2Sub">前 22 步均命中空槽，桶链走访为 0 次</div>
+                        </div>
+                    </div>
+
+                    <div class="s05-best-card apple-glass" id="s05BestCard">
+                        <div class="s05-best-head">
+                            <span class="label" id="s05BestKicker">当前最优组合</span>
+                            <span class="tag tone-ok mono" id="s05BestBadge">初始空表</span>
+                        </div>
+                        <div class="s05-best-dish" id="s05BestDish">等待 28 个合法单餐依次入表</div>
+                        <div class="s05-best-metrics mono" id="s05BestMetrics">预算 ≤ ¥18 · 午餐目标 1,053 大卡</div>
+                    </div>
+
+                    <div class="s05-narration-box apple-glass">
+                        <p class="engine-caption s05-narration" id="s05NarrationText"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="slide-foot">
+            <div class="slide-foot__left">
+                <span class="slide-foot__bar" aria-hidden="true"></span>
+                <span>28 个候选查重走访从 378 次降到 1 次 · 得出 17 元最优解 c18</span>
+            </div>
+            <div class="slide-foot__right mono">DP · 33 STEPS · 256 BUCKETS</div>
+        </footer>
+
+        <div data-evidence data-evidence-title="DP 两套哈希结构源码区分与 28 候选槽位表">
+            <div class="evidence-panel">
+                <h4>1. 精确支配查重 vs 超限近似分桶（两套独立结构）</h4>
+                <dl class="evidence-kv">
+                    <dt>精确支配查重</dt><dd>core/src/planner.cpp:2135–2267 · 分离链接桶链（heads[] + chainNext[]），头插法 L2241–2245</dd>
+                    <dt>桶链初始表长</dt><dd>tableCap = NextPowerOfTwo(max(256, currentLayer.Size() * 4)) → 最小 256 槽（0..255）</dd>
+                    <dt>槽位定位与复用</dt><dd>slot = hash &amp; (tableCap - 1)；沿 chainNext[] 遍历，支持 freeSlots 复用与 2× 扩容</dd>
+                    <dt>超限近似分桶</dt><dd>core/src/planner.cpp:2295–2357 · 开放寻址线性探测，仅在 rawLayerCount &gt; maxDpStates 时触发</dd>
+                    <dt>量化与截断</dt><dd>20 kcal / 50 dg 分桶，bucketCap = NextPowerOfTwo(nextLayer.Size() * 2 + 16)，后接 L2370 排序截断</dd>
+                </dl>
+            </div>
+            <div class="evidence-panel">
+                <h4>2. 本页 33 步同构推演计数说明</h4>
+                <p>单餐教学子集共 28 个合法候选，哈希槽分布在 <code>#1 ~ #252</code>。第 5 步 <code>c4</code> 写入 <code>slot #93</code>；此前与之后 26 次转移均命中空槽（桶链比较为 0 次）；仅第 23 步 <code>c22</code> 哈希再次映射到 <code>slot #93</code> 并与 <code>c4</code> 比较 1 次，按头插法（<code>planner.cpp:2241–2245</code>）形成 <code>heads[93] → c22 → c4 → -1</code>，最终走访对比为 <code>378 vs 1</code>。</p>
+            </div>
+            <div class="evidence-panel">
+                <h4>3. 28 个合法单餐候选与实测哈希槽号</h4>
+                <table>
+                    <thead>
+                        <tr><th>编号</th><th>菜品组合</th><th>价格</th><th>热量</th><th>偏差 (bp)</th><th>256 槽位</th></tr>
+                    </thead>
+                    <tbody id="s05EvStatesTbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

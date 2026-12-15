@@ -1,4 +1,4 @@
-// run-t05-all.mjs — T05 测试总入口：串行运行 tools/miniprogram/test-t05-*.mjs。
+// run-t05-all.mjs — T05 测试总入口：串行运行 tools/miniprogram/test-*.mjs。
 //
 // 为什么不用 `node --test`：本机沙箱禁止 node:test 用管道 spawn 子进程（spawn EPERM），
 // 而 `--test` 的默认行为正是为每个测试文件起子进程。这里改为本脚本自己按文件顺序
@@ -13,7 +13,6 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { writeEvidenceJson } from './t05-test-helpers.mjs';
 
 const toolsDir = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(toolsDir, '..', '..');
@@ -23,16 +22,15 @@ const registerUrl = pathToFileURL(registerPath).href;
 
 const files = fs
   .readdirSync(toolsDir)
-  .filter((name) => /^test-t05-.+\.mjs$/.test(name))
+  .filter((name) => /^test-.+\.mjs$/.test(name))
   .sort();
 
 if (files.length === 0) {
-  console.error('未找到任何 test-t05-*.mjs 测试文件');
+  console.error('未找到任何 test-*.mjs 测试文件');
   process.exit(1);
 }
 
 const summary = [];
-const startedAt = new Date().toISOString();
 for (const file of files) {
   console.log(`\n${'='.repeat(78)}\n▶ ${file}\n${'='.repeat(78)}`);
   const start = Date.now();
@@ -42,6 +40,7 @@ for (const file of files) {
     cwd: projectRoot,
     stdio: 'inherit',
   });
+  if (result.error) console.error(result.error.message);
   const durationMs = Date.now() - start;
   const ok = result.status === 0;
   summary.push({ file, ok, status: result.status, durationMs });
@@ -53,16 +52,5 @@ for (const row of summary) {
 }
 const failed = summary.filter((row) => !row.ok).length;
 console.log(`\n结果：${summary.length - failed} / ${summary.length} 个测试文件通过`);
-
-const evidencePath = writeEvidenceJson(`run-t05-all-${startedAt.replace(/[:.]/g, '-')}.json`, {
-  tool: 'run-t05-all.mjs',
-  startedAt,
-  finishedAt: new Date().toISOString(),
-  nodeVersion: process.version,
-  files: summary,
-  passedFiles: summary.length - failed,
-  failedFiles: failed,
-});
-console.log(`汇总 JSON：${evidencePath}`);
 
 process.exit(failed === 0 ? 0 : 1);

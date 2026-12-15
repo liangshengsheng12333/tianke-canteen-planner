@@ -164,6 +164,10 @@ bool ParseCatalog(ExecContext& ctx, const JsonValue* catalogValue, const char* b
 //   4. 校验 comboRules 引用合法性，并按窗口供应范围及 requiredCounts 升序展开生成原子报价。
 bool ValidateCatalogSemantics(ExecContext& ctx, Catalog* catalog, const char* basePath);
 
+// 复算 catalog 规范化 SHA-256 摘要并与 catalogHash 严格比对（供 validate-menu / offer-nutrition / plan 共用）。
+bool VerifyCatalogHash(ExecContext& ctx, const JsonValue* catalogValue, const Catalog& catalog,
+                       const char* basePath, char outComputedHash[72] = nullptr);
+
 // 在菜单快照中按稳定 ID 线性查找菜品或窗口（未找到返回 nullptr）
 const DishRecord* FindDish(const Catalog& catalog, Str dishId);
 const WindowRecord* FindWindow(const Catalog& catalog, Str windowId);

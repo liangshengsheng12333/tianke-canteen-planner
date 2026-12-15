@@ -80,13 +80,19 @@ Page({
     prefErrors: [] as string[],
   },
 
+  preferenceSeq: 0,
+
+  onUnload() {
+    this.preferenceSeq += 1;
+  },
+
   onShow() {
     this.setData(applyPageAppearance());
     this.reload();
   },
 
   /** 重读档案与预算；编辑中的偏好输入不回填，避免覆盖未保存内容。 */
-  reload() {
+  reload(syncForm = true) {
     const store = getStore();
     if (!store) {
       return;
@@ -99,11 +105,11 @@ Page({
       const updates: any = {
         loadError: '',
         view,
-        budgetYuan: centsToYuanInput(budget.budgetSet ? budget.budgetCents : null),
         budgetRows: this.buildBudgetRows(budget),
       };
-      // 只在没有未保存偏好输入时回填偏好字段：本页没有“脏检查”抽象，用编辑状态兜底。
-      if (!this.data.prefSaving) {
+      // 目标重算返回时只更新摘要，保留等待期间的输入。
+      if (syncForm) {
+        updates.budgetYuan = centsToYuanInput(budget.budgetSet ? budget.budgetCents : null);
         updates.tastesText = (view.draft.tastes || []).join('，');
         updates.trainingPreference = !!view.draft.trainingPreference;
         updates.pregnancyOrLactation = !!view.draft.dietaryFlags.pregnancyOrLactation;
@@ -210,39 +216,38 @@ Page({
       },
       tastes: splitTastes(this.data.tastesText),
     };
+    const seq = ++this.preferenceSeq;
     this.setData({ prefSaving: true, prefErrors: [], prefNote: '' });
-    let result: ActionResult;
+    let saved = false;
     try {
-      result = store.saveProfile(draft);
-    } catch (error: any) {
-      this.setData({ prefSaving: false, prefNote: '保存异常：' + describeError(error) });
-      wx.showToast({ title: '保存偏好异常', icon: 'none' });
-      return;
-    }
-    if (!result.ok) {
-      const errors = result.errors && result.errors.length > 0 ? result.errors : [];
-      this.setData({
-        prefSaving: false,
-        prefNote: result.message || '保存失败',
-        prefErrors: errors.length > 0 ? errors.map((entry) => entry.field + '：' + entry.message) : [result.message || '保存失败'],
-      });
-      wx.showToast({ title: result.message || '保存失败', icon: 'none' });
-      return;
-    }
-    this.setData({ prefSaving: false, prefNote: result.message || '偏好已保存' });
-    this.reload();
-    // 训练/孕哺会影响目标适用性：保存后按既有流程重算，失败时如实展示。
-    try {
-      const outcome = await store.computeTarget();
-      if (outcome.ok) {
-        this.setData({ prefNote: (result.message || '偏好已保存') + '；营养目标已按新档案重算。' });
-      } else {
-        this.setData({ prefNote: (result.message || '偏好已保存') + '；目标重算失败：' + (outcome.message || '未知原因') });
+      const result: ActionResult = store.saveProfile(draft);
+      if (!result.ok) {
+        const errors = result.errors && result.errors.length > 0 ? result.errors : [];
+        this.setData({
+          prefNote: result.message || '保存失败',
+          prefErrors: errors.length > 0 ? errors.map((entry) => entry.field + '：' + entry.message) : [result.message || '保存失败'],
+        });
+        wx.showToast({ title: result.message || '保存失败', icon: 'none' });
+        return;
       }
-    } catch (error: any) {
-      this.setData({ prefNote: (result.message || '偏好已保存') + '；目标重算异常：' + describeError(error) });
+      saved = true;
+      const note = result.message || '偏好已保存';
+      const outcome = await store.computeTarget();
+      if (seq !== this.preferenceSeq) return;
+      this.setData({
+        prefNote: note + (outcome.ok ? '；营养目标已按新档案重算。' : '；目标重算失败：' + (outcome.message || '未知原因')),
+      });
+      wx.showToast({ title: '偏好已保存', icon: 'none' });
+    } catch (error) {
+      if (seq !== this.preferenceSeq) return;
+      this.setData({ prefNote: (saved ? '偏好已保存；目标重算异常：' : '保存异常：') + describeError(error) });
+      wx.showToast({ title: saved ? '目标重算异常' : '保存偏好异常', icon: 'none' });
+    } finally {
+      if (seq === this.preferenceSeq) {
+        this.setData({ prefSaving: false });
+        if (saved) this.reload(false);
+      }
     }
-    wx.showToast({ title: '偏好已保存', icon: 'none' });
   },
 
   /** 返回“我的”：有页面栈则返回，直接打开本页时用 reLaunch。 */

@@ -2,7 +2,7 @@
 //
 // 只被 tools/miniprogram 下的 test-t05-*.mjs、verify-t05-integration.mjs、measure-t05.mjs 引用，
 // 不进入小程序运行时代码。提供：
-//   * 项目路径、包内 WASM 身份常量与身份校验（A18 真实时限核心包内 111,554 字节 / SHA256 B0098453…）；
+//   * 项目路径、包内 WASM 身份常量与身份校验（v2.0 核心包内 119,847 字节 / SHA256 43AC581D…）；
 //   * 真实 WASM 的 Node 实例化器（new WebAssembly.Module/Instance，可按序注入延迟）；
 //   * 模拟 wx 宿主（Map + 字符串持久化，可注入写入失败、可跨 AppStore 实例复用模拟杀进程重开）；
 //   * 证据 JSON 写入（固定写 D:\项目\cpp\.toolchain\tmp\t05\，不写项目目录）；
@@ -23,12 +23,12 @@ export const wasmPath = path.join(srcDir, 'assets', 'wasm', 'mp_core.wasm');
 export const TMP_DIR = path.join(workspaceRoot, '.toolchain', 'tmp', 't05');
 
 /**
- * 包内唯一正式核心身份：A18 真实求解时限核心（T06e 汇合冻结值，不得重建/复制/覆盖）。
- * 111,554 字节 / SHA256 B0098453B7251C2FF39C65B3DF932E7E15975E4252A036196EBF63638A3DC5DD。
+ * 包内唯一正式核心身份：A18 真实求解时限核心（Phase 3A 同步值）。
+ * 119,847 字节 / SHA256 43AC581DB2EA308F8003E9C981872150F52FF03848C0ACA8A481D9B51FE5A026。
  * 新增必需 import env.mp_monotonic_ms，旧空 imports 加载器不能实例化（见 core/wasm/A18-ABI.md）。
  */
-export const WASM_EXPECTED_BYTES = 111554;
-export const WASM_EXPECTED_SHA256 = 'B0098453B7251C2FF39C65B3DF932E7E15975E4252A036196EBF63638A3DC5DD';
+export const WASM_EXPECTED_BYTES = 119847;
+export const WASM_EXPECTED_SHA256 = '43AC581DB2EA308F8003E9C981872150F52FF03848C0ACA8A481D9B51FE5A026';
 
 /** 以显式 .ts 路径导入小程序源码；源码内部的“无扩展名相对导入”由 register-ts.mjs 负责。 */
 export function importTs(...segments) {

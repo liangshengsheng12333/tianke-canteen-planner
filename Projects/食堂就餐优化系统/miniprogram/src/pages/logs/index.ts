@@ -560,7 +560,7 @@ Page({
   // remainingLabel 在核算不完整时显示“未知”而不是数字，避免把未知价格当成 0 剩余。
   applyView(view: LogsView) {
     const todayDate = this.data.todayDate;
-    // todayDate 在 onShow/onBackToday 时先写入，这里只读取，不在 applyView 里改“今天”。
+    // 日期由加载入口同步，applyView 只使用当前日期判断视图权限。
     const sections = view.meals.map(buildSection);
     // 整页从 store 视图重建 sections：操作成功后的 reload 会重置所有本地面板状态。
     // 当前餐次标签：sections 里找不到原选择时退回第一餐，避免整页没有可见餐次。
@@ -618,8 +618,22 @@ Page({
     const appStore = store();
     appStore.ensureToday();
     const date = this.data.viewingDate || undefined;
+    this.setData({ todayDate: appStore.peekState().activeDate });
     this.applyView(appStore.getLogsView(date));
     this.refreshMonth();
+  },
+
+  /** 提交和弹窗确认时都重新核对业务日与操作发起日期。 */
+  canWriteToday(date = this.data.viewingDate): boolean {
+    const appStore = store();
+    appStore.ensureToday();
+    const todayDate = appStore.peekState().activeDate;
+    if (date === this.data.viewingDate && this.data.viewingDate === todayDate) {
+      return true;
+    }
+    this.reload();
+    this.handleResult({ ok: false, message: '当前查看日期或操作日期已变化，请回到今天后重新操作' });
+    return false;
   },
 
   /** 统一处理 store 的 ActionResult：失败必须可见（页面文案 + toast），成功后刷新视图。 */
@@ -683,6 +697,7 @@ Page({
   // priceEdits 语义：null=实付未知（priceKnown=false）、数字=已知分；缺失的 itemKey 沿用计划价。
   // store 用 confirmationId（业务日期+餐次+planKey）做幂等键：重复提交返回 duplicate，不重复累计。
   onConfirmMeal(e: any) {
+    if (!this.canWriteToday()) return;
     const meal = String(e.currentTarget.dataset.meal) as Meal;
     const index = sectionIndex(this.data.sections, meal);
     if (index < 0) {
@@ -792,6 +807,7 @@ Page({
       }
       patches.push(patch);
     }
+    if (!this.canWriteToday()) return;
     const input: LogEditInput = { items: patches };
     this.handleResult(store().editLog(recordId, input));
   },
@@ -812,6 +828,8 @@ Page({
   // 确认框 success 回调里才调用 revokeLog，取消不写状态。
   // recordId 来自 WXML 绑定的当前记录；撤销按 recordId 而不是下标，防止列表刷新后误撤。
   onRevoke(e: any) {
+    if (!this.canWriteToday()) return;
+    const date = this.data.viewingDate;
     const recordId = String(e.currentTarget.dataset.record);
     wx.showModal({
       title: '撤销记餐记录',
@@ -822,6 +840,7 @@ Page({
         if (!res.confirm) {
           return;
         }
+        if (!this.canWriteToday(date)) return;
         this.handleResult(store().revokeLog(recordId));
       },
     });
@@ -895,6 +914,7 @@ Page({
       this.patchSection(index, { manualError: built.message });
       return;
     }
+    if (!this.canWriteToday()) return;
     const result = store().addManualLog(meal, built.input);
     if (result.ok) {
       this.patchSection(index, { manualOpen: false, manual: emptyManual(), manualError: '' });
@@ -908,6 +928,8 @@ Page({
 
   // 结束餐次不可虚构摄入，先确认再调用 store；重开不需要确认（可逆）。
   onEndMeal(e: any) {
+    if (!this.canWriteToday()) return;
+    const date = this.data.viewingDate;
     const meal = String(e.currentTarget.dataset.meal) as Meal;
     const index = sectionIndex(this.data.sections, meal);
     if (index < 0) {
@@ -922,6 +944,7 @@ Page({
         if (!res.confirm) {
           return;
         }
+        if (!this.canWriteToday(date)) return;
         this.handleResult(store().endMeal(meal));
       },
     });
@@ -929,6 +952,7 @@ Page({
 
   // 重开只移除 ended 标记；已确认的记录不受影响，方案需回今日页重新生成。
   onReopenMeal(e: any) {
+    if (!this.canWriteToday()) return;
     const meal = String(e.currentTarget.dataset.meal) as Meal;
     this.handleResult(store().reopenMeal(meal));
   },
@@ -981,9 +1005,9 @@ Page({
       monthLineText: `本月已记 ${summary.dayCount} 天 · ${summary.mealCount} 餐`,
       monthPriceLabel: paidSumLabel(summary.knownPriceCents, summary.priceIncomplete),
       monthEnergyLabel: summary.energyIncomplete
-        ? summary.knownEnergyKcal === 0
-          ? '未知（含未填项）'
-          : `${energyText}（含未填项）`
+        ? summary.hasKnownEnergy
+          ? `${energyText}（含未填项）`
+          : '未知（含未填项）'
         : energyText,
       monthPriceIncomplete: summary.priceIncomplete,
       monthEnergyIncomplete: summary.energyIncomplete,
@@ -1050,7 +1074,7 @@ Page({
     }
     const appStore = store();
     appStore.ensureToday();
-    this.setData({ readonly: date !== this.data.todayDate });
+    this.setData({ todayDate: appStore.peekState().activeDate });
     this.applyView(appStore.getLogsView(date));
     this.refreshMonth();
   },

@@ -43,7 +43,7 @@ import type {
   OfferNutritionRequest,
   OfferNutritionResult,
 } from './types';
-import { MEAL_LABELS, MEALS, MAX_MONEY_CENTS, PROFILE_VIEW_OPTIONS, SUPPORTED_ALGORITHMS, isSupportedAlgorithm } from './types';
+import { MEAL_LABELS, MEALS, MAX_ITEMS_PER_MEAL, MAX_MONEY_CENTS, PROFILE_VIEW_OPTIONS, SUPPORTED_ALGORITHMS, isSupportedAlgorithm } from './types';
 import {
   STORAGE_KEY,
   clearState,
@@ -54,6 +54,7 @@ import {
   getDay,
   isMealEnded,
   loadState,
+  normalizeLegacyEndedMeals,
   saveState,
   todayState,
   validateState,
@@ -165,6 +166,8 @@ const DEFAULT_PROFILE_ID_PREFIX = 'p-';
 
 interface PendingMenu {
   token: string;
+  businessDate: string;
+  dataSeq: number;
   catalog: Catalog;
   diff: MenuDiffView;
   fileName: string;
@@ -220,6 +223,9 @@ export class AppStore {
   private profileSeq = 0;
   /** 任何成功写入都会递增；用于在异步核心调用返回时判断输入是否已变化。 */
   private dataSeq = 0;
+  /** 恢复或重置会替换整个本地快照，使旧异步结果失效。 */
+  private snapshotSeq = 0;
+  private menuPreflightSeq = 0;
   /** 菜单预检的一次性凭证：只有 confirm token 才能 applyMenu，防止预检后菜单被绕过。 */
   private pendingMenu: PendingMenu | null = null;
   /** 恢复预检的一次性凭证：摘要 + 待恢复状态，确认后原子替换。 */
@@ -258,6 +264,7 @@ export class AppStore {
     const now = this.now();
     const result = loadState(now);
     this.state = result.state;
+    normalizeLegacyEndedMeals(this.state);
     this.storageFault = !result.ok;
     this.initMessage = result.message;
     const rolled = ensureDay(this.state, now);
@@ -447,13 +454,13 @@ export class AppStore {
     };
     try {
       await ensureCoreRuntime();
-      const rawText = callCore('nutrition-target', JSON.stringify(request));
       if (seq !== this.profileSeq) {
         return { ok: false, message: '档案已更新，已忽略过期的目标结果' };
       }
+      const rawText = callCore('nutrition-target', JSON.stringify(request));
       const envelope = JSON.parse(rawText);
       const mapped = mapTargetResult(envelope);
-      this.commit((next) => {
+      const result = this.commit((next) => {
         next.target = {
           requestId: envelope.requestId || requestId,
           profileRevision,
@@ -461,7 +468,7 @@ export class AppStore {
           rawText,
         };
       });
-      return { ok: true, message: mapped.message, status: mapped.status };
+      return result.ok ? { ok: true, message: mapped.message, status: mapped.status } : result;
     } catch (error: any) {
       return { ok: false, message: `营养目标计算失败：${describeError(error)}` };
     }
@@ -482,8 +489,8 @@ export class AppStore {
       return this.fail('预算必须是非负整数（分）');
     }
     if (patch.maxItemsPerMeal !== undefined) {
-      if (!Number.isInteger(patch.maxItemsPerMeal) || patch.maxItemsPerMeal < 1 || patch.maxItemsPerMeal > 20) {
-        return this.fail('每餐最多菜品数必须是 1–20 的整数');
+      if (!Number.isInteger(patch.maxItemsPerMeal) || patch.maxItemsPerMeal < 1 || patch.maxItemsPerMeal > MAX_ITEMS_PER_MEAL) {
+        return this.fail(`每餐最多菜品数必须是 1–${MAX_ITEMS_PER_MEAL} 的整数`);
       }
     }
     if (patch.limits !== undefined && patch.limits !== null) {
@@ -570,20 +577,20 @@ export class AppStore {
       offerId: lock.offerId,
       quantity: lock.quantity,
     }));
-    this.lastPlanRequestText = JSON.stringify(build.request);
+    const requestText = JSON.stringify(build.request);
+    this.lastPlanRequestText = requestText;
     const dataSeqAtStart = this.dataSeq;
+    const isStale = () => seq !== this.planSeq || dataSeqAtStart !== this.dataSeq || localBusinessDate(this.now()) !== day.businessDate;
+    const staleOutcome = { ok: false, stale: true, message: '已忽略过期方案响应（期间输入或业务日期已变化）' };
     let rawText: string;
     try {
       await ensureCoreRuntime();
-      rawText = callCore('plan', this.lastPlanRequestText);
+      if (isStale()) return staleOutcome;
+      rawText = callCore('plan', requestText);
     } catch (error: any) {
       return { ok: false, message: `核心调用失败：${describeError(error)}` };
     }
-    if (seq !== this.planSeq || dataSeqAtStart !== this.dataSeq) {
-      // 旧响应不能覆盖新输入：期间只要发生过任何本地写入（改档案/锁定/记餐/菜单等），
-      // 或已经被更新的方案请求取代，就只丢弃本响应，不写任何状态。
-      return { ok: false, stale: true, message: '已忽略过期方案响应（期间输入已变化）' };
-    }
+    if (isStale()) return staleOutcome;
     let envelope: any;
     try {
       envelope = JSON.parse(rawText);
@@ -702,13 +709,9 @@ export class AppStore {
     const catalog = this.catalog();
     const day = this.currentDay();
     // 换菜选择锁（source='swap'）不是用户锁定：点“锁定”应当把它转成用户锁，而不是当成解锁。
-    const existing = day.itemLocks.findIndex((lock) => lock.meal === meal && lock.offerId === offerId && !isSwapSelectionLock(lock));
-    if (existing >= 0) {
-      const result = this.commit((next) => {
-        const nextDay = next.days[day.businessDate] || day;
-        nextDay.itemLocks = nextDay.itemLocks.filter((lock) => !(lock.meal === meal && lock.offerId === offerId));
-      });
-      return result.ok ? this.succeed('已解除菜品锁定') : result;
+    const existing = day.itemLocks.some((lock) => lock.meal === meal && lock.offerId === offerId && !isSwapSelectionLock(lock));
+    if (existing) {
+      return this.clearItemLock(meal, offerId);
     }
     const offer = (catalog.offers || []).find((entry) => entry.offerId === offerId);
     if (!offer) {
@@ -731,6 +734,21 @@ export class AppStore {
         .concat([{ meal, offerId, quantity: 1 }]);
     });
     return result.ok ? this.succeed('已锁定菜品，刷新方案后生效') : result;
+  }
+
+  /** 解除冲突时按餐次与报价删除锁定，任何来源都可解除。 */
+  clearItemLock(meal: Meal, offerId: string): ActionResult {
+    this.ensureInitialized();
+    const day = this.currentDay();
+    const matches = (lock: ItemLock) => lock.meal === meal && lock.offerId === offerId;
+    if (!day.itemLocks.some(matches)) {
+      return this.succeed('该菜品没有锁定');
+    }
+    const result = this.commit((next) => {
+      const nextDay = next.days[day.businessDate] || day;
+      nextDay.itemLocks = nextDay.itemLocks.filter((lock) => !matches(lock));
+    });
+    return result.ok ? this.succeed('已解除菜品锁定') : result;
   }
 
   /**
@@ -766,6 +784,9 @@ export class AppStore {
     const mealView = interpretation.meals.find((entry) => entry.meal === meal);
     if (!mealView || !mealView.hasPlan) {
       return { ok: false, message: '该餐没有可替换的推荐' };
+    }
+    if (!mealView.items.some((item) => item.offerId === removeOfferId)) {
+      return { ok: false, message: '要替换的菜品已不在当前推荐中，请重新选择' };
     }
     // 用户手动锁定的菜品是硬约束，不能通过换菜绕过：先解锁再换。
     const explicitLocks = day.itemLocks.filter((lock) => lock.meal === meal && !isSwapSelectionLock(lock));
@@ -858,11 +879,20 @@ export class AppStore {
       const planWindowId = (this.planMealView(meal) || {}).windowId;
       chosenWindow = (offers.find((offer) => offer.windowId === planWindowId) || offers[0]).windowId;
     }
-    if (day.soldOut.some((mark) => mark.meal === meal && mark.dishId === dishId && mark.windowId === chosenWindow)) {
+    const alreadyMarked = day.soldOut.some(
+      (mark) => mark.meal === meal && mark.dishId === dishId && mark.windowId === chosenWindow,
+    );
+    const soldOutOfferIds = new Set(offers.filter((offer) => offer.windowId === chosenWindow).map((offer) => offer.offerId));
+    const isMealSwapLock = (lock: ItemLock) => lock.meal === meal && isSwapSelectionLock(lock);
+    // 选择锁描述整餐。本次售罄命中其中一项时才作废整组。
+    const invalidatesSwap = day.itemLocks.some((lock) => isMealSwapLock(lock) && soldOutOfferIds.has(lock.offerId));
+    if (alreadyMarked && !invalidatesSwap) {
       return this.succeed('该菜品在本窗本餐已标记售罄，无需重复标记');
     }
     const result = this.commit((next) => {
       const nextDay = next.days[day.businessDate] || day;
+      if (invalidatesSwap) nextDay.itemLocks = nextDay.itemLocks.filter((lock) => !isMealSwapLock(lock));
+      if (alreadyMarked) return;
       nextDay.soldOut = nextDay.soldOut.concat([
         {
           businessDate: day.businessDate,
@@ -918,6 +948,9 @@ export class AppStore {
   endMeal(meal: Meal): ActionResult {
     this.ensureInitialized();
     const day = this.currentDay();
+    if (day.logs.some((log) => log.meal === meal && log.status === 'active')) {
+      return this.fail('该餐已确认，不能结束餐次');
+    }
     if (day.endedMeals.indexOf(meal) >= 0) {
       return this.succeed('该餐已结束');
     }
@@ -975,6 +1008,9 @@ export class AppStore {
   confirmMeal(meal: Meal, priceEdits: Record<string, number | null>): ActionResult {
     this.ensureInitialized();
     const day = this.currentDay();
+    if (day.endedMeals.includes(meal)) {
+      return this.fail('该餐已结束，请先重开餐次再确认');
+    }
     const view = this.planMealView(meal);
     if (!view || !view.hasPlan) {
       return this.fail('该餐没有可确认的推荐，请先生成方案');
@@ -1137,6 +1173,7 @@ export class AppStore {
     const result = this.commit((next) => {
       const nextDay = next.days[day.businessDate] || day;
       nextDay.logs = nextDay.logs.concat([record]);
+      nextDay.endedMeals = nextDay.endedMeals.filter((entry) => entry !== meal);
     });
     return result.ok ? this.succeed('补记已记录；未知营养/价格不会被当作 0') : result;
   }
@@ -1195,6 +1232,7 @@ export class AppStore {
   async ensureSelfPickNutrition(meal: Meal): Promise<{ ok: boolean; message: string; offerCount: number }> {
     this.ensureInitialized();
     const catalog = this.catalog();
+    const snapshotSeq = this.snapshotSeq;
     const reused = this.selfPickNutritionFor(catalog, meal);
     if (reused) {
       return { ok: true, message: '当前菜单/餐次的单份营养结果已就绪（复用，不重复查询核心）', offerCount: Object.keys(reused.byOfferId).length };
@@ -1208,6 +1246,9 @@ export class AppStore {
     }
     try {
       await ensureCoreRuntime();
+      if (snapshotSeq !== this.snapshotSeq || catalog.catalogHash !== this.catalog().catalogHash) {
+        return { ok: false, message: '本地菜单已更新，请重新读取单份营养', offerCount: 0 };
+      }
       const request: OfferNutritionRequest = { contractVersion: '1.0', catalog, meal, offerIds };
       const rawText = callCore('offer-nutrition', JSON.stringify(request));
       const envelope = JSON.parse(rawText);
@@ -1542,6 +1583,8 @@ export class AppStore {
    */
   async preflightMenu(text: string, fileName: string): Promise<MenuPreflight> {
     this.ensureInitialized();
+    const seq = ++this.menuPreflightSeq;
+    this.pendingMenu = null;
     const parsed = parseMenuText(text);
     const base: MenuPreflight = {
       ok: false,
@@ -1555,18 +1598,19 @@ export class AppStore {
       rawError: null,
     };
     if (!parsed.ok || !parsed.catalog) {
-      this.pendingMenu = null;
       return base;
     }
     try {
       await ensureCoreRuntime();
+      if (seq !== this.menuPreflightSeq) {
+        return { ...base, message: '菜单预检已过期，请重新预检' };
+      }
       const { envelope } = requestValidateMenu(
         (requestText) => callCore('validate-menu', requestText),
         parsed.catalog,
       );
       if (envelope.ok === false) {
         const error = envelope.error || {};
-        this.pendingMenu = null;
         return {
           ...base,
           stage: 'validate',
@@ -1578,7 +1622,6 @@ export class AppStore {
       }
       const result = envelope.result || {};
       if (result.valid !== true) {
-        this.pendingMenu = null;
         return {
           ...base,
           stage: 'validate',
@@ -1593,8 +1636,8 @@ export class AppStore {
       const day = this.currentDay();
       const dayForDiff = { ...day, itemLocks: day.itemLocks.filter((lock) => !isSwapSelectionLock(lock)) };
       const diff = buildMenuDiff(this.catalog(), parsed.catalog, dayForDiff);
-      const token = `menu-${parsed.catalog.catalogHash}-${Date.now().toString(36)}`;
-      this.pendingMenu = { token, catalog: parsed.catalog, diff, fileName };
+      const token = `menu-${parsed.catalog.catalogHash}-${seq}`;
+      this.pendingMenu = { token, businessDate: day.businessDate, dataSeq: this.dataSeq, catalog: parsed.catalog, diff, fileName };
       return {
         ...base,
         ok: true,
@@ -1605,7 +1648,6 @@ export class AppStore {
         token,
       };
     } catch (error: any) {
-      this.pendingMenu = null;
       return {
         ...base,
         stage: 'validate',
@@ -1632,6 +1674,10 @@ export class AppStore {
       return this.fail('预检凭证已失效，请重新预检');
     }
     const day = this.currentDay();
+    if (pending.businessDate !== day.businessDate || pending.dataSeq !== this.dataSeq) {
+      this.pendingMenu = null;
+      return this.fail('本地数据或业务日期已变化，请重新预检');
+    }
     const prepared = prepareCatalogReplacement(day, pending.catalog);
     const now = this.now();
     const result = this.commit((next) => {
@@ -1807,6 +1853,7 @@ export class AppStore {
     const restoredFileState = clone(pending.state);
     // 恢复文件的摘要必须在补“今天空桶”之前核对，保证与导出文件一致。
     const digestOfFile = canonicalStateDigest(restoredFileState);
+    normalizeLegacyEndedMeals(restoredFileState);
     // 恢复文件可能是昨天的数据：保留恢复内容，同时为今天补一个空桶（不迁移旧摄入）。
     const rolled = ensureDay(restoredFileState, this.now());
     const result = this.commit((next) => {
@@ -1824,7 +1871,7 @@ export class AppStore {
     if (!result.ok) {
       return { ok: false, message: result.message, comparison: [], digest: pending.digest };
     }
-    this.pendingRestore = null;
+    this.clearTransientState();
     // 逐项对照：前 7 行比较业务数据；第 8 行确认恢复内容摘要与备份文件一致
     // （backup 元数据会记录本次恢复时间，属于预期变化，不参与“内容是否一致”的判定）。
     const comparison = compareStates(before, this.state).slice(0, 7);
@@ -2021,8 +2068,7 @@ export class AppStore {
 
   /**
    * 记录页视图。date 缺省为当前业务日，允许回看历史日期：
-   * 历史视图只读（已结束/已撤销的餐次不能再确认），但改/撤历史记录仍按原日期桶操作，
-   * 保证"补录昨天"不会把数据写进今天。
+   * 记录页仅允许在当前业务日的视图提交写入。携带 recordId 的改记、撤销仍按记录所属日期桶定位。
    */
   getLogsView(date?: string): LogsView {
     this.ensureInitialized();
@@ -2233,31 +2279,29 @@ export class AppStore {
    * 清除后内存状态重建为初始状态，并一并清空预检凭证/请求缓存，避免旧 token 残留。
    */
   resetLocalData(): ActionResult {
-    if (this.storageFault) {
-      // 存储故障时允许清除，这是用户明确选择的恢复动作。
-      try {
-        clearState();
-      } catch (error: any) {
-        return { ok: false, message: `清除本地数据失败：${describeError(error)}` };
-      }
-      this.storageFault = false;
-      this.initMessage = '';
-      this.state = createInitialState(this.now());
-      this.initialized = true;
-      return this.succeed('本地数据已清除');
-    }
     try {
       clearState();
     } catch (error: any) {
       return { ok: false, message: `清除本地数据失败：${describeError(error)}` };
     }
+    this.storageFault = false;
+    this.initMessage = '';
     this.state = createInitialState(this.now());
+    this.initialized = true;
+    this.dataSeq += 1;
+    this.clearTransientState();
+    return this.succeed('本地数据已清除');
+  }
+
+  private clearTransientState(): void {
+    this.profileSeq += 1;
+    this.snapshotSeq += 1;
+    this.menuPreflightSeq += 1;
+    this.selfPickNutrition = null;
     this.pendingMenu = null;
     this.pendingRestore = null;
     this.lastImport = null;
     this.lastPlanRequestText = '';
-    this.lastAction = '本地数据已清除';
-    return { ok: true, message: '本地数据已清除' };
   }
 
   /** 测试/诊断：当前状态引用（只读语义，调用方不要直接改）。 */

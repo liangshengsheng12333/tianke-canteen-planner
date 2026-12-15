@@ -99,6 +99,9 @@ class Arena {
   template <class T>
   T* New() {
     void* raw = Alloc(sizeof(T), alignof(T));
+    if (raw == nullptr) {
+      return nullptr;
+    }
     T* object = static_cast<T*>(raw);
     *object = T();
     return object;
@@ -138,13 +141,21 @@ class Vec {
   const T& operator[](usize index) const { return data_[index]; }
 
   bool Push(const T& value) {
-    if (!Grow(size_ + 1)) {
+    if (size_ == static_cast<usize>(-1) || !Grow(size_ + 1)) {
       return false;
     }
     data_[size_] = value;
     ++size_;
     return true;
   }
+
+  void Pop() {
+    if (size_ > 0) {
+      --size_;
+    }
+  }
+
+  bool Reserve(usize needed) { return Grow(needed); }
 
   void Clear() { size_ = 0; }
 
@@ -153,10 +164,17 @@ class Vec {
     if (needed <= capacity_) {
       return true;
     }
-    usize next = capacity_ == 0 ? 4 : capacity_ * 2;
+    const usize kMaxUsize = static_cast<usize>(-1);
+    if (needed > kMaxUsize / sizeof(T)) {
+      return false;
+    }
+    usize next = capacity_ == 0 ? 4 : (capacity_ > kMaxUsize / 2 ? kMaxUsize : capacity_ * 2);
     // 循环推进与边界守卫：当条件 (next < needed) 成立时持续处理，确保有界终止
     while (next < needed) {
-      next *= 2;
+      next = (next > kMaxUsize / 2) ? kMaxUsize : (next * 2);
+    }
+    if (next > kMaxUsize / sizeof(T)) {
+      next = needed;
     }
     T* fresh = static_cast<T*>(arena_->Alloc(sizeof(T) * next, alignof(T)));
     if (fresh == nullptr) {

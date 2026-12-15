@@ -1,0 +1,751 @@
+{
+  "schema": "mp-v1-v2-benchmark-v1",
+  "label": "v1",
+  "generatedAt": "2026-12-04T15:13:57.761Z",
+  "environment": {
+    "nodeVersion": "v26.14.0",
+    "platform": "win32 10.0.26200",
+    "cpuModel": "AMD Ryzen 7 9700X 8-Core Processor             "
+  },
+  "artifacts": {
+    "wasmPath": "benchmarks/v1-baseline/mp_core_v1.wasm",
+    "wasmBytes": 111554,
+    "wasmSha256": "B0098453B7251C2FF39C65B3DF932E7E15975E4252A036196EBF63638A3DC5DD",
+    "wasmImports": [
+      "env.mp_monotonic_ms:function"
+    ],
+    "wasmExportCount": 9,
+    "nativeExe": "../../.toolchain/build/native/mp_cli.exe"
+  },
+  "menuBaseline": {
+    "menuVersion": "west1-canteen-batch1-nutrition35-chuanxiang6-20261024",
+    "windowCount": 6,
+    "dishCount": 91,
+    "offerCount": 62,
+    "catalogHash": "sha256:23c0eda554226f9ecda0d4b973e57eabc697abe9e5ca34b7058fd45b30ff44ea",
+    "validateMenuElapsedMs": 3.808
+  },
+  "suites": {
+    "west1_real_3algo": {
+      "greedy": {
+        "wasmStats": {
+          "count": 10,
+          "minMs": 3.425,
+          "medianMs": 3.631,
+          "meanMs": 3.922,
+          "p95Ms": 4.933,
+          "maxMs": 4.933
+        },
+        "nativeProcessWallMs": 34.452,
+        "nativeWasmParity": true,
+        "result": {
+          "ok": true,
+          "errorCode": null,
+          "status": "OkPartial",
+          "distinctPlanCount": 3,
+          "topPlanPriceCents": 3150,
+          "topPlanDeviationBp": 371,
+          "topPlanTier": 0,
+          "topPlanKey": "plan:73bafee6e49aafab4a0618ea5b03ca149240323a1306c5ed32f066ab156a69bc",
+          "mealCandidateCounts": [
+            {
+              "meal": "breakfast",
+              "candidateCount": 3,
+              "itemCount": 2
+            },
+            {
+              "meal": "lunch",
+              "candidateCount": 3,
+              "itemCount": 2
+            },
+            {
+              "meal": "dinner",
+              "candidateCount": 3,
+              "itemCount": 2
+            }
+          ],
+          "nodesEvaluated": 1167,
+          "statesEvaluated": null,
+          "searchComplete": false,
+          "capsHit": [],
+          "approximations": [
+            {
+              "kind": "APPROXIMATE_CANDIDATES",
+              "scope": "allMeals",
+              "detail": "greedy per-meal local selection without full-day exhaustive search"
+            }
+          ]
+        }
+      },
+      "dp": {
+        "wasmStats": {
+          "count": 5,
+          "minMs": 311.015,
+          "medianMs": 323.917,
+          "meanMs": 322.14,
+          "p95Ms": 329.585,
+          "maxMs": 329.585
+        },
+        "nativeProcessWallMs": 581.02,
+        "nativeWasmParity": true,
+        "result": {
+          "ok": true,
+          "errorCode": null,
+          "status": "OkPartial",
+          "distinctPlanCount": 1,
+          "topPlanPriceCents": 600,
+          "topPlanDeviationBp": 8460,
+          "topPlanTier": 8,
+          "topPlanKey": "plan:d9e9ab9f6df904b5071a87f84fcdb0564f71a450ad2f7f07c81ffa9555ce584f",
+          "mealCandidateCounts": [
+            {
+              "meal": "breakfast",
+              "candidateCount": 4,
+              "itemCount": 1
+            },
+            {
+              "meal": "lunch",
+              "candidateCount": 4,
+              "itemCount": 1
+            },
+            {
+              "meal": "dinner",
+              "candidateCount": 4,
+              "itemCount": 1
+            }
+          ],
+          "nodesEvaluated": null,
+          "statesEvaluated": 11950,
+          "searchComplete": false,
+          "capsHit": [
+            {
+              "limit": "maxDpStates",
+              "limitValue": 32,
+              "observed": 46,
+              "meal": "breakfast"
+            },
+            {
+              "limit": "maxDpStates",
+              "limitValue": 32,
+              "observed": 5952,
+              "meal": "lunch"
+            },
+            {
+              "limit": "maxDpStates",
+              "limitValue": 32,
+              "observed": 5359,
+              "meal": "dinner"
+            }
+          ],
+          "approximations": [
+            {
+              "kind": "APPROXIMATE_DISCRETIZATION",
+              "scope": "breakfast",
+              "value": 20,
+              "limit": 32,
+              "detail": "DP state space quantized (step=20kcal/50dg) and capped at maxDpStates"
+            },
+            {
+              "kind": "APPROXIMATE_DISCRETIZATION",
+              "scope": "lunch",
+              "value": 20,
+              "limit": 32,
+              "detail": "DP state space quantized (step=20kcal/50dg) and capped at maxDpStates"
+            },
+            {
+              "kind": "APPROXIMATE_DISCRETIZATION",
+              "scope": "dinner",
+              "value": 20,
+              "limit": 32,
+              "detail": "DP state space quantized (step=20kcal/50dg) and capped at maxDpStates"
+            }
+          ]
+        }
+      },
+      "branchAndBound": {
+        "wasmStats": {
+          "count": 5,
+          "minMs": 118.126,
+          "medianMs": 122.583,
+          "meanMs": 122.625,
+          "p95Ms": 126.11,
+          "maxMs": 126.11
+        },
+        "nativeProcessWallMs": 481.135,
+        "nativeWasmParity": true,
+        "result": {
+          "ok": true,
+          "errorCode": null,
+          "status": "OkPartial",
+          "distinctPlanCount": 3,
+          "topPlanPriceCents": 3150,
+          "topPlanDeviationBp": 371,
+          "topPlanTier": 0,
+          "topPlanKey": "plan:73bafee6e49aafab4a0618ea5b03ca149240323a1306c5ed32f066ab156a69bc",
+          "mealCandidateCounts": [
+            {
+              "meal": "breakfast",
+              "candidateCount": 3,
+              "itemCount": 2
+            },
+            {
+              "meal": "lunch",
+              "candidateCount": 3,
+              "itemCount": 2
+            },
+            {
+              "meal": "dinner",
+              "candidateCount": 3,
+              "itemCount": 2
+            }
+          ],
+          "nodesEvaluated": 50000,
+          "statesEvaluated": null,
+          "searchComplete": false,
+          "capsHit": [
+            {
+              "limit": "maxSearchNodes",
+              "limitValue": 50000,
+              "observed": 50001
+            }
+          ],
+          "approximations": []
+        }
+      }
+    },
+    "dp_scaling_ladder": {
+      "s32": {
+        "config": {
+          "maxItemsPerMeal": 3,
+          "maxMealCandidatesPerMeal": 256,
+          "maxDpStates": 32
+        },
+        "wasmStats": {
+          "count": 3,
+          "minMs": 305.946,
+          "medianMs": 313.244,
+          "meanMs": 319.385,
+          "p95Ms": 338.965,
+          "maxMs": 338.965
+        },
+        "initialPages": 17,
+        "peakMemoryPages": 158,
+        "peakMemoryBytes": 10354688,
+        "result": {
+          "ok": true,
+          "errorCode": null,
+          "status": "OkPartial",
+          "distinctPlanCount": 2,
+          "topPlanPriceCents": 4400,
+          "topPlanDeviationBp": 172,
+          "topPlanTier": 0,
+          "topPlanKey": "plan:e908ef5e97594e764b528dfee45d503e781dc31ae15426e58c6b59b48b86c56d",
+          "mealCandidateCounts": [
+            {
+              "meal": "breakfast",
+              "candidateCount": 4,
+              "itemCount": 3
+            },
+            {
+              "meal": "lunch",
+              "candidateCount": 3,
+              "itemCount": 3
+            },
+            {
+              "meal": "dinner",
+              "candidateCount": 27,
+              "itemCount": 1
+            }
+          ],
+          "nodesEvaluated": null,
+          "statesEvaluated": 11950,
+          "searchComplete": false,
+          "capsHit": [
+            {
+              "limit": "maxDpStates",
+              "limitValue": 32,
+              "observed": 46,
+              "meal": "breakfast"
+            },
+            {
+              "limit": "maxDpStates",
+              "limitValue": 32,
+              "observed": 5952,
+              "meal": "lunch"
+            },
+            {
+              "limit": "maxDpStates",
+              "limitValue": 32,
+              "observed": 5359,
+              "meal": "dinner"
+            }
+          ],
+          "approximations": [
+            {
+              "kind": "APPROXIMATE_DISCRETIZATION",
+              "scope": "breakfast",
+              "value": 20,
+              "limit": 32,
+              "detail": "DP state space quantized (step=20kcal/50dg) and capped at maxDpStates"
+            },
+            {
+              "kind": "APPROXIMATE_DISCRETIZATION",
+              "scope": "lunch",
+              "value": 20,
+              "limit": 32,
+              "detail": "DP state space quantized (step=20kcal/50dg) and capped at maxDpStates"
+            },
+            {
+              "kind": "APPROXIMATE_DISCRETIZATION",
+              "scope": "dinner",
+              "value": 20,
+              "limit": 32,
+              "detail": "DP state space quantized (step=20kcal/50dg) and capped at maxDpStates"
+            }
+          ]
+        }
+      },
+      "s128": {
+        "config": {
+          "maxItemsPerMeal": 3,
+          "maxMealCandidatesPerMeal": 256,
+          "maxDpStates": 128
+        },
+        "wasmStats": {
+          "count": 2,
+          "minMs": 1773.961,
+          "medianMs": 1810.021,
+          "meanMs": 1810.021,
+          "p95Ms": 1846.08,
+          "maxMs": 1846.08
+        },
+        "initialPages": 17,
+        "peakMemoryPages": 345,
+        "peakMemoryBytes": 22609920,
+        "result": {
+          "ok": true,
+          "errorCode": null,
+          "status": "OkPartial",
+          "distinctPlanCount": 3,
+          "topPlanPriceCents": 4400,
+          "topPlanDeviationBp": 172,
+          "topPlanTier": 0,
+          "topPlanKey": "plan:ba1809d3e5fa255f35f6f47cdc5acea4141d4b673a78dc368e1dd680ec270957",
+          "mealCandidateCounts": [
+            {
+              "meal": "breakfast",
+              "candidateCount": 3,
+              "itemCount": 3
+            },
+            {
+              "meal": "lunch",
+              "candidateCount": 4,
+              "itemCount": 3
+            },
+            {
+              "meal": "dinner",
+              "candidateCount": 27,
+              "itemCount": 1
+            }
+          ],
+          "nodesEvaluated": null,
+          "statesEvaluated": 32410,
+          "searchComplete": false,
+          "capsHit": [
+            {
+              "limit": "maxDpStates",
+              "limitValue": 128,
+              "observed": 8556,
+              "meal": "lunch"
+            },
+            {
+              "limit": "maxDpStates",
+              "limitValue": 128,
+              "observed": 19629,
+              "meal": "dinner"
+            }
+          ],
+          "approximations": [
+            {
+              "kind": "APPROXIMATE_DISCRETIZATION",
+              "scope": "lunch",
+              "value": 20,
+              "limit": 128,
+              "detail": "DP state space quantized (step=20kcal/50dg) and capped at maxDpStates"
+            },
+            {
+              "kind": "APPROXIMATE_DISCRETIZATION",
+              "scope": "dinner",
+              "value": 20,
+              "limit": 128,
+              "detail": "DP state space quantized (step=20kcal/50dg) and capped at maxDpStates"
+            }
+          ]
+        }
+      },
+      "s256": {
+        "config": {
+          "maxItemsPerMeal": 3,
+          "maxMealCandidatesPerMeal": 256,
+          "maxDpStates": 256
+        },
+        "wasmStats": {
+          "count": 1,
+          "minMs": 5063.375,
+          "medianMs": 5063.375,
+          "meanMs": 5063.375,
+          "p95Ms": 5063.375,
+          "maxMs": 5063.375
+        },
+        "initialPages": 17,
+        "peakMemoryPages": 481,
+        "peakMemoryBytes": 31522816,
+        "result": {
+          "ok": true,
+          "errorCode": null,
+          "status": "OkPartial",
+          "distinctPlanCount": 3,
+          "topPlanPriceCents": 4700,
+          "topPlanDeviationBp": 118,
+          "topPlanTier": 0,
+          "topPlanKey": "plan:776c0f80e9153ee08158b952a95ce50e0656653881a1fb755fdcfeecad71580e",
+          "mealCandidateCounts": [
+            {
+              "meal": "breakfast",
+              "candidateCount": 4,
+              "itemCount": 3
+            },
+            {
+              "meal": "lunch",
+              "candidateCount": 12,
+              "itemCount": 2
+            },
+            {
+              "meal": "dinner",
+              "candidateCount": 5,
+              "itemCount": 2
+            }
+          ],
+          "nodesEvaluated": null,
+          "statesEvaluated": 56218,
+          "searchComplete": false,
+          "capsHit": [
+            {
+              "limit": "maxDpStates",
+              "limitValue": 256,
+              "observed": 8556,
+              "meal": "lunch"
+            },
+            {
+              "limit": "maxDpStates",
+              "limitValue": 256,
+              "observed": 36829,
+              "meal": "dinner"
+            }
+          ],
+          "approximations": [
+            {
+              "kind": "APPROXIMATE_DISCRETIZATION",
+              "scope": "lunch",
+              "value": 20,
+              "limit": 256,
+              "detail": "DP state space quantized (step=20kcal/50dg) and capped at maxDpStates"
+            },
+            {
+              "kind": "APPROXIMATE_DISCRETIZATION",
+              "scope": "dinner",
+              "value": 20,
+              "limit": 256,
+              "detail": "DP state space quantized (step=20kcal/50dg) and capped at maxDpStates"
+            }
+          ]
+        }
+      },
+      "s512": {
+        "config": {
+          "maxItemsPerMeal": 3,
+          "maxMealCandidatesPerMeal": 256,
+          "maxDpStates": 512
+        },
+        "wasmStats": {
+          "count": 1,
+          "minMs": 15835.642,
+          "medianMs": 15835.642,
+          "meanMs": 15835.642,
+          "p95Ms": 15835.642,
+          "maxMs": 15835.642
+        },
+        "initialPages": 17,
+        "peakMemoryPages": 822,
+        "peakMemoryBytes": 53870592,
+        "result": {
+          "ok": true,
+          "errorCode": null,
+          "status": "OkPartial",
+          "distinctPlanCount": 3,
+          "topPlanPriceCents": 4800,
+          "topPlanDeviationBp": 86,
+          "topPlanTier": 0,
+          "topPlanKey": "plan:5c9eefbab7bbc9ed7b9e8db618ba820b36d5a5377bd20d5a9c7465766d4e24be",
+          "mealCandidateCounts": [
+            {
+              "meal": "breakfast",
+              "candidateCount": 3,
+              "itemCount": 3
+            },
+            {
+              "meal": "lunch",
+              "candidateCount": 4,
+              "itemCount": 3
+            },
+            {
+              "meal": "dinner",
+              "candidateCount": 27,
+              "itemCount": 1
+            }
+          ],
+          "nodesEvaluated": null,
+          "statesEvaluated": 103834,
+          "searchComplete": false,
+          "capsHit": [
+            {
+              "limit": "maxDpStates",
+              "limitValue": 512,
+              "observed": 8556,
+              "meal": "lunch"
+            },
+            {
+              "limit": "maxDpStates",
+              "limitValue": 512,
+              "observed": 70359,
+              "meal": "dinner"
+            }
+          ],
+          "approximations": [
+            {
+              "kind": "APPROXIMATE_DISCRETIZATION",
+              "scope": "lunch",
+              "value": 20,
+              "limit": 512,
+              "detail": "DP state space quantized (step=20kcal/50dg) and capped at maxDpStates"
+            },
+            {
+              "kind": "APPROXIMATE_DISCRETIZATION",
+              "scope": "dinner",
+              "value": 20,
+              "limit": 512,
+              "detail": "DP state space quantized (step=20kcal/50dg) and capped at maxDpStates"
+            }
+          ]
+        }
+      }
+    },
+    "layer1_backtrack_cap_stress": {
+      "capConfigured": 20,
+      "maxItemsPerMeal": 4,
+      "iterations": 20,
+      "initialPages": 17,
+      "afterFirstCallPages": 35,
+      "finalPages": 35,
+      "growthAfterFirstCallBytes": 0,
+      "pageTrace": [
+        {
+          "call": 1,
+          "pages": 35,
+          "bytes": 2293760
+        },
+        {
+          "call": 5,
+          "pages": 35,
+          "bytes": 2293760
+        },
+        {
+          "call": 10,
+          "pages": 35,
+          "bytes": 2293760
+        },
+        {
+          "call": 15,
+          "pages": 35,
+          "bytes": 2293760
+        },
+        {
+          "call": 20,
+          "pages": 35,
+          "bytes": 2293760
+        }
+      ],
+      "wasmStats": {
+        "count": 20,
+        "minMs": 0.822,
+        "medianMs": 0.901,
+        "meanMs": 0.932,
+        "p95Ms": 1.188,
+        "maxMs": 1.188
+      },
+      "capsHit": [
+        {
+          "limit": "maxMealCandidatesPerMeal",
+          "limitValue": 20,
+          "observed": 52,
+          "meal": "breakfast"
+        },
+        {
+          "limit": "maxMealCandidatesPerMeal",
+          "limitValue": 20,
+          "observed": 225,
+          "meal": "lunch"
+        },
+        {
+          "limit": "maxMealCandidatesPerMeal",
+          "limitValue": 20,
+          "observed": 225,
+          "meal": "dinner"
+        }
+      ],
+      "maxObservedBeforeCap": 225
+    },
+    "heap_stability_loop": {
+      "initialPages": 17,
+      "nutritionTargetSamples": [
+        {
+          "call": 1,
+          "pages": 18,
+          "bytes": 1179648
+        },
+        {
+          "call": 10,
+          "pages": 18,
+          "bytes": 1179648
+        },
+        {
+          "call": 20,
+          "pages": 18,
+          "bytes": 1179648
+        },
+        {
+          "call": 30,
+          "pages": 18,
+          "bytes": 1179648
+        },
+        {
+          "call": 40,
+          "pages": 18,
+          "bytes": 1179648
+        },
+        {
+          "call": 50,
+          "pages": 18,
+          "bytes": 1179648
+        }
+      ],
+      "planGreedySamples": [
+        {
+          "call": 1,
+          "pages": 67,
+          "bytes": 4390912
+        },
+        {
+          "call": 10,
+          "pages": 67,
+          "bytes": 4390912
+        },
+        {
+          "call": 20,
+          "pages": 67,
+          "bytes": 4390912
+        },
+        {
+          "call": 30,
+          "pages": 67,
+          "bytes": 4390912
+        },
+        {
+          "call": 40,
+          "pages": 67,
+          "bytes": 4390912
+        },
+        {
+          "call": 50,
+          "pages": 67,
+          "bytes": 4390912
+        }
+      ],
+      "planDpSamples": [
+        {
+          "call": 1,
+          "pages": 158,
+          "bytes": 10354688
+        },
+        {
+          "call": 5,
+          "pages": 158,
+          "bytes": 10354688
+        },
+        {
+          "call": 10,
+          "pages": 158,
+          "bytes": 10354688
+        },
+        {
+          "call": 15,
+          "pages": 158,
+          "bytes": 10354688
+        },
+        {
+          "call": 20,
+          "pages": 158,
+          "bytes": 10354688
+        }
+      ],
+      "finalPages": 158,
+      "finalBytes": 10354688,
+      "tailGrowthFromDpCall5Bytes": 0,
+      "growthFromDpCall1Bytes": 0
+    },
+    "v1_defect_probes": {
+      "probe_tampered_catalog_hash": {
+        "ok": true,
+        "errorCode": null,
+        "status": "OkPartial",
+        "expectedInV2": "ok=false, errorCode=INVALID_INPUT"
+      },
+      "probe_half_override_nutrition": {
+        "ok": true,
+        "declaredOverrideEnergyKcal": 200,
+        "returnedNutrition": {
+          "energyKcal": 100,
+          "proteinDg": 25,
+          "fatDg": 25,
+          "carbDg": 50
+        },
+        "expectedInV2": "energyKcal=200 (v1 double-scaled to 100)"
+      },
+      "probe_layer1_cap_overshoot": {
+        "capConfigured": 20,
+        "capsHit": [
+          {
+            "limit": "maxMealCandidatesPerMeal",
+            "limitValue": 20,
+            "observed": 52,
+            "meal": "breakfast"
+          },
+          {
+            "limit": "maxMealCandidatesPerMeal",
+            "limitValue": 20,
+            "observed": 225,
+            "meal": "lunch"
+          },
+          {
+            "limit": "maxMealCandidatesPerMeal",
+            "limitValue": 20,
+            "observed": 225,
+            "meal": "dinner"
+          }
+        ],
+        "maxObservedBeforeCap": 225,
+        "expectedInV2": "maxObservedBeforeCap=21 (immediate stop on cap+1)"
+      }
+    }
+  }
+}

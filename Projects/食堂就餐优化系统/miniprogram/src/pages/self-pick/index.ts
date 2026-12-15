@@ -139,7 +139,7 @@ Page({
     incompleteNutrientsText: '',
     nutritionSumsText: '',
     nutritionError: '',
-    nutritionSeq: 0,
+    nutritionLoading: false,
     hints: [] as string[],
     canConfirm: false,
 
@@ -149,6 +149,12 @@ Page({
     confirmError: '',
     planNeedsUpdate: false,
     planUpdateText: '',
+  },
+
+  nutritionSeq: 0,
+
+  onUnload() {
+    this.nutritionSeq += 1;
   },
 
   onLoad(query: any) {
@@ -165,14 +171,22 @@ Page({
 
   /** 重新读取本餐自选状态；已确认成功的页面保留成功态，不退回“不能自选”。 */
   async reload() {
+    const seq = ++this.nutritionSeq;
     const store = getStore();
     if (!store) {
-      this.setData({ loadError: '全局状态未初始化：请重新打开小程序后再试。' });
+      this.setData({ nutritionLoading: false, loadError: '全局状态未初始化：请重新打开小程序后再试。' });
       return;
     }
+    this.setData({ nutritionLoading: true, nutritionError: '' });
     try {
       store.ensureToday();
       const view = store.getSelfPickView(this.data.meal);
+      if (this.data.dateLabel && view.businessDate !== this.data.dateLabel) {
+        this.setData({
+          selections: [], draftToken: '', confirmed: false, detailOpen: false,
+          confirmMessage: '', confirmError: '', planNeedsUpdate: false, planUpdateText: '',
+        });
+      }
       const head = { loadError: '', view, simulated: view.simulated, dateLabel: view.businessDate };
       if (this.data.confirmed && view.confirmed) {
         this.setData({ ...head, blocked: false, canConfirm: false });
@@ -213,9 +227,11 @@ Page({
       });
       this.syncPreview();
       // 同步部分先渲染（营养可能先显示未知），再按当前菜单+餐次补一次核心单份结果。
-      await this.loadNutrition(this.data.meal);
-    } catch (error: any) {
-      this.setData({ loadError: '读取自选菜状态失败：' + describeError(error) });
+      await this.loadNutrition(store, this.data.meal, seq);
+    } catch (error) {
+      if (seq === this.nutritionSeq) this.setData({ loadError: '读取自选菜状态失败：' + describeError(error) });
+    } finally {
+      if (seq === this.nutritionSeq) this.setData({ nutritionLoading: false });
     }
   },
 
@@ -223,15 +239,9 @@ Page({
    * 补当前菜单+餐次的单份营养：结果由 store 按来源复用，数量变化不会重复查询核心。
    * 失败如实提示并保持未知（不补 0）；期间切换餐次/重新加载则丢弃旧响应。
    */
-  async loadNutrition(meal: Meal) {
-    const store = getStore();
-    if (!store) {
-      return;
-    }
-    const seq = (this.data.nutritionSeq as number) + 1;
-    this.setData({ nutritionSeq: seq });
+  async loadNutrition(store: AppStore, meal: Meal, seq: number) {
     const loaded = await store.ensureSelfPickNutrition(meal);
-    if (seq !== this.data.nutritionSeq || this.data.meal !== meal) {
+    if (seq !== this.nutritionSeq || this.data.meal !== meal) {
       return;
     }
     if (!loaded.ok) {
@@ -239,8 +249,8 @@ Page({
       return;
     }
     const view = store.getSelfPickView(this.data.meal);
-    if (!view.canPick) {
-      this.reload();
+    if (!view.canPick || view.businessDate !== this.data.dateLabel) {
+      await this.reload();
       return;
     }
     this.setData({
@@ -374,6 +384,7 @@ Page({
   },
 
   onSelectWindow(e: any) {
+    if (this.data.nutritionLoading) return;
     const windowId = String(e.currentTarget.dataset.windowId || '');
     if (!windowId || windowId === this.data.windowId || !this.data.view) {
       return;
@@ -389,6 +400,7 @@ Page({
   },
 
   onToggleOffer(e: any) {
+    if (this.data.nutritionLoading) return;
     const offerId = String(e.currentTarget.dataset.offerId || '');
     const row = (this.data.offers as OfferRow[]).find((entry) => entry.offerId === offerId);
     if (!row) {
@@ -413,6 +425,7 @@ Page({
   },
 
   onQuantity(e: any) {
+    if (this.data.nutritionLoading) return;
     const offerId = String(e.currentTarget.dataset.offerId || '');
     const op = String(e.currentTarget.dataset.op || '');
     const selections = (this.data.selections as SelfPickSelection[]).slice();
@@ -440,7 +453,7 @@ Page({
 
   /** 唯一写入动作：用户明确点击“确认吃了”才调用；失败如实展示，不假装成功。 */
   onConfirm() {
-    if (this.data.confirming || this.data.confirmed) {
+    if (this.data.nutritionLoading || this.data.confirming || this.data.confirmed) {
       return;
     }
     const preview = this.data.preview as SelfPickDraftPreview | null;
@@ -452,6 +465,7 @@ Page({
     if (!store) {
       return;
     }
+    if (!this.canActOnDate(store)) return;
     this.setData({ confirming: true, confirmError: '' });
     let result: SelfPickConfirmResult;
     try {
@@ -461,18 +475,19 @@ Page({
         selections: this.data.selections,
       });
     } catch (error: any) {
-      this.setData({ confirming: false, confirmError: '确认时发生异常：' + describeError(error) });
+      this.setData({ confirmError: '确认时发生异常：' + describeError(error) });
       wx.showToast({ title: '确认异常，请重试', icon: 'none' });
       return;
+    } finally {
+      this.setData({ confirming: false });
     }
     if (!result.ok) {
-      this.setData({ confirming: false, confirmError: result.message });
+      this.setData({ confirmError: result.message });
       wx.showToast({ title: result.message || '确认失败', icon: 'none' });
       return;
     }
     const affected = mealLabels(result.affectedMeals);
     this.setData({
-      confirming: false,
       confirmed: true,
       canConfirm: false,
       detailOpen: false,
@@ -537,6 +552,7 @@ Page({
     if (!store) {
       return;
     }
+    if (!this.canActOnDate(store)) return;
     const result = store.reopenMeal(this.data.meal);
     wx.showToast({ title: result.message, icon: 'none' });
     if (result.ok) {
@@ -544,7 +560,15 @@ Page({
     }
   },
 
-  onRetry() {
+  canActOnDate(store: AppStore): boolean {
+    store.ensureToday();
+    if (this.data.dateLabel === store.peekState().activeDate) return true;
     this.reload();
+    wx.showToast({ title: '日期已变化，请重新选择今天的餐品', icon: 'none' });
+    return false;
+  },
+
+  onRetry() {
+    if (!this.data.nutritionLoading) this.reload();
   },
 });

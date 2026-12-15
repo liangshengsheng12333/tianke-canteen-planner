@@ -137,9 +137,9 @@ const perfReport = {
   restorationVerified: true,
 };
 
-fs.writeFileSync(
-  path.join(projectRoot, 'Resources', '报告', 'T02-反重力-最小小程序链路-证据-v1', '06-存储重开与性能基准原始数据.json'),
-  JSON.stringify(perfReport, null, 2),
-  'utf8'
-);
-console.log('\n报告原始数据已保存至 06-存储重开与性能基准原始数据.json');
+const outIndex = process.argv.indexOf('--out');
+if (outIndex >= 0) {
+  const outPath = path.resolve(process.argv[outIndex + 1]);
+  fs.writeFileSync(outPath, JSON.stringify(perfReport, null, 2), 'utf8');
+  console.log('\n报告原始数据已保存至 ' + outPath);
+}

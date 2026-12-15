@@ -19,7 +19,14 @@ void* BuildResultBlock(const char* input, mp::u32 length, EntryFunction entry) {
   mp::ExecContext context;
   mp::TextBuffer envelope;
   envelope.Init(&context.Memory());
-  entry(context, input, static_cast<mp::usize>(length), &envelope);
+  if (!entry(context, input, static_cast<mp::usize>(length), &envelope)) {
+    return nullptr;
+  }
+  const mp::usize maxPayload =
+      static_cast<mp::usize>(0xFFFFFFFFu) - mp::kResultBlockHeaderBytes - 1;
+  if (envelope.size > maxPayload) {
+    return nullptr;
+  }
 
   const mp::u32 payload = static_cast<mp::u32>(envelope.size);
   const mp::usize total = mp::kResultBlockHeaderBytes + static_cast<mp::usize>(payload) + 1;

@@ -11,6 +11,33 @@
 [CmdletBinding()]
 param([string]$OutDir = '')
 
+function Find-VcVars64 {
+    if ($env:MP_VCVARS64 -and (Test-Path -LiteralPath $env:MP_VCVARS64)) {
+        return $env:MP_VCVARS64
+    }
+    $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+    if (Test-Path -LiteralPath $vswhere) {
+        $installs = @(& $vswhere -all -latest -products * -property installationPath 2>$null)
+        foreach ($inst in $installs) {
+            if ($inst) {
+                $cand = Join-Path $inst 'VC\Auxiliary\Build\vcvars64.bat'
+                if (Test-Path -LiteralPath $cand) { return $cand }
+            }
+        }
+    }
+    $known = @(
+        'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat',
+        'C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat',
+        'C:\Program Files\Microsoft Visual Studio\2022\Professional\VC\Auxiliary\Build\vcvars64.bat',
+        'C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat',
+        'D:\Microsoft Visual Studio\VC\Auxiliary\Build\vcvars64.bat'
+    )
+    foreach ($cand in $known) {
+        if (Test-Path -LiteralPath $cand) { return $cand }
+    }
+    throw 'vcvars64.bat not found; set MP_VCVARS64 env var'
+}
+
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -70,7 +97,7 @@ if ($exitCode -ne 0 -and (-not $output)) {
             '__declspec(dllexport) long __stdcall SHGetKnownFolderPath(const void* r, unsigned long f, void* t, wchar_t** p) { if (p) *p = 0; return -2147467259L; }',
             '__declspec(dllexport) void __stdcall CoTaskMemFree(void* pv) { (void)pv; }'
         ) | Set-Content -LiteralPath $shimSrc -Encoding ASCII
-        $vcvars = 'D:\Microsoft Visual Studio\VC\Auxiliary\Build\vcvars64.bat'
+        $vcvars = Find-VcVars64
         & cmd.exe /c ('call "' + $vcvars + '" >nul && cd /d "' + $runnerDir + '" && cl /nologo /LD shim.c /Fe"zigshel.dll" >nul && copy /Y zigshel.dll zigol.dll >nul') | Out-Null
         $origZig = Join-Path $zigDir 'ziglang\zig.exe'
         & python -c "import pathlib, sys; b = pathlib.Path(sys.argv[1]).read_bytes().replace(b'SHELL32.dll', b'zigshel.dll').replace(b'ole32.dll', b'zigol.dll'); pathlib.Path(sys.argv[2]).write_bytes(b)" $origZig $patchedZig

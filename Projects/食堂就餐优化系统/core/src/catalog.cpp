@@ -405,6 +405,8 @@ bool IsCandidateDishSuppliedAtWindowMeal(const Catalog& catalog, Str dishId, Str
   return !hasAnyStandaloneOffer || hasMatchingOffer;
 }
 
+constexpr usize kMaxExpandedComboOffers = 4096;
+
 // 规则套餐递归展开上下文：用于按 requiredCounts 枚举各分类下的单品无放回组合
 struct ComboExpansionEnv {
   ExecContext* ctx;
@@ -416,6 +418,8 @@ struct ComboExpansionEnv {
   i64 groupReqCount[8];
   const DishRecord* picked[16];
   usize pickedCount;
+  usize ruleStartIdx;
+  bool* capExceeded;
 };
 
 // 当所有分类均选满所需单品后，生成一条稳定标识为 ruleId#<dishId升序拼接> 的展开报价
@@ -437,22 +441,28 @@ void EmitExpandedComboOffer(ComboExpansionEnv* env) {
 
   TextBuffer idBuf;
   idBuf.Init(&env->ctx->Memory());
-  idBuf.Append(env->rule->ruleId);
-  idBuf.Append("#");
+  if (!idBuf.Append(env->rule->ruleId) || !idBuf.Append("#")) {
+    *env->capExceeded = true;
+    return;
+  }
   for (usize i = 0; i < env->pickedCount; ++i) {
-    if (i > 0) {
-      idBuf.Append("+");
+    if ((i > 0 && !idBuf.Append("+")) || !idBuf.Append(sortedPicked[i]->dishId)) {
+      *env->capExceeded = true;
+      return;
     }
-    idBuf.Append(sortedPicked[i]->dishId);
   }
   const Str offerId = idBuf.View();
 
-  // 若同一 ruleId#<dishIds> 组合已在其他餐次生成，直接合并餐次位掩码（mealMask）
-  for (usize i = 0; i < env->catalog->expandedComboOffers.Size(); ++i) {
+  // 若同一 ruleId#<dishIds> 组合已在当前规则的其他餐次生成，直接合并餐次位掩码（mealMask）
+  for (usize i = env->ruleStartIdx; i < env->catalog->expandedComboOffers.Size(); ++i) {
     if (env->catalog->expandedComboOffers[i].offerId.Equals(offerId)) {
       env->catalog->expandedComboOffers[i].mealMask |= env->mealBit;
       return;
     }
+  }
+  if (env->catalog->expandedComboOffers.Size() >= kMaxExpandedComboOffers) {
+    *env->capExceeded = true;
+    return;
   }
 
   // 按 sumComponents 规则汇总全部组件营养，并传播未知项（has*=false）与估算标志（estimated）
@@ -515,7 +525,10 @@ void EmitExpandedComboOffer(ComboExpansionEnv* env) {
     ComboComponent comp;
     comp.dishId = compDish->dishId;
     comp.count = 1;
-    exp.components.Push(comp);
+    if (!exp.components.Push(comp)) {
+      *env->capExceeded = true;
+      return;
+    }
   }
   if (!sumNut.hasEnergy) sumNut.energyKcal = 0;
   if (!sumNut.hasProtein) sumNut.proteinDg = 0;
@@ -525,12 +538,17 @@ void EmitExpandedComboOffer(ComboExpansionEnv* env) {
   exp.hasNutritionOverride = true;
   exp.nutritionOverride = sumNut;
   exp.estimated = anyEstimated;
-  env->catalog->expandedComboOffers.Push(exp);
+  if (!env->catalog->expandedComboOffers.Push(exp)) {
+    *env->capExceeded = true;
+  }
 }
 
 // 在第 groupIdx 个分类的候选列表内，从 startIdx 开始递归选取 remainingToPick 道不重复单品
 void RecurseComboGroups(ComboExpansionEnv* env, usize groupIdx, usize startIdx,
                         i64 remainingToPick) {
+  if (*env->capExceeded) {
+    return;
+  }
   if (groupIdx >= env->groupCount) {
     EmitExpandedComboOffer(env);
     return;
@@ -546,6 +564,9 @@ void RecurseComboGroups(ComboExpansionEnv* env, usize groupIdx, usize startIdx,
     return;
   }
   for (usize i = startIdx; i + need <= candidates.Size(); ++i) {
+    if (*env->capExceeded) {
+      return;
+    }
     env->picked[env->pickedCount++] = candidates[i];
     RecurseComboGroups(env, groupIdx, i + 1, remainingToPick - 1);
     --env->pickedCount;
@@ -554,8 +575,8 @@ void RecurseComboGroups(ComboExpansionEnv* env, usize groupIdx, usize startIdx,
 
 // 对某一条规则套餐在指定餐次下执行合法展开
 void ExpandRuleForMeal(ExecContext& ctx, Catalog* catalog, const ComboRuleRecord& rule,
-                       i64 mealBit) {
-  if ((rule.mealMask & mealBit) == 0) {
+                       i64 mealBit, usize ruleStartIdx, bool* capExceeded) {
+  if (*capExceeded || (rule.mealMask & mealBit) == 0) {
     return;
   }
   const usize gCount = rule.requiredCounts.Size();
@@ -570,6 +591,8 @@ void ExpandRuleForMeal(ExecContext& ctx, Catalog* catalog, const ComboRuleRecord
   env.mealBit = mealBit;
   env.groupCount = gCount;
   env.pickedCount = 0;
+  env.ruleStartIdx = ruleStartIdx;
+  env.capExceeded = capExceeded;
 
   for (usize g = 0; g < gCount; ++g) {
     env.groupDishes[g].Init(&ctx.Memory());
@@ -1039,11 +1062,7 @@ NutritionValues ScaleNutrition(const NutritionValues& full, i64 numerator, i64 d
 // （本实现仅米饭 1/2）。组件缺失等异常输入返回全未知 NutritionValues{}。
 NutritionValues OfferNutrition(const Catalog& catalog, const OfferRecord& offer) {
   if (offer.hasNutritionOverride) {
-    NutritionValues values = offer.nutritionOverride;
-    if (offer.isHalf) {
-      values = ScaleNutrition(values, offer.ratioNum, offer.ratioDen);
-    }
-    return values;
+    return offer.nutritionOverride;
   }
   const DishRecord* dish = FindDish(catalog, offer.dishId);
   if (dish == nullptr) {
@@ -1172,7 +1191,7 @@ bool ValidateCatalogSemantics(ExecContext& ctx, Catalog* catalog, const char* ba
                       SubPath(buffer, sizeof(buffer), basePath, "offers[].mealWindows"),
                       "offer 的餐次超出所属窗口供应的餐次范围");
     }
-    // 只有米饭单品允许配置 half 份量，且半份比例固定为 1/2
+    // 只有米饭单品允许配置 half 份量，且半份比例固定为 1/2；整份比例须等于 1/1
     if (offer.isHalf && !dish->riceDish) {
       return ctx.Fail("INVALID_INPUT",
                       SubPath(buffer, sizeof(buffer), basePath, "offers[].portionCode"),
@@ -1182,6 +1201,11 @@ bool ValidateCatalogSemantics(ExecContext& ctx, Catalog* catalog, const char* ba
       return ctx.Fail("INVALID_INPUT",
                       SubPath(buffer, sizeof(buffer), basePath, "offers[].portionRatioNum"),
                       "本实现只支持 1/2 的半份比例");
+    }
+    if (!offer.isHalf && offer.ratioNum != offer.ratioDen) {
+      return ctx.Fail("INVALID_INPUT",
+                      SubPath(buffer, sizeof(buffer), basePath, "offers[].portionRatioNum"),
+                      "full 报价比例分子必须等于分母");
     }
 
     offer.dishName = dish->name;
@@ -1204,35 +1228,41 @@ bool ValidateCatalogSemantics(ExecContext& ctx, Catalog* catalog, const char* ba
     }
   }
 
-  // 第三步：校验半份米饭与同窗口同米饭单品的整份报价价格严格一致（整份未知则半份未知，已知则同价）
+  // 第三步：校验半份米饭在每个供应餐次均存在同窗口同品整份报价且价格严格一致
   for (usize i = 0; i < catalog->offers.Size(); ++i) {
     const OfferRecord& half = catalog->offers[i];
     if (!half.isHalf) {
       continue;
     }
-    const OfferRecord* full = nullptr;
-    for (usize k = 0; k < catalog->offers.Size(); ++k) {
-      const OfferRecord& candidate = catalog->offers[k];
-      if (!candidate.isHalf && candidate.dishId.Equals(half.dishId) &&
-          candidate.windowId.Equals(half.windowId)) {
-        full = &candidate;
-        break;
+    const i64 mealBits[3] = {kMealBreakfast, kMealLunch, kMealDinner};
+    for (usize m = 0; m < 3; ++m) {
+      if ((half.mealMask & mealBits[m]) == 0) {
+        continue;
       }
-    }
-    if (full == nullptr) {
-      return ctx.Fail("INVALID_INPUT",
-                      SubPath(buffer, sizeof(buffer), basePath, "offers[].offerId"),
-                      "half 报价缺少同窗口同菜品的 full 报价");
-    }
-    if (full->priceKnown != half.priceKnown) {
-      return ctx.Fail("INVALID_INPUT",
-                      SubPath(buffer, sizeof(buffer), basePath, "offers[].priceCents"),
-                      "半份米饭价格必须与整份一致（整份未知则半份未知）");
-    }
-    if (full->priceKnown && full->priceCents != half.priceCents) {
-      return ctx.Fail("INVALID_INPUT",
-                      SubPath(buffer, sizeof(buffer), basePath, "offers[].priceCents"),
-                      "半份米饭价格必须与整份同价，不得折半或另派生");
+      bool foundFull = false;
+      for (usize k = 0; k < catalog->offers.Size(); ++k) {
+        const OfferRecord& candidate = catalog->offers[k];
+        if (!candidate.isHalf && candidate.dishId.Equals(half.dishId) &&
+            candidate.windowId.Equals(half.windowId) &&
+            (candidate.mealMask & mealBits[m]) != 0) {
+          foundFull = true;
+          if (candidate.priceKnown != half.priceKnown) {
+            return ctx.Fail("INVALID_INPUT",
+                            SubPath(buffer, sizeof(buffer), basePath, "offers[].priceCents"),
+                            "半份米饭价格必须与整份一致（整份未知则半份未知）");
+          }
+          if (candidate.priceKnown && candidate.priceCents != half.priceCents) {
+            return ctx.Fail("INVALID_INPUT",
+                            SubPath(buffer, sizeof(buffer), basePath, "offers[].priceCents"),
+                            "半份米饭价格必须与整份同价，不得折半或另派生");
+          }
+        }
+      }
+      if (!foundFull) {
+        return ctx.Fail("INVALID_INPUT",
+                        SubPath(buffer, sizeof(buffer), basePath, "offers[].offerId"),
+                        "half 报价在对应餐次缺少同窗口同菜品的 full 报价");
+      }
     }
   }
 
@@ -1268,8 +1298,14 @@ bool ValidateCatalogSemantics(ExecContext& ctx, Catalog* catalog, const char* ba
 
     const usize beforeSize = catalog->expandedComboOffers.Size();
     const i64 mealBits[3] = {kMealBreakfast, kMealLunch, kMealDinner};
+    bool capExceeded = false;
     for (usize m = 0; m < 3; ++m) {
-      ExpandRuleForMeal(ctx, catalog, rule, mealBits[m]);
+      ExpandRuleForMeal(ctx, catalog, rule, mealBits[m], beforeSize, &capExceeded);
+      if (capExceeded) {
+        return ctx.Fail("INVALID_INPUT",
+                        SubPath(buffer, sizeof(buffer), basePath, "comboRules"),
+                        "comboRules 展开报价总数超过安全上限（4096）");
+      }
     }
     // 对当前规则展开生成的全部报价按 offerId 的 UTF-8 字节序升序排列，保证跨平台确定性
     for (usize i = beforeSize + 1; i < catalog->expandedComboOffers.Size(); ++i) {
@@ -1287,13 +1323,28 @@ bool ValidateCatalogSemantics(ExecContext& ctx, Catalog* catalog, const char* ba
   return true;
 }
 
+bool VerifyCatalogHash(ExecContext& ctx, const JsonValue* catalogValue, const Catalog& catalog,
+                       const char* basePath, char outComputedHash[72]) {
+  char buffer[192];
+  char localHash[72];
+  char* hashBuf = outComputedHash != nullptr ? outComputedHash : localHash;
+  if (!ComputeCanonicalHashPrefixed(&ctx.Memory(), catalogValue, "catalogHash", hashBuf)) {
+    return ctx.FailInternal(SubPath(buffer, sizeof(buffer), basePath, "catalogHash"),
+                            "目录规范化序列化失败");
+  }
+  if (!catalog.catalogHash.Equals(hashBuf)) {
+    return ctx.Fail("INVALID_INPUT", SubPath(buffer, sizeof(buffer), basePath, "catalogHash"),
+                    "catalogHash 与目录规范化序列化摘要不一致");
+  }
+  return true;
+}
+
 namespace {
 
 // ValidateMenuCatalog 契约入口的响应构造器：校验结构、跨表语义、套餐展开与规范化 catalogHash
 // validate-menu 命令实现：解析+语义校验后复算目录规范化摘要（排除 catalogHash 键）与声明值
 // 比对，一致才 valid=true；counts 输出窗口/菜品/报价/半份/规则计数，供前端与测试核对规模。
 bool WriteCatalogValidationResult(ExecContext& ctx, const JsonValue* request, TextBuffer* out) {
-  char buffer[192];
   // 支持两种调用形态：{ catalog: {...} } 包装请求，或直接传入顶层 MenuCatalog 对象
   const JsonValue* catalogValue = JsonFind(request, "catalog");
   const char* basePath = "$.catalog";
@@ -1311,12 +1362,8 @@ bool WriteCatalogValidationResult(ExecContext& ctx, const JsonValue* request, Te
   }
 
   char computedHash[72];
-  if (!ComputeCanonicalHashPrefixed(&ctx.Memory(), catalogValue, "catalogHash", computedHash)) {
-    return ctx.FailInternal("$.catalog.catalogHash", "目录规范化序列化失败");
-  }
-  if (!catalog.catalogHash.Equals(computedHash)) {
-    return ctx.Fail("INVALID_INPUT", SubPath(buffer, sizeof(buffer), basePath, "catalogHash"),
-                    "catalogHash 与目录规范化序列化摘要不一致");
+  if (!VerifyCatalogHash(ctx, catalogValue, catalog, basePath, computedHash)) {
+    return false;
   }
 
   JsonOut writer(out);
@@ -1366,13 +1413,8 @@ bool WriteOfferNutritionResult(ExecContext& ctx, const JsonValue* request, TextB
     return false;
   }
 
-  char computedHash[72];
-  if (!ComputeCanonicalHashPrefixed(&ctx.Memory(), catalogValue, "catalogHash", computedHash)) {
-    return ctx.FailInternal("$.catalog.catalogHash", "目录规范化序列化失败");
-  }
-  if (!catalog.catalogHash.Equals(computedHash)) {
-    return ctx.Fail("INVALID_INPUT", "$.catalog.catalogHash",
-                    "catalogHash 与目录规范化序列化摘要不一致");
+  if (!VerifyCatalogHash(ctx, catalogValue, catalog, "$.catalog")) {
+    return false;
   }
 
   const JsonValue* mealValue = RequireMember(ctx, request, "meal", "$.meal");
